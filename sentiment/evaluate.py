@@ -1,0 +1,131 @@
+import csv
+import json
+from collections import Counter, defaultdict
+
+from . import lexicon
+from .dataset import SEED, load, split
+from .modeling import CHECKPOINT, ONNX_CHECKPOINT, REVISION, spark_predictions, transformer_predictions
+from .text import CONTRAST, LABELS, NEGATORS, normalize, spreadsheet_text, tokens
+
+URDU_CUES = set("hai hain tha thi thay ka ke ki ko mein mera meri mujhe nahi aur se bohat".split())
+ENGLISH_CUES = set(
+    "delivery support refund quality battery screen product service performance customer update app "
+    "software review movie online internet package looks happy time life country news film match team "
+    "city police mobile government book phone thanks please download site hospital project chance "
+    "result school business job company good bad best happy video comments vote election".split()
+)
+
+
+def metrics(rows, model):
+    confusion = {label: dict.fromkeys(LABELS, 0) for label in LABELS}
+    for row in rows:
+        confusion[row["label"]][row[model]] += 1
+    per_class = {}
+    for label in LABELS:
+        tp = confusion[label][label]
+        support = sum(confusion[label].values())
+        predicted = sum(confusion[other][label] for other in LABELS)
+        per_class[label] = {
+            "precision": tp / predicted if predicted else 0,
+            "recall": tp / support if support else 0,
+            "f1": 2 * tp / (predicted + support) if predicted + support else 0,
+            "support": support,
+        }
+    return {
+        "n": len(rows),
+        "accuracy": sum(confusion[label][label] for label in LABELS) / len(rows),
+        "macro_f1": sum(item["f1"] for item in per_class.values()) / len(LABELS),
+        "per_class": per_class, "confusion": confusion,
+    }
+
+
+def corpus_tags(text):
+    normalized = normalize(text)
+    words = set(normalized)
+    tags = []
+    if normalized != tokens(text):
+        tags.append("spelling_variant")
+    if words & NEGATORS:
+        tags.append("negation")
+    if words & CONTRAST:
+        tags.append("contrast")
+    if words & lexicon.POSITIVE and words & lexicon.NEGATIVE:
+        tags.append("opposite_polarity_keywords")
+    if words & URDU_CUES and words & ENGLISH_CUES:
+        tags.append("possible_code_switch")
+    return tags
+
+
+def analysis(rows, models):
+    slices = defaultdict(list)
+    for row in rows:
+        for tag in row["tags"]:
+            slices[tag].append(row)
+    return {
+        "overall": {model: metrics(rows, model) for model in models},
+        "slices": {
+            tag: {
+                "n": len(items),
+                "models": {model: {"errors": sum(row[model] != row["label"] for row in items),
+                                   **metrics(items, model)} for model in models},
+            }
+            for tag, items in sorted(slices.items())
+        },
+        "most_common_confusions": {
+            model: [
+                {"gold": gold, "predicted": pred, "n": n}
+                for (gold, pred), n in Counter((r["label"], r[model]) for r in rows
+                                             if r["label"] != r[model]).most_common()
+            ]
+            for model in models
+        },
+        "missed_by_every_model": sum(all(row[model] != row["label"] for model in models) for row in rows),
+    }
+
+
+def evaluate(args):
+    corpus, challenge, cleaning = load(args.archive)
+    train, test = split(corpus, args.test_per_label, args.train_per_label or 0)
+    evaluation = [
+        {**row, "set": "uci", "tags": corpus_tags(row["text"])} for row in test
+    ] + [{**row, "set": "challenge"} for row in challenge]
+    predictions = {}
+    if "lexicon" in args.models:
+        predictions["lexicon"] = [lexicon.predict(row["text"]) for row in evaluation]
+    if "spark" in args.models:
+        print(f"Fitting Spark MLlib on {len(train):,} training records", flush=True)
+        predictions["spark"] = spark_predictions(train, evaluation)
+    if "transformer" in args.models:
+        print(f"Scoring {len(evaluation):,} records with multilingual XLM-R", flush=True)
+        predictions["transformer"] = transformer_predictions(evaluation, args.batch_size)
+    for model, labels in predictions.items():
+        for row, label in zip(evaluation, labels, strict=True):
+            row[model] = label
+    report = {
+        "seed": SEED, "transformer_checkpoint": CHECKPOINT if "transformer" in predictions else None,
+        "transformer_export": ONNX_CHECKPOINT if "transformer" in predictions else None,
+        "transformer_revision": REVISION if "transformer" in predictions else None,
+        "cleaning": cleaning, "train_counts": dict(Counter(row["label"] for row in train)),
+        "sets": {
+            name: analysis([row for row in evaluation if row["set"] == name], predictions)
+            for name in ("uci", "challenge")
+        },
+    }
+    args.out.mkdir(parents=True, exist_ok=True)
+    (args.out / "evaluation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    fields = ["id", "set", "text", "label", "tags", *predictions]
+    for filename, rows in (
+        ("predictions.csv", evaluation),
+        ("errors.csv", [row for row in evaluation if any(row[m] != row["label"] for m in predictions)]),
+    ):
+        with (args.out / filename).open("w", encoding="utf-8-sig", newline="") as out:
+            writer = csv.DictWriter(out, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(
+                {**row, "text": spreadsheet_text(row["text"]), "tags": "|".join(row["tags"])}
+                for row in rows
+            )
+    for name, summary in report["sets"].items():
+        for model, score in summary["overall"].items():
+            print(f"{name:10} {model:11} n={score['n']:3} accuracy={score['accuracy']:.3f} "
+                  f"macro-F1={score['macro_f1']:.3f}", flush=True)

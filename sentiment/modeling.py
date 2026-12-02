@@ -1,0 +1,109 @@
+import json
+import os
+import sys
+import tempfile
+from collections.abc import Sequence
+from functools import lru_cache
+from pathlib import Path
+
+from .dataset import ROOT
+from .text import LABELS, features
+
+CHECKPOINT = "cardiffnlp/twitter-xlm-roberta-base-sentiment"
+ONNX_CHECKPOINT = "onnx-community/twitter-xlm-roberta-base-sentiment-ONNX"
+REVISION = "3112e85dea04f0019bf01282916588e3c9dd9bc8"
+WEIGHTS = "onnx/model_quantized.onnx"
+
+
+def spark_session():
+    from pyspark.sql import SparkSession
+
+    os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
+    os.environ.setdefault("SPARK_LOCAL_IP", "127.0.0.1")
+    context = (SparkSession.builder.master("local[2]").appName("RomanUrduSentiment")
+               .config("spark.ui.enabled", "false")
+               .config("spark.ui.showConsoleProgress", "false")
+               .config("spark.sql.shuffle.partitions", "4").getOrCreate())
+    context.sparkContext.setLogLevel("ERROR")
+    return context
+
+
+def spark_predictions(train: Sequence[dict], evaluation: Sequence[dict]):
+    from pyspark.ml import Pipeline
+    from pyspark.ml.classification import LogisticRegression
+    from pyspark.ml.feature import HashingTF, IDF
+
+    spark = spark_session()
+    try:
+        pipeline = Pipeline(stages=[
+            HashingTF(inputCol="tokens", outputCol="tf", numFeatures=1 << 16),
+            IDF(inputCol="tf", outputCol="features", minDocFreq=2),
+            LogisticRegression(maxIter=35, regParam=0.05, family="multinomial"),
+        ])
+        # Spark reads the prepared features on the JVM, so local runners need no Python worker subprocesses.
+        with tempfile.TemporaryDirectory(prefix="roman-urdu-spark-") as directory:
+            training_path = Path(directory) / "train.jsonl"
+            evaluation_path = Path(directory) / "evaluation.jsonl"
+            with training_path.open("w", encoding="utf-8") as output:
+                for row in train:
+                    output.write(json.dumps({"tokens": features(row["text"]),
+                                             "label": LABELS.index(row["label"])}) + "\n")
+            with evaluation_path.open("w", encoding="utf-8") as output:
+                for row in evaluation:
+                    output.write(json.dumps({"id": row["id"], "tokens": features(row["text"])}) + "\n")
+            train_df = spark.read.schema("tokens array<string>, label double").json(training_path.as_uri())
+            evaluation_df = spark.read.schema("id string, tokens array<string>").json(evaluation_path.as_uri())
+            results = pipeline.fit(train_df).transform(evaluation_df).select("id", "prediction").collect()
+        mapped = {row.id: LABELS[int(row.prediction)] for row in results}
+        return [mapped[row["id"]] for row in evaluation]
+    finally:
+        spark.stop()
+
+
+@lru_cache(maxsize=1)
+def transformer_session():
+    import onnxruntime as ort
+    from huggingface_hub import snapshot_download
+    from huggingface_hub.errors import LocalEntryNotFoundError
+    from tokenizers import Tokenizer
+
+    files = ["config.json", "tokenizer.json", WEIGHTS]
+    cache_dir = None if os.environ.get("HF_HOME") or os.environ.get("HF_HUB_CACHE") else ROOT / "artifacts/hf/hub"
+    download_options = {"revision": REVISION, "allow_patterns": files, "cache_dir": cache_dir}
+    try:
+        snapshot = Path(snapshot_download(ONNX_CHECKPOINT, local_files_only=True, **download_options))
+    except LocalEntryNotFoundError:
+        snapshot = None
+    if snapshot is None or not all((snapshot / name).is_file() for name in files):
+        snapshot = Path(snapshot_download(ONNX_CHECKPOINT, **download_options))
+    config = json.loads((snapshot / "config.json").read_text(encoding="utf-8"))
+    label_map = {int(index): label.lower() for index, label in config["id2label"].items()}
+    if set(label_map.values()) != set(LABELS):
+        raise ValueError(f"Unexpected checkpoint labels: {label_map}")
+    tokenizer = Tokenizer.from_file(str(snapshot / "tokenizer.json"))
+    tokenizer.enable_truncation(max_length=128)
+    tokenizer.enable_padding(pad_id=config["pad_token_id"], pad_token="<pad>")
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = min(os.cpu_count() or 1, 4)
+    model = ort.InferenceSession(str(snapshot / WEIGHTS), sess_options=options,
+                                 providers=["CPUExecutionProvider"])
+    return tokenizer, model, label_map
+
+
+def transformer_predictions(rows, batch_size):
+    import numpy as np
+
+    tokenizer, model, label_map = transformer_session()
+    predictions = []
+    for start in range(0, len(rows), batch_size):
+        texts = [row["text"] for row in rows[start:start + batch_size]]
+        texts = [" ".join("@user" if word.startswith("@") else "http" if word.startswith("http")
+                          else word for word in text.split()) for text in texts]
+        encoded = tokenizer.encode_batch(texts)
+        inputs = {
+            "input_ids": np.asarray([row.ids for row in encoded], dtype=np.int64),
+            "attention_mask": np.asarray([row.attention_mask for row in encoded], dtype=np.int64),
+        }
+        logits, = model.run(["logits"], inputs)
+        predictions.extend(label_map[index] for index in logits.argmax(axis=1))
+    return predictions

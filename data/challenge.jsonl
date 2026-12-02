@@ -1,0 +1,30 @@
+{"text":"Delivery bohot fast thi, mujhe service passand aayi.", "label":"positive", "tags":["spelling_variant","code_switch"]}
+{"text":"Headphones ki sound quality zabrdast hai!", "label":"positive", "tags":["spelling_variant","code_switch"]}
+{"text":"Battery bilkul buri nahin, poora din nikal gaya.", "label":"positive", "tags":["negation","code_switch"]}
+{"text":"Packaging simple thi lekin perfume ki khushboo kamaal thi.", "label":"positive", "tags":["contrast","code_switch"]}
+{"text":"Software ka setup itna asaan tha ke do clicks mein ho gaya.", "label":"positive", "tags":["code_switch"]}
+{"text":"Paisa wasool, screen bilkul clear hai.", "label":"positive", "tags":["code_switch"]}
+{"text":"Support ne aadhi raat ko bhi mera issue solve kar diya.", "label":"positive", "tags":["implicit_sentiment","code_switch"]}
+{"text":"First impression dull tha but the ending made the whole movie worth it.", "label":"positive", "tags":["contrast","code_switch"]}
+{"text":"Bilkul regret nahi hua, ye subscription dobara loonga.", "label":"positive", "tags":["negation","implicit_sentiment","code_switch"]}
+{"text":"It charged from zero to full before my chai was ready. ⭐", "label":"positive", "tags":["implicit_sentiment","code_switch"]}
+{"text":"Picture quality achi nahi hai; rang dull hain.", "label":"negative", "tags":["negation","spelling_variant","code_switch"]}
+{"text":"Support walon ne reply tak nahi diya, teen din ho gaye.", "label":"negative", "tags":["negation","implicit_sentiment","code_switch"]}
+{"text":"Kya great service hai, package sirf teen haftay late aaya.", "label":"negative", "tags":["sarcasm","code_switch"]}
+{"text":"App ka login bht khrab hai, roz crash hota hai.", "label":"negative", "tags":["spelling_variant","code_switch"]}
+{"text":"Screen sharp hai but battery aik ghante mein khatam.", "label":"negative", "tags":["contrast","implicit_sentiment","code_switch"]}
+{"text":"The shoes look nice lekin sole pehle din toot gaya.", "label":"negative", "tags":["contrast","implicit_sentiment","code_switch"]}
+{"text":"Is repair par paison ka zaya hua, phone ab bhi band hai.", "label":"negative", "tags":["code_switch"]}
+{"text":"Refund ke liye chaar dafa call ki aur har baar line cut.", "label":"negative", "tags":["implicit_sentiment","code_switch"]}
+{"text":"This course wasn't helpful at all, sirf purani slides dubara dikhain.", "label":"negative", "tags":["negation","code_switch"]}
+{"text":"Wah, update ke baad ab meri sari files gayab hain. 🙃", "label":"negative", "tags":["sarcasm","code_switch"]}
+{"text":"Product ke box mein cable aur user manual hai.", "label":"neutral", "tags":["code_switch"]}
+{"text":"Meeting ka link email mein hai aur start time 3 baje hai.", "label":"neutral", "tags":["code_switch"]}
+{"text":"Size chart mein medium available nahi hai.", "label":"neutral", "tags":["negation","code_switch"]}
+{"text":"App version ab 2.1 hai, update kal release hua.", "label":"neutral", "tags":["code_switch"]}
+{"text":"Delivery Friday ko scheduled hai.", "label":"neutral", "tags":["code_switch"]}
+{"text":"Ye model black aur silver dono mein milta hai.", "label":"neutral", "tags":["code_switch"]}
+{"text":"Sound achhi hai lekin fit kharab hai, dono barabar matter karte hain.", "label":"neutral", "tags":["contrast","mixed_polarity","code_switch"]}
+{"text":"Film ka trailer aaj YouTube par upload hua hai.", "label":"neutral", "tags":["code_switch"]}
+{"text":"Return window kitne din ki hai?", "label":"neutral", "tags":["code_switch"]}
+{"text":"Camera achha hai, storage buri hai, abhi decide nahi kiya.", "label":"neutral", "tags":["contrast","mixed_polarity","negation","code_switch"]}
