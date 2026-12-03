@@ -2,6 +2,10 @@
 
 This MVP classifies Roman Urdu and Urdu–English text as positive, neutral, or negative. It includes a reproducible benchmark, a blind annotation workflow, and a live Kafka pipeline. The command-line interface works without a browser.
 
+## Status
+
+The dataset cleaning, three-model comparison, error analysis and Kafka pipeline are built. **Inter-annotator agreement is not measured yet**: two people still need to label the sheets in `artifacts/annotation/round-1/`. [REPORT.md](REPORT.md#project-status-and-handoff) lists what is done, what is not, and what to do next.
+
 ## Demo dashboard
 
 From the project folder, start the local UI with the installed virtual environment.
@@ -12,7 +16,7 @@ From the project folder, start the local UI with the installed virtual environme
 
 Open [the local dashboard](http://127.0.0.1:8000). The Playground runs the lexicon or multilingual XLM-R and shows spelling changes. The Benchmarks view reads the saved evaluation of all three models, lets you filter challenge examples, and offers the annotation sheets. The Live Stream view publishes real messages to Kafka and displays predictions as the worker sends them back.
 
-Run the setup and worker commands in [Live Kafka demo](#live-kafka-demo) before publishing from the browser. The Playground and Benchmarks views work with Kafka offline. Use `--port 8080` to select a different local port. If the benchmark or annotation exports are missing, generate them using the corresponding commands below.
+Complete [Get started](#get-started) once first. Run the setup and worker commands in [Live Kafka demo](#live-kafka-demo) before publishing from the browser. The Playground and Benchmarks views work with Kafka offline. Use `--port 8080` to select a different local port. If the benchmark or annotation exports are missing, generate them using the corresponding commands below.
 
 ## Get started
 
@@ -31,10 +35,10 @@ Use `py -3.10 -m sentiment evaluate --models lexicon` for a benchmark without th
 
 ## Dataset and models
 
-- The public UCI Roman Urdu Data Set supplies labeled comments and reviews, including examples with English words alongside Roman Urdu. Attribution goes to Zareen Sharf (2017), DOI 10.24432/C58325, licensed CC BY 4.0. [Dataset and license](https://archive.ics.uci.edu/dataset/458/roman+urdu+data+set)
+- The public UCI Roman Urdu Data Set supplies labeled comments and reviews, including examples with English words alongside Roman Urdu. Attribution goes to Zareen Sharf (2017), DOI 10.24432/C58325, licensed CC BY 4.0. [Dataset and license](https://archive.ics.uci.edu/dataset/458/roman+urdu+data+set). The tracked files under `artifacts/` include excerpts of this data.
 - The 30 labeled examples in [data/challenge.jsonl](data/challenge.jsonl) were written for this MVP. They form a separate evaluation set with manually assigned tags for negation, contrast, sarcasm, spelling variants, implicit sentiment, and mixed polarity.
 - The classical models normalize Unicode and common spelling aliases, such as `nhi → nahi` and `bht → bohat`. The corpus loader fixes a source label typo, groups duplicates by normalized text before splitting, discards conflicting duplicate groups, and excludes exact normalized overlaps with the challenge set.
-- The extended lexicon adds Roman Urdu sentiment words and phrases to a small English seed list. It handles local negation, intensifiers, and contrast cues.
+- The extended lexicon grows a small English seed list in two steps: hand-written Roman Urdu words and phrases, then words hand-picked from the training split only. It handles local negation, intensifiers, and contrast cues. The evaluation reports the score at each step.
 - Spark MLlib trains multinomial logistic regression on hashed unigram and bigram TF-IDF. IDF and classifier parameters are fitted only on the training set.
 - The Cardiff NLP multilingual XLM-R sentiment checkpoint runs without fine-tuning through a pinned quantized ONNX export. It uses the model card's input conventions for URLs and mentions and reads the first 128 tokens. The default local model cache is `artifacts/hf/hub`. Results measure transfer to this corpus because the model card lists no Roman Urdu sentiment fine-tuning set. [Model card](https://huggingface.co/cardiffnlp/twitter-xlm-roberta-base-sentiment) · [ONNX export](https://huggingface.co/onnx-community/twitter-xlm-roberta-base-sentiment-ONNX)
 
@@ -53,13 +57,31 @@ See [the benchmark report](REPORT.md) for results and examples.
 & $Python -m sentiment agreement artifacts/annotation/round-1/annotator-a.csv artifacts/annotation/round-1/annotator-b.csv --out artifacts/annotation/agreement.json
 ```
 
-This workspace already has the round-one sheets. Run the first command when setting up a fresh copy. Give one sheet to each Roman Urdu reader. Each reader fills the label column independently and leaves IDs and text as supplied. Run the second command once both sheets are complete. It reports percent agreement, Cohen's kappa, label-pair counts, and disagreement IDs. Discuss disagreements only after computing agreement.
+The repository already includes the blank round-one sheets, so skip the first command unless you are starting a new round in a new folder. Give one sheet to each Roman Urdu reader. Each reader fills the label column independently and leaves IDs and text as supplied. Before labeling, readers must not open `data/` or `artifacts/evaluation/`, which contain the gold labels. Run the second command once both sheets are complete. It reports percent agreement, Cohen's kappa, label-pair counts, and disagreement IDs. Discuss disagreements only after computing agreement.
 
 - **Positive**. The writer expresses approval, satisfaction, praise, or a favorable outcome.
 - **Negative**. The writer expresses criticism, dissatisfaction, or an unfavorable outcome.
 - **Neutral**. The writer gives a fact, asks a question without implied judgment, or presents equally strong opposing views.
 
 Label the overall stance toward the item under discussion. For mixed views, choose the dominant stance if one is clear. Treat sarcasm according to the intended sentiment when the text gives enough evidence. The 75-item sample includes 45 UCI rows and 30 challenge examples. Human agreement is pending two completed sheets.
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover tests
+```
+
+The tests cover normalization, the lexicon, metrics, agreement and stream message handling. They need no Spark, Java or Kafka.
+
+## Running Spark without a local Java install
+
+With Docker running, this executes the full benchmark in a container and writes the results into `artifacts/evaluation/`:
+
+```powershell
+docker run --rm -v "${PWD}:/app" -w /app python:3.10-slim bash -c "apt-get update -qq && apt-get install -y -qq default-jre-headless && pip install -q -r requirements.txt && python -m sentiment download && python -m sentiment evaluate"
+```
+
+The first run needs the model checkpoint in `artifacts/hf/hub` or network access to fetch it.
 
 ## Live Kafka demo
 
@@ -83,4 +105,4 @@ Run these in separate terminals using the same Python environment.
 .\.venv\Scripts\python.exe -m sentiment kafka publish "Picture quality achi nahi hai."
 ```
 
-Omit the text argument to publish one event per line from stdin. The worker reads `roman-urdu-text`, predicts with the lexicon and emits JSON to `roman-urdu-predictions`. The default watcher displays available predictions before following new ones. Invalid messages go to `roman-urdu-invalid`. The worker commits input offsets after the output is acknowledged, so a restart can replay an event with the same ID. Use `--broker HOST:PORT` immediately after `kafka` to point commands at another broker. Use `docker compose down` to stop the local demo.
+Omit the text argument to publish one event per line from stdin. The worker reads `roman-urdu-text`, predicts with the lexicon (add `--model transformer` after `worker` to use XLM-R) and emits JSON to `roman-urdu-predictions`. The default watcher displays available predictions before following new ones. Invalid messages go to `roman-urdu-invalid`. The worker commits input offsets after the output is acknowledged, so a restart can replay an event with the same ID. Use `--broker HOST:PORT` immediately after `kafka` to point commands at another broker. Use `docker compose down` to stop the local demo.

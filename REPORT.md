@@ -1,20 +1,75 @@
 # Roman Urdu sentiment benchmark
 
+## Project status and handoff
+
+Last updated 4 December 2026. Read this section before continuing the work.
+
+### Requirements
+
+| Requirement | Status | Where |
+| --- | --- | --- |
+| Find Roman Urdu and mixed Urdu–English text | Done | UCI corpus plus `data/challenge.jsonl` |
+| Clean inconsistent spellings | Done, with a small alias list | `sentiment/text.py`, `sentiment/dataset.py` |
+| Label a sample with at least two annotators and report agreement | **Not done** | Blank sheets in `artifacts/annotation/round-1/` |
+| Extended lexicon | Done | `sentiment/lexicon.py` |
+| TF-IDF with an MLlib classifier | Done, hyperparameters not tuned | `sentiment/modeling.py` |
+| Pre-trained multilingual model | Done, not fine-tuned | `sentiment/modeling.py` |
+| Compare accuracy and F1 | Done | [Model comparison](#model-comparison) |
+| Detailed error analysis | Counts, slices and a few cases done. A systematic reading of UCI errors is not done. | [Where the models struggled](#where-the-models-struggled) |
+| Live stream through Kafka | Done | `sentiment/stream.py`, [Live stream check](#live-stream-check) |
+
+### What was checked on 4 December 2026
+
+- The 10 unit tests passed on Windows and in a Linux container.
+- All three models ran on the full test and challenge sets in a `python:3.10-slim` container with Java 21. Spark and XLM-R scores matched the previous report. Lexicon scores changed because its vocabulary was extended.
+- A local Kafka broker passed messages through the worker with the lexicon and with XLM-R.
+- Not checked: the one-line Docker command in the README. The verification run used the same base image but reused an existing PySpark install. The dashboard was not opened in a browser.
+
+### Next steps, in order
+
+1. **Two people label the sheets.** Each fills `label` in one of `annotator-a.csv` or `annotator-b.csv` with `positive`, `neutral` or `negative`, following the guidelines in the README. Before and during labeling they must not open `data/` or `artifacts/evaluation/`, which contain the gold labels.
+2. Run `python -m sentiment agreement artifacts/annotation/round-1/annotator-a.csv artifacts/annotation/round-1/annotator-b.csv --out artifacts/annotation/agreement.json`.
+3. Add percent agreement, Cohen's kappa and the disagreements to [Annotation agreement](#annotation-agreement). Also compare each annotator with the source labels on the 45 UCI rows.
+4. Have a Roman Urdu reader review the corpus-derived words in `sentiment/lexicon.py`. An AI assistant picked them.
+5. Read a sample of UCI errors by hand and group them by cause, including suspected wrong source labels.
+
+Optional improvements: tune Spark on a validation split taken from the training data, try character n-grams for spelling variation, fine-tune the multilingual model, and add more spelling aliases. New aliases change duplicate grouping and therefore the test split, so every number would need to be regenerated.
+
+Do not fill the annotation sheets with generated labels and report the result as human agreement. Do not choose lexicon words or settings from the test or challenge examples.
+
+## Data
+
 The evaluation used 300 held-out comments from the UCI Roman Urdu Data Set and a separate 30-item challenge set of Urdu–English examples written for this project. Both sets are balanced across three labels. The UCI archive contained 20,229 rows. Cleaning corrected one mistyped label and excluded 167 unusable rows, 532 repeat rows, and 154 rows from groups with contradictory labels. The remaining 19,376 rows yielded 19,076 training records and 300 test records. [UCI Roman Urdu Data Set](https://doi.org/10.24432/C58325)
 
 ## Model comparison
 
 | Model | UCI accuracy | UCI macro-F1 | Challenge accuracy | Challenge macro-F1 |
 | --- | ---: | ---: | ---: | ---: |
-| Extended lexicon | 35.7% | 0.231 | 66.7% | 0.654 |
+| Extended lexicon | 44.7% | 0.387 | 66.7% | 0.651 |
 | Spark MLlib TF-IDF + logistic regression | 53.7% | 0.531 | 30.0% | 0.296 |
 | Multilingual XLM-R, quantized ONNX | 47.7% | 0.463 | 80.0% | 0.801 |
 
 Macro-F1 gives each label equal weight. A classifier that predicts neutral on every item would reach 33.3% accuracy and 0.167 macro-F1 on either split. Spark performed best on the held-out UCI comments. XLM-R performed best on the authored challenge.
 
+Full results are in `artifacts/evaluation/`.
+
+## Extending the lexicon
+
+The lexicon was built in three steps. The matching rules for negation, intensifiers and contrast stayed the same.
+
+| Vocabulary | UCI accuracy | UCI macro-F1 | Challenge accuracy | Challenge macro-F1 |
+| --- | ---: | ---: | ---: | ---: |
+| English seed words | 34.7% | 0.201 | 50.0% | 0.446 |
+| Plus hand-written Roman Urdu words | 35.7% | 0.231 | 66.7% | 0.654 |
+| Plus words picked from the training split | 44.7% | 0.387 | 66.7% | 0.651 |
+
+The third step took words that appear far more often under one label in the 19,076 training records (`scripts/lexicon_candidates.py`), then kept by hand those that express sentiment. It raised UCI accuracy by 9 points and left challenge accuracy unchanged.
+
+Many of the added words are blessings and congratulations (`ameen`, `mubarak`, `mashallah`) or words about violence and wrongdoing (`qatal`, `zakhmi`, `saza`). This reflects what the UCI corpus labels positive and negative, which may explain why the words did not help on product and service examples. This step was added after the earlier lexicon's test scores were already known. No test or challenge text was used to pick words.
+
 ## Where the models struggled
 
-The lexicon predicted neutral on 281 of 300 UCI comments. It correctly labeled 97 of 100 neutral comments, 4 of 100 negative comments, and 6 of 100 positive comments. Its most frequent errors were negative → neutral (93) and positive → neutral (91). The lexicon defaults to neutral when its rules return a zero score.
+The lexicon predicted neutral on 243 of 300 UCI comments. It correctly labeled 95 of 100 neutral comments, 17 of 100 negative comments, and 22 of 100 positive comments. Its most frequent errors were negative → neutral (78) and positive → neutral (70). The lexicon defaults to neutral when its rules return a zero score.
 
 Spark had the highest UCI macro-F1 and correctly labeled 18 of the 27 comments flagged as possibly code-switched. It still labeled 46 positive and 38 negative UCI comments as neutral. On the authored challenge, it scored below the all-neutral baseline in accuracy and missed every contrast example. The challenge's product and service scenarios may differ from the phrasing Spark learned on the corpus.
 
@@ -22,10 +77,10 @@ XLM-R correctly labeled 69 of 100 negative UCI comments, the highest negative re
 
 | Set | Error slice | Items | Lexicon errors | Spark errors | XLM-R errors |
 | --- | --- | ---: | ---: | ---: | ---: |
-| UCI | Spelling variants | 39 | 27 | 19 | 16 |
-| UCI | Negation | 56 | 36 | 33 | 28 |
-| UCI | Contrast | 8 | 8 | 5 | 6 |
-| UCI | Possible code-switching | 27 | 20 | 9 | 15 |
+| UCI | Spelling variants | 39 | 22 | 19 | 16 |
+| UCI | Negation | 56 | 35 | 33 | 28 |
+| UCI | Contrast | 8 | 7 | 5 | 6 |
+| UCI | Possible code-switching | 27 | 16 | 9 | 15 |
 | Challenge | Code-switching | 30 | 10 | 21 | 6 |
 | Challenge | Spelling variants | 4 | 0 | 2 | 0 |
 | Challenge | Negation | 7 | 2 | 4 | 2 |
@@ -44,8 +99,19 @@ UCI slices use surface cues and can overlap. The possible code-switching slice c
 | 016. “The shoes look nice lekin sole pehle din toot gaya.” | Negative | Positive | Neutral | Negative | The first clause praises appearance. The second describes a more serious failure. |
 | 027. “Sound achhi hai lekin fit kharab hai, dono barabar matter karte hain.” | Neutral | Negative | Negative | Negative | The final clause explicitly gives equal weight to the praise and criticism. |
 
-The 30 examples target known language patterns and supply class labels by design. Their scores describe this small challenge set. Human labeling agreement remains pending two independently completed annotation sheets.
+The 30 examples target known language patterns and supply class labels by design. Their scores describe this small challenge set.
 
 ## Live stream check
 
-The local Apache Kafka broker received three new messages. The worker produced positive for “Delivery bht fast thi.”, negative for “Picture quality achi nahi hai.”, and neutral for “Meeting 3 baje hai.” Each output kept its original event ID. A fourth, malformed message went to the invalid-message topic. The recorded events are in `artifacts/kafka-smoke.json`.
+A local Apache Kafka broker received three messages, once for a lexicon worker and once for an XLM-R worker: “Delivery bht fast thi.”, “Picture quality achi nahi hai.” and “Meeting 3 baje hai.” Both workers returned positive, negative and neutral in that order, and each output kept its original event ID. A malformed message in each run went to the invalid-message topic. The recorded events are in `artifacts/kafka-smoke.json`.
+
+## Annotation agreement
+
+Not yet measured. The 75-item blind sheets (45 UCI rows and 30 challenge examples) are in `artifacts/annotation/round-1/`. No agreement figure is reported until two people have labeled them independently.
+
+## Limitations
+
+- The UCI test set is balanced by design, so accuracy on a natural stream may differ.
+- The source labels have not been independently checked.
+- The 30 challenge items were written for this project, and their tags and labels were assigned at authoring time.
+- Slices with fewer than about 10 items support no general claim.

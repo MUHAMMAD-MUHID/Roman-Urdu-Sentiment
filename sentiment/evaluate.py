@@ -111,6 +111,19 @@ def evaluate(args):
             for name in ("uci", "challenge")
         },
     }
+    if "lexicon" in predictions:
+        # Ablation: how much each vocabulary extension adds, with the same rules.
+        report["lexicon_stages"] = {}
+        for name in ("uci", "challenge"):
+            rows = [row for row in evaluation if row["set"] == name]
+            report["lexicon_stages"][name] = {}
+            for stage in lexicon.STAGES:
+                staged = [{**row, "stage": lexicon.predict(row["text"], stage)} for row in rows]
+                score = metrics(staged, "stage")
+                report["lexicon_stages"][name][stage] = {
+                    "accuracy": score["accuracy"], "macro_f1": score["macro_f1"]}
+                print(f"{name:10} lexicon:{stage:18} accuracy={score['accuracy']:.3f} "
+                      f"macro-F1={score['macro_f1']:.3f}", flush=True)
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "evaluation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     fields = ["id", "set", "text", "label", "tags", *predictions]

@@ -66,6 +66,7 @@ def main():
     worker = kafka_commands.add_parser("worker")
     worker.add_argument("--group", default="roman-urdu-worker-v1")
     worker.add_argument("--limit", type=positive)
+    worker.add_argument("--model", choices=("lexicon", "transformer"), default="lexicon")
     worker.set_defaults(run=stream.consume)
     watch = kafka_commands.add_parser("watch")
     watch.add_argument("--group")

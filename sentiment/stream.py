@@ -3,6 +3,7 @@ import sys
 from uuid import uuid4
 
 from .lexicon import predict
+from .modeling import transformer_predictions
 from .text import duplicate_key
 
 INPUT = "roman-urdu-text"
@@ -56,14 +57,18 @@ def publish(args):
             print(key, flush=True)
 
 
-def process(message):
+def process(message, model="lexicon"):
     event = json.loads(message.value())
     if not isinstance(event, dict) or not isinstance(event.get("id"), str) or not event["id"].strip():
         raise ValueError("Expected a nonempty string id")
     if not isinstance(event.get("text"), str) or not duplicate_key(event["text"]):
         raise ValueError("Expected text with at least one word or number")
-    return {"id": event["id"], "text": event["text"], "sentiment": predict(event["text"]),
-            "model": "extended_lexicon"}
+    if model == "transformer":
+        sentiment, = transformer_predictions([{"text": event["text"]}], 1)
+        name = "xlm_roberta_onnx"
+    else:
+        sentiment, name = predict(event["text"]), "extended_lexicon"
+    return {"id": event["id"], "text": event["text"], "sentiment": sentiment, "model": name}
 
 
 def consume(args, show=False):
@@ -89,7 +94,7 @@ def consume(args, show=False):
                 print(message.value().decode("utf-8"), flush=True)
             else:
                 try:
-                    prediction = process(message)
+                    prediction = process(message, args.model)
                 except (ValueError, TypeError) as exc:
                     key = f"{message.topic()}:{message.partition()}:{message.offset()}"
                     send(client, DEAD, key, {"source": key, "error": str(exc)})

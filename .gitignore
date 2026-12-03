@@ -2,4 +2,8 @@
 __pycache__/
 *.py[cod]
 data/raw/
-artifacts/
+# Model cache is ignored; results and labeling sheets are tracked.
+artifacts/*
+!artifacts/evaluation/
+!artifacts/annotation/
+!artifacts/kafka-smoke.json

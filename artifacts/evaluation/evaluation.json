@@ -1,0 +1,2103 @@
+{
+  "seed": 42,
+  "transformer_checkpoint": "cardiffnlp/twitter-xlm-roberta-base-sentiment",
+  "transformer_export": "onnx-community/twitter-xlm-roberta-base-sentiment-ONNX",
+  "transformer_revision": "3112e85dea04f0019bf01282916588e3c9dd9bc8",
+  "cleaning": {
+    "source_rows": 20229,
+    "invalid_rows": 167,
+    "corrected_source_labels": 1,
+    "challenge_overlap_rows": 0,
+    "duplicate_rows": 532,
+    "conflicting_rows": 154,
+    "retained_rows": 19376,
+    "source_sha256": "78e7cd1d7b0dc8e960a52c9151fc3114c70a3809111d3421581bbad931a6f5a8"
+  },
+  "train_counts": {
+    "neutral": 8254,
+    "negative": 5130,
+    "positive": 5692
+  },
+  "sets": {
+    "uci": {
+      "overall": {
+        "lexicon": {
+          "n": 300,
+          "accuracy": 0.44666666666666666,
+          "macro_f1": 0.3867046446509728,
+          "per_class": {
+            "negative": {
+              "precision": 0.6296296296296297,
+              "recall": 0.17,
+              "f1": 0.2677165354330709,
+              "support": 100
+            },
+            "neutral": {
+              "precision": 0.39094650205761317,
+              "recall": 0.95,
+              "f1": 0.5539358600583091,
+              "support": 100
+            },
+            "positive": {
+              "precision": 0.7333333333333333,
+              "recall": 0.22,
+              "f1": 0.3384615384615385,
+              "support": 100
+            }
+          },
+          "confusion": {
+            "negative": {
+              "negative": 17,
+              "neutral": 78,
+              "positive": 5
+            },
+            "neutral": {
+              "negative": 2,
+              "neutral": 95,
+              "positive": 3
+            },
+            "positive": {
+              "negative": 8,
+              "neutral": 70,
+              "positive": 22
+            }
+          }
+        },
+        "spark": {
+          "n": 300,
+          "accuracy": 0.5366666666666666,
+          "macro_f1": 0.5309508168002453,
+          "per_class": {
+            "negative": {
+              "precision": 0.676923076923077,
+              "recall": 0.44,
+              "f1": 0.5333333333333333,
+              "support": 100
+            },
+            "neutral": {
+              "precision": 0.46835443037974683,
+              "recall": 0.74,
+              "f1": 0.5736434108527132,
+              "support": 100
+            },
+            "positive": {
+              "precision": 0.5584415584415584,
+              "recall": 0.43,
+              "f1": 0.4858757062146893,
+              "support": 100
+            }
+          },
+          "confusion": {
+            "negative": {
+              "negative": 44,
+              "neutral": 38,
+              "positive": 18
+            },
+            "neutral": {
+              "negative": 10,
+              "neutral": 74,
+              "positive": 16
+            },
+            "positive": {
+              "negative": 11,
+              "neutral": 46,
+              "positive": 43
+            }
+          }
+        },
+        "transformer": {
+          "n": 300,
+          "accuracy": 0.4766666666666667,
+          "macro_f1": 0.4628975525296266,
+          "per_class": {
+            "negative": {
+              "precision": 0.4394904458598726,
+              "recall": 0.69,
+              "f1": 0.5369649805447471,
+              "support": 100
+            },
+            "neutral": {
+              "precision": 0.4827586206896552,
+              "recall": 0.28,
+              "f1": 0.35443037974683544,
+              "support": 100
+            },
+            "positive": {
+              "precision": 0.5411764705882353,
+              "recall": 0.46,
+              "f1": 0.4972972972972973,
+              "support": 100
+            }
+          },
+          "confusion": {
+            "negative": {
+              "negative": 69,
+              "neutral": 15,
+              "positive": 16
+            },
+            "neutral": {
+              "negative": 49,
+              "neutral": 28,
+              "positive": 23
+            },
+            "positive": {
+              "negative": 39,
+              "neutral": 15,
+              "positive": 46
+            }
+          }
+        }
+      },
+      "slices": {
+        "contrast": {
+          "n": 8,
+          "models": {
+            "lexicon": {
+              "errors": 7,
+              "n": 8,
+              "accuracy": 0.125,
+              "macro_f1": 0.09523809523809523,
+              "per_class": {
+                "negative": {
+                  "precision": 1.0,
+                  "recall": 0.16666666666666666,
+                  "f1": 0.2857142857142857,
+                  "support": 6
+                },
+                "neutral": {
+                  "precision": 0.0,
+                  "recall": 0,
+                  "f1": 0.0,
+                  "support": 0
+                },
+                "positive": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 2
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 1,
+                  "neutral": 4,
+                  "positive": 1
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 2,
+                  "positive": 0
+                }
+              }
+            },
+            "spark": {
+              "errors": 5,
+              "n": 8,
+              "accuracy": 0.375,
+              "macro_f1": 0.3,
+              "per_class": {
+                "negative": {
+                  "precision": 1.0,
+                  "recall": 0.3333333333333333,
+                  "f1": 0.5,
+                  "support": 6
+                },
+                "neutral": {
+                  "precision": 0.0,
+                  "recall": 0,
+                  "f1": 0.0,
+                  "support": 0
+                },
+                "positive": {
+                  "precision": 0.3333333333333333,
+                  "recall": 0.5,
+                  "f1": 0.4,
+                  "support": 2
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 2,
+                  "neutral": 2,
+                  "positive": 2
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 1,
+                  "positive": 1
+                }
+              }
+            },
+            "transformer": {
+              "errors": 6,
+              "n": 8,
+              "accuracy": 0.25,
+              "macro_f1": 0.13333333333333333,
+              "per_class": {
+                "negative": {
+                  "precision": 0.5,
+                  "recall": 0.3333333333333333,
+                  "f1": 0.4,
+                  "support": 6
+                },
+                "neutral": {
+                  "precision": 0.0,
+                  "recall": 0,
+                  "f1": 0.0,
+                  "support": 0
+                },
+                "positive": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 2
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 2,
+                  "neutral": 2,
+                  "positive": 2
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 2,
+                  "neutral": 0,
+                  "positive": 0
+                }
+              }
+            }
+          }
+        },
+        "negation": {
+          "n": 56,
+          "models": {
+            "lexicon": {
+              "errors": 35,
+              "n": 56,
+              "accuracy": 0.375,
+              "macro_f1": 0.22279056550156295,
+              "per_class": {
+                "negative": {
+                  "precision": 0.4,
+                  "recall": 0.06896551724137931,
+                  "f1": 0.11764705882352941,
+                  "support": 29
+                },
+                "neutral": {
+                  "precision": 0.3877551020408163,
+                  "recall": 0.95,
+                  "f1": 0.5507246376811594,
+                  "support": 20
+                },
+                "positive": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 7
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 2,
+                  "neutral": 26,
+                  "positive": 1
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 19,
+                  "positive": 1
+                },
+                "positive": {
+                  "negative": 3,
+                  "neutral": 4,
+                  "positive": 0
+                }
+              }
+            },
+            "spark": {
+              "errors": 33,
+              "n": 56,
+              "accuracy": 0.4107142857142857,
+              "macro_f1": 0.3955242204216212,
+              "per_class": {
+                "negative": {
+                  "precision": 0.5714285714285714,
+                  "recall": 0.27586206896551724,
+                  "f1": 0.37209302325581395,
+                  "support": 29
+                },
+                "neutral": {
+                  "precision": 0.375,
+                  "recall": 0.6,
+                  "f1": 0.46153846153846156,
+                  "support": 20
+                },
+                "positive": {
+                  "precision": 0.3,
+                  "recall": 0.42857142857142855,
+                  "f1": 0.35294117647058826,
+                  "support": 7
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 8,
+                  "neutral": 17,
+                  "positive": 4
+                },
+                "neutral": {
+                  "negative": 5,
+                  "neutral": 12,
+                  "positive": 3
+                },
+                "positive": {
+                  "negative": 1,
+                  "neutral": 3,
+                  "positive": 3
+                }
+              }
+            },
+            "transformer": {
+              "errors": 28,
+              "n": 56,
+              "accuracy": 0.5,
+              "macro_f1": 0.36234692103236704,
+              "per_class": {
+                "negative": {
+                  "precision": 0.5476190476190477,
+                  "recall": 0.7931034482758621,
+                  "f1": 0.647887323943662,
+                  "support": 29
+                },
+                "neutral": {
+                  "precision": 0.5714285714285714,
+                  "recall": 0.2,
+                  "f1": 0.2962962962962963,
+                  "support": 20
+                },
+                "positive": {
+                  "precision": 0.14285714285714285,
+                  "recall": 0.14285714285714285,
+                  "f1": 0.14285714285714285,
+                  "support": 7
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 23,
+                  "neutral": 3,
+                  "positive": 3
+                },
+                "neutral": {
+                  "negative": 13,
+                  "neutral": 4,
+                  "positive": 3
+                },
+                "positive": {
+                  "negative": 6,
+                  "neutral": 0,
+                  "positive": 1
+                }
+              }
+            }
+          }
+        },
+        "opposite_polarity_keywords": {
+          "n": 1,
+          "models": {
+            "lexicon": {
+              "errors": 1,
+              "n": 1,
+              "accuracy": 0.0,
+              "macro_f1": 0.0,
+              "per_class": {
+                "negative": {
+                  "precision": 0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 1
+                },
+                "neutral": {
+                  "precision": 0.0,
+                  "recall": 0,
+                  "f1": 0.0,
+                  "support": 0
+                },
+                "positive": {
+                  "precision": 0,
+                  "recall": 0,
+                  "f1": 0,
+                  "support": 0
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 0,
+                  "neutral": 1,
+                  "positive": 0
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                }
+              }
+            },
+            "spark": {
+              "errors": 0,
+              "n": 1,
+              "accuracy": 1.0,
+              "macro_f1": 0.3333333333333333,
+              "per_class": {
+                "negative": {
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "support": 1
+                },
+                "neutral": {
+                  "precision": 0,
+                  "recall": 0,
+                  "f1": 0,
+                  "support": 0
+                },
+                "positive": {
+                  "precision": 0,
+                  "recall": 0,
+                  "f1": 0,
+                  "support": 0
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 1,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                }
+              }
+            },
+            "transformer": {
+              "errors": 1,
+              "n": 1,
+              "accuracy": 0.0,
+              "macro_f1": 0.0,
+              "per_class": {
+                "negative": {
+                  "precision": 0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 1
+                },
+                "neutral": {
+                  "precision": 0,
+                  "recall": 0,
+                  "f1": 0,
+                  "support": 0
+                },
+                "positive": {
+                  "precision": 0.0,
+                  "recall": 0,
+                  "f1": 0.0,
+                  "support": 0
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 1
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                }
+              }
+            }
+          }
+        },
+        "possible_code_switch": {
+          "n": 27,
+          "models": {
+            "lexicon": {
+              "errors": 16,
+              "n": 27,
+              "accuracy": 0.4074074074074074,
+              "macro_f1": 0.38654970760233914,
+              "per_class": {
+                "negative": {
+                  "precision": 0.5,
+                  "recall": 0.5555555555555556,
+                  "f1": 0.5263157894736842,
+                  "support": 9
+                },
+                "neutral": {
+                  "precision": 0.38461538461538464,
+                  "recall": 0.7142857142857143,
+                  "f1": 0.5,
+                  "support": 7
+                },
+                "positive": {
+                  "precision": 0.25,
+                  "recall": 0.09090909090909091,
+                  "f1": 0.13333333333333333,
+                  "support": 11
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 5,
+                  "neutral": 2,
+                  "positive": 2
+                },
+                "neutral": {
+                  "negative": 1,
+                  "neutral": 5,
+                  "positive": 1
+                },
+                "positive": {
+                  "negative": 4,
+                  "neutral": 6,
+                  "positive": 1
+                }
+              }
+            },
+            "spark": {
+              "errors": 9,
+              "n": 27,
+              "accuracy": 0.6666666666666666,
+              "macro_f1": 0.6592592592592592,
+              "per_class": {
+                "negative": {
+                  "precision": 0.7777777777777778,
+                  "recall": 0.7777777777777778,
+                  "f1": 0.7777777777777778,
+                  "support": 9
+                },
+                "neutral": {
+                  "precision": 0.4444444444444444,
+                  "recall": 0.5714285714285714,
+                  "f1": 0.5,
+                  "support": 7
+                },
+                "positive": {
+                  "precision": 0.7777777777777778,
+                  "recall": 0.6363636363636364,
+                  "f1": 0.7,
+                  "support": 11
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 7,
+                  "neutral": 1,
+                  "positive": 1
+                },
+                "neutral": {
+                  "negative": 2,
+                  "neutral": 4,
+                  "positive": 1
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 4,
+                  "positive": 7
+                }
+              }
+            },
+            "transformer": {
+              "errors": 15,
+              "n": 27,
+              "accuracy": 0.4444444444444444,
+              "macro_f1": 0.36000000000000004,
+              "per_class": {
+                "negative": {
+                  "precision": 0.375,
+                  "recall": 0.6666666666666666,
+                  "f1": 0.48,
+                  "support": 9
+                },
+                "neutral": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 7
+                },
+                "positive": {
+                  "precision": 0.6666666666666666,
+                  "recall": 0.5454545454545454,
+                  "f1": 0.6,
+                  "support": 11
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 6,
+                  "neutral": 2,
+                  "positive": 1
+                },
+                "neutral": {
+                  "negative": 5,
+                  "neutral": 0,
+                  "positive": 2
+                },
+                "positive": {
+                  "negative": 5,
+                  "neutral": 0,
+                  "positive": 6
+                }
+              }
+            }
+          }
+        },
+        "spelling_variant": {
+          "n": 39,
+          "models": {
+            "lexicon": {
+              "errors": 22,
+              "n": 39,
+              "accuracy": 0.4358974358974359,
+              "macro_f1": 0.4148148148148148,
+              "per_class": {
+                "negative": {
+                  "precision": 0.75,
+                  "recall": 0.1875,
+                  "f1": 0.3,
+                  "support": 16
+                },
+                "neutral": {
+                  "precision": 0.3448275862068966,
+                  "recall": 0.9090909090909091,
+                  "f1": 0.5,
+                  "support": 11
+                },
+                "positive": {
+                  "precision": 0.6666666666666666,
+                  "recall": 0.3333333333333333,
+                  "f1": 0.4444444444444444,
+                  "support": 12
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 3,
+                  "neutral": 12,
+                  "positive": 1
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 10,
+                  "positive": 1
+                },
+                "positive": {
+                  "negative": 1,
+                  "neutral": 7,
+                  "positive": 4
+                }
+              }
+            },
+            "spark": {
+              "errors": 19,
+              "n": 39,
+              "accuracy": 0.5128205128205128,
+              "macro_f1": 0.5196308655707988,
+              "per_class": {
+                "negative": {
+                  "precision": 0.6153846153846154,
+                  "recall": 0.5,
+                  "f1": 0.5517241379310345,
+                  "support": 16
+                },
+                "neutral": {
+                  "precision": 0.35,
+                  "recall": 0.6363636363636364,
+                  "f1": 0.45161290322580644,
+                  "support": 11
+                },
+                "positive": {
+                  "precision": 0.8333333333333334,
+                  "recall": 0.4166666666666667,
+                  "f1": 0.5555555555555556,
+                  "support": 12
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 8,
+                  "neutral": 8,
+                  "positive": 0
+                },
+                "neutral": {
+                  "negative": 3,
+                  "neutral": 7,
+                  "positive": 1
+                },
+                "positive": {
+                  "negative": 2,
+                  "neutral": 5,
+                  "positive": 5
+                }
+              }
+            },
+            "transformer": {
+              "errors": 16,
+              "n": 39,
+              "accuracy": 0.5897435897435898,
+              "macro_f1": 0.5606837606837606,
+              "per_class": {
+                "negative": {
+                  "precision": 0.5217391304347826,
+                  "recall": 0.75,
+                  "f1": 0.6153846153846154,
+                  "support": 16
+                },
+                "neutral": {
+                  "precision": 0.75,
+                  "recall": 0.2727272727272727,
+                  "f1": 0.4,
+                  "support": 11
+                },
+                "positive": {
+                  "precision": 0.6666666666666666,
+                  "recall": 0.6666666666666666,
+                  "f1": 0.6666666666666666,
+                  "support": 12
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 12,
+                  "neutral": 1,
+                  "positive": 3
+                },
+                "neutral": {
+                  "negative": 7,
+                  "neutral": 3,
+                  "positive": 1
+                },
+                "positive": {
+                  "negative": 4,
+                  "neutral": 0,
+                  "positive": 8
+                }
+              }
+            }
+          }
+        }
+      },
+      "most_common_confusions": {
+        "lexicon": [
+          {
+            "gold": "negative",
+            "predicted": "neutral",
+            "n": 78
+          },
+          {
+            "gold": "positive",
+            "predicted": "neutral",
+            "n": 70
+          },
+          {
+            "gold": "positive",
+            "predicted": "negative",
+            "n": 8
+          },
+          {
+            "gold": "negative",
+            "predicted": "positive",
+            "n": 5
+          },
+          {
+            "gold": "neutral",
+            "predicted": "positive",
+            "n": 3
+          },
+          {
+            "gold": "neutral",
+            "predicted": "negative",
+            "n": 2
+          }
+        ],
+        "spark": [
+          {
+            "gold": "positive",
+            "predicted": "neutral",
+            "n": 46
+          },
+          {
+            "gold": "negative",
+            "predicted": "neutral",
+            "n": 38
+          },
+          {
+            "gold": "negative",
+            "predicted": "positive",
+            "n": 18
+          },
+          {
+            "gold": "neutral",
+            "predicted": "positive",
+            "n": 16
+          },
+          {
+            "gold": "positive",
+            "predicted": "negative",
+            "n": 11
+          },
+          {
+            "gold": "neutral",
+            "predicted": "negative",
+            "n": 10
+          }
+        ],
+        "transformer": [
+          {
+            "gold": "neutral",
+            "predicted": "negative",
+            "n": 49
+          },
+          {
+            "gold": "positive",
+            "predicted": "negative",
+            "n": 39
+          },
+          {
+            "gold": "neutral",
+            "predicted": "positive",
+            "n": 23
+          },
+          {
+            "gold": "negative",
+            "predicted": "positive",
+            "n": 16
+          },
+          {
+            "gold": "positive",
+            "predicted": "neutral",
+            "n": 15
+          },
+          {
+            "gold": "negative",
+            "predicted": "neutral",
+            "n": 15
+          }
+        ]
+      },
+      "missed_by_every_model": 50
+    },
+    "challenge": {
+      "overall": {
+        "lexicon": {
+          "n": 30,
+          "accuracy": 0.6666666666666666,
+          "macro_f1": 0.6511111111111111,
+          "per_class": {
+            "negative": {
+              "precision": 0.8,
+              "recall": 0.4,
+              "f1": 0.5333333333333333,
+              "support": 10
+            },
+            "neutral": {
+              "precision": 0.6,
+              "recall": 0.9,
+              "f1": 0.72,
+              "support": 10
+            },
+            "positive": {
+              "precision": 0.7,
+              "recall": 0.7,
+              "f1": 0.7,
+              "support": 10
+            }
+          },
+          "confusion": {
+            "negative": {
+              "negative": 4,
+              "neutral": 3,
+              "positive": 3
+            },
+            "neutral": {
+              "negative": 1,
+              "neutral": 9,
+              "positive": 0
+            },
+            "positive": {
+              "negative": 0,
+              "neutral": 3,
+              "positive": 7
+            }
+          }
+        },
+        "spark": {
+          "n": 30,
+          "accuracy": 0.3,
+          "macro_f1": 0.29555555555555557,
+          "per_class": {
+            "negative": {
+              "precision": 0.3,
+              "recall": 0.3,
+              "f1": 0.3,
+              "support": 10
+            },
+            "neutral": {
+              "precision": 0.26666666666666666,
+              "recall": 0.4,
+              "f1": 0.32,
+              "support": 10
+            },
+            "positive": {
+              "precision": 0.4,
+              "recall": 0.2,
+              "f1": 0.26666666666666666,
+              "support": 10
+            }
+          },
+          "confusion": {
+            "negative": {
+              "negative": 3,
+              "neutral": 5,
+              "positive": 2
+            },
+            "neutral": {
+              "negative": 5,
+              "neutral": 4,
+              "positive": 1
+            },
+            "positive": {
+              "negative": 2,
+              "neutral": 6,
+              "positive": 2
+            }
+          }
+        },
+        "transformer": {
+          "n": 30,
+          "accuracy": 0.8,
+          "macro_f1": 0.8013366750208855,
+          "per_class": {
+            "negative": {
+              "precision": 0.7272727272727273,
+              "recall": 0.8,
+              "f1": 0.7619047619047619,
+              "support": 10
+            },
+            "neutral": {
+              "precision": 0.8888888888888888,
+              "recall": 0.8,
+              "f1": 0.8421052631578947,
+              "support": 10
+            },
+            "positive": {
+              "precision": 0.8,
+              "recall": 0.8,
+              "f1": 0.8,
+              "support": 10
+            }
+          },
+          "confusion": {
+            "negative": {
+              "negative": 8,
+              "neutral": 0,
+              "positive": 2
+            },
+            "neutral": {
+              "negative": 2,
+              "neutral": 8,
+              "positive": 0
+            },
+            "positive": {
+              "negative": 1,
+              "neutral": 1,
+              "positive": 8
+            }
+          }
+        }
+      },
+      "slices": {
+        "code_switch": {
+          "n": 30,
+          "models": {
+            "lexicon": {
+              "errors": 10,
+              "n": 30,
+              "accuracy": 0.6666666666666666,
+              "macro_f1": 0.6511111111111111,
+              "per_class": {
+                "negative": {
+                  "precision": 0.8,
+                  "recall": 0.4,
+                  "f1": 0.5333333333333333,
+                  "support": 10
+                },
+                "neutral": {
+                  "precision": 0.6,
+                  "recall": 0.9,
+                  "f1": 0.72,
+                  "support": 10
+                },
+                "positive": {
+                  "precision": 0.7,
+                  "recall": 0.7,
+                  "f1": 0.7,
+                  "support": 10
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 4,
+                  "neutral": 3,
+                  "positive": 3
+                },
+                "neutral": {
+                  "negative": 1,
+                  "neutral": 9,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 3,
+                  "positive": 7
+                }
+              }
+            },
+            "spark": {
+              "errors": 21,
+              "n": 30,
+              "accuracy": 0.3,
+              "macro_f1": 0.29555555555555557,
+              "per_class": {
+                "negative": {
+                  "precision": 0.3,
+                  "recall": 0.3,
+                  "f1": 0.3,
+                  "support": 10
+                },
+                "neutral": {
+                  "precision": 0.26666666666666666,
+                  "recall": 0.4,
+                  "f1": 0.32,
+                  "support": 10
+                },
+                "positive": {
+                  "precision": 0.4,
+                  "recall": 0.2,
+                  "f1": 0.26666666666666666,
+                  "support": 10
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 3,
+                  "neutral": 5,
+                  "positive": 2
+                },
+                "neutral": {
+                  "negative": 5,
+                  "neutral": 4,
+                  "positive": 1
+                },
+                "positive": {
+                  "negative": 2,
+                  "neutral": 6,
+                  "positive": 2
+                }
+              }
+            },
+            "transformer": {
+              "errors": 6,
+              "n": 30,
+              "accuracy": 0.8,
+              "macro_f1": 0.8013366750208855,
+              "per_class": {
+                "negative": {
+                  "precision": 0.7272727272727273,
+                  "recall": 0.8,
+                  "f1": 0.7619047619047619,
+                  "support": 10
+                },
+                "neutral": {
+                  "precision": 0.8888888888888888,
+                  "recall": 0.8,
+                  "f1": 0.8421052631578947,
+                  "support": 10
+                },
+                "positive": {
+                  "precision": 0.8,
+                  "recall": 0.8,
+                  "f1": 0.8,
+                  "support": 10
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 8,
+                  "neutral": 0,
+                  "positive": 2
+                },
+                "neutral": {
+                  "negative": 2,
+                  "neutral": 8,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 1,
+                  "neutral": 1,
+                  "positive": 8
+                }
+              }
+            }
+          }
+        },
+        "contrast": {
+          "n": 6,
+          "models": {
+            "lexicon": {
+              "errors": 3,
+              "n": 6,
+              "accuracy": 0.5,
+              "macro_f1": 0.43333333333333335,
+              "per_class": {
+                "negative": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 2
+                },
+                "neutral": {
+                  "precision": 0.5,
+                  "recall": 0.5,
+                  "f1": 0.5,
+                  "support": 2
+                },
+                "positive": {
+                  "precision": 0.6666666666666666,
+                  "recall": 1.0,
+                  "f1": 0.8,
+                  "support": 2
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 0,
+                  "neutral": 1,
+                  "positive": 1
+                },
+                "neutral": {
+                  "negative": 1,
+                  "neutral": 1,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 2
+                }
+              }
+            },
+            "spark": {
+              "errors": 6,
+              "n": 6,
+              "accuracy": 0.0,
+              "macro_f1": 0.0,
+              "per_class": {
+                "negative": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 2
+                },
+                "neutral": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 2
+                },
+                "positive": {
+                  "precision": 0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 2
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 0,
+                  "neutral": 2,
+                  "positive": 0
+                },
+                "neutral": {
+                  "negative": 2,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 2,
+                  "positive": 0
+                }
+              }
+            },
+            "transformer": {
+              "errors": 2,
+              "n": 6,
+              "accuracy": 0.6666666666666666,
+              "macro_f1": 0.5555555555555555,
+              "per_class": {
+                "negative": {
+                  "precision": 0.5,
+                  "recall": 1.0,
+                  "f1": 0.6666666666666666,
+                  "support": 2
+                },
+                "neutral": {
+                  "precision": 0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 2
+                },
+                "positive": {
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "support": 2
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 2,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "neutral": {
+                  "negative": 2,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 2
+                }
+              }
+            }
+          }
+        },
+        "implicit_sentiment": {
+          "n": 7,
+          "models": {
+            "lexicon": {
+              "errors": 7,
+              "n": 7,
+              "accuracy": 0.0,
+              "macro_f1": 0.0,
+              "per_class": {
+                "negative": {
+                  "precision": 0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 4
+                },
+                "neutral": {
+                  "precision": 0.0,
+                  "recall": 0,
+                  "f1": 0.0,
+                  "support": 0
+                },
+                "positive": {
+                  "precision": 0.0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 3
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 0,
+                  "neutral": 3,
+                  "positive": 1
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 3,
+                  "positive": 0
+                }
+              }
+            },
+            "spark": {
+              "errors": 5,
+              "n": 7,
+              "accuracy": 0.2857142857142857,
+              "macro_f1": 0.27777777777777773,
+              "per_class": {
+                "negative": {
+                  "precision": 0.5,
+                  "recall": 0.25,
+                  "f1": 0.3333333333333333,
+                  "support": 4
+                },
+                "neutral": {
+                  "precision": 0.0,
+                  "recall": 0,
+                  "f1": 0.0,
+                  "support": 0
+                },
+                "positive": {
+                  "precision": 1.0,
+                  "recall": 0.3333333333333333,
+                  "f1": 0.5,
+                  "support": 3
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 1,
+                  "neutral": 3,
+                  "positive": 0
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 1,
+                  "neutral": 1,
+                  "positive": 1
+                }
+              }
+            },
+            "transformer": {
+              "errors": 1,
+              "n": 7,
+              "accuracy": 0.8571428571428571,
+              "macro_f1": 0.6,
+              "per_class": {
+                "negative": {
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "support": 4
+                },
+                "neutral": {
+                  "precision": 0.0,
+                  "recall": 0,
+                  "f1": 0.0,
+                  "support": 0
+                },
+                "positive": {
+                  "precision": 1.0,
+                  "recall": 0.6666666666666666,
+                  "f1": 0.8,
+                  "support": 3
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 4,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 1,
+                  "positive": 2
+                }
+              }
+            }
+          }
+        },
+        "mixed_polarity": {
+          "n": 2,
+          "models": {
+            "lexicon": {
+              "errors": 1,
+              "n": 2,
+              "accuracy": 0.5,
+              "macro_f1": 0.2222222222222222,
+              "per_class": {
+                "negative": {
+                  "precision": 0.0,
+                  "recall": 0,
+                  "f1": 0.0,
+                  "support": 0
+                },
+                "neutral": {
+                  "precision": 1.0,
+                  "recall": 0.5,
+                  "f1": 0.6666666666666666,
+                  "support": 2
+                },
+                "positive": {
+                  "precision": 0,
+                  "recall": 0,
+                  "f1": 0,
+                  "support": 0
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "neutral": {
+                  "negative": 1,
+                  "neutral": 1,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                }
+              }
+            },
+            "spark": {
+              "errors": 2,
+              "n": 2,
+              "accuracy": 0.0,
+              "macro_f1": 0.0,
+              "per_class": {
+                "negative": {
+                  "precision": 0.0,
+                  "recall": 0,
+                  "f1": 0.0,
+                  "support": 0
+                },
+                "neutral": {
+                  "precision": 0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 2
+                },
+                "positive": {
+                  "precision": 0,
+                  "recall": 0,
+                  "f1": 0,
+                  "support": 0
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "neutral": {
+                  "negative": 2,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                }
+              }
+            },
+            "transformer": {
+              "errors": 2,
+              "n": 2,
+              "accuracy": 0.0,
+              "macro_f1": 0.0,
+              "per_class": {
+                "negative": {
+                  "precision": 0.0,
+                  "recall": 0,
+                  "f1": 0.0,
+                  "support": 0
+                },
+                "neutral": {
+                  "precision": 0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 2
+                },
+                "positive": {
+                  "precision": 0,
+                  "recall": 0,
+                  "f1": 0,
+                  "support": 0
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "neutral": {
+                  "negative": 2,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                }
+              }
+            }
+          }
+        },
+        "negation": {
+          "n": 7,
+          "models": {
+            "lexicon": {
+              "errors": 2,
+              "n": 7,
+              "accuracy": 0.7142857142857143,
+              "macro_f1": 0.7111111111111111,
+              "per_class": {
+                "negative": {
+                  "precision": 1.0,
+                  "recall": 0.6666666666666666,
+                  "f1": 0.8,
+                  "support": 3
+                },
+                "neutral": {
+                  "precision": 0.5,
+                  "recall": 1.0,
+                  "f1": 0.6666666666666666,
+                  "support": 2
+                },
+                "positive": {
+                  "precision": 1.0,
+                  "recall": 0.5,
+                  "f1": 0.6666666666666666,
+                  "support": 2
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 2,
+                  "neutral": 1,
+                  "positive": 0
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 2,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 1,
+                  "positive": 1
+                }
+              }
+            },
+            "spark": {
+              "errors": 4,
+              "n": 7,
+              "accuracy": 0.42857142857142855,
+              "macro_f1": 0.3333333333333333,
+              "per_class": {
+                "negative": {
+                  "precision": 0.6666666666666666,
+                  "recall": 0.6666666666666666,
+                  "f1": 0.6666666666666666,
+                  "support": 3
+                },
+                "neutral": {
+                  "precision": 0.25,
+                  "recall": 0.5,
+                  "f1": 0.3333333333333333,
+                  "support": 2
+                },
+                "positive": {
+                  "precision": 0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 2
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 2,
+                  "neutral": 1,
+                  "positive": 0
+                },
+                "neutral": {
+                  "negative": 1,
+                  "neutral": 1,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 2,
+                  "positive": 0
+                }
+              }
+            },
+            "transformer": {
+              "errors": 2,
+              "n": 7,
+              "accuracy": 0.7142857142857143,
+              "macro_f1": 0.6944444444444443,
+              "per_class": {
+                "negative": {
+                  "precision": 0.6,
+                  "recall": 1.0,
+                  "f1": 0.75,
+                  "support": 3
+                },
+                "neutral": {
+                  "precision": 1.0,
+                  "recall": 0.5,
+                  "f1": 0.6666666666666666,
+                  "support": 2
+                },
+                "positive": {
+                  "precision": 1.0,
+                  "recall": 0.5,
+                  "f1": 0.6666666666666666,
+                  "support": 2
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 3,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "neutral": {
+                  "negative": 1,
+                  "neutral": 1,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 1,
+                  "neutral": 0,
+                  "positive": 1
+                }
+              }
+            }
+          }
+        },
+        "sarcasm": {
+          "n": 2,
+          "models": {
+            "lexicon": {
+              "errors": 2,
+              "n": 2,
+              "accuracy": 0.0,
+              "macro_f1": 0.0,
+              "per_class": {
+                "negative": {
+                  "precision": 0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 2
+                },
+                "neutral": {
+                  "precision": 0,
+                  "recall": 0,
+                  "f1": 0,
+                  "support": 0
+                },
+                "positive": {
+                  "precision": 0.0,
+                  "recall": 0,
+                  "f1": 0.0,
+                  "support": 0
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 2
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                }
+              }
+            },
+            "spark": {
+              "errors": 2,
+              "n": 2,
+              "accuracy": 0.0,
+              "macro_f1": 0.0,
+              "per_class": {
+                "negative": {
+                  "precision": 0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 2
+                },
+                "neutral": {
+                  "precision": 0,
+                  "recall": 0,
+                  "f1": 0,
+                  "support": 0
+                },
+                "positive": {
+                  "precision": 0.0,
+                  "recall": 0,
+                  "f1": 0.0,
+                  "support": 0
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 2
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                }
+              }
+            },
+            "transformer": {
+              "errors": 2,
+              "n": 2,
+              "accuracy": 0.0,
+              "macro_f1": 0.0,
+              "per_class": {
+                "negative": {
+                  "precision": 0,
+                  "recall": 0.0,
+                  "f1": 0.0,
+                  "support": 2
+                },
+                "neutral": {
+                  "precision": 0,
+                  "recall": 0,
+                  "f1": 0,
+                  "support": 0
+                },
+                "positive": {
+                  "precision": 0.0,
+                  "recall": 0,
+                  "f1": 0.0,
+                  "support": 0
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 2
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                }
+              }
+            }
+          }
+        },
+        "spelling_variant": {
+          "n": 4,
+          "models": {
+            "lexicon": {
+              "errors": 0,
+              "n": 4,
+              "accuracy": 1.0,
+              "macro_f1": 0.6666666666666666,
+              "per_class": {
+                "negative": {
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "support": 2
+                },
+                "neutral": {
+                  "precision": 0,
+                  "recall": 0,
+                  "f1": 0,
+                  "support": 0
+                },
+                "positive": {
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "support": 2
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 2,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 2
+                }
+              }
+            },
+            "spark": {
+              "errors": 2,
+              "n": 4,
+              "accuracy": 0.5,
+              "macro_f1": 0.4444444444444444,
+              "per_class": {
+                "negative": {
+                  "precision": 1.0,
+                  "recall": 0.5,
+                  "f1": 0.6666666666666666,
+                  "support": 2
+                },
+                "neutral": {
+                  "precision": 0.0,
+                  "recall": 0,
+                  "f1": 0.0,
+                  "support": 0
+                },
+                "positive": {
+                  "precision": 1.0,
+                  "recall": 0.5,
+                  "f1": 0.6666666666666666,
+                  "support": 2
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 1,
+                  "neutral": 1,
+                  "positive": 0
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 1,
+                  "positive": 1
+                }
+              }
+            },
+            "transformer": {
+              "errors": 0,
+              "n": 4,
+              "accuracy": 1.0,
+              "macro_f1": 0.6666666666666666,
+              "per_class": {
+                "negative": {
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "support": 2
+                },
+                "neutral": {
+                  "precision": 0,
+                  "recall": 0,
+                  "f1": 0,
+                  "support": 0
+                },
+                "positive": {
+                  "precision": 1.0,
+                  "recall": 1.0,
+                  "f1": 1.0,
+                  "support": 2
+                }
+              },
+              "confusion": {
+                "negative": {
+                  "negative": 2,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "neutral": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 0
+                },
+                "positive": {
+                  "negative": 0,
+                  "neutral": 0,
+                  "positive": 2
+                }
+              }
+            }
+          }
+        }
+      },
+      "most_common_confusions": {
+        "lexicon": [
+          {
+            "gold": "positive",
+            "predicted": "neutral",
+            "n": 3
+          },
+          {
+            "gold": "negative",
+            "predicted": "neutral",
+            "n": 3
+          },
+          {
+            "gold": "negative",
+            "predicted": "positive",
+            "n": 3
+          },
+          {
+            "gold": "neutral",
+            "predicted": "negative",
+            "n": 1
+          }
+        ],
+        "spark": [
+          {
+            "gold": "positive",
+            "predicted": "neutral",
+            "n": 6
+          },
+          {
+            "gold": "negative",
+            "predicted": "neutral",
+            "n": 5
+          },
+          {
+            "gold": "neutral",
+            "predicted": "negative",
+            "n": 5
+          },
+          {
+            "gold": "positive",
+            "predicted": "negative",
+            "n": 2
+          },
+          {
+            "gold": "negative",
+            "predicted": "positive",
+            "n": 2
+          },
+          {
+            "gold": "neutral",
+            "predicted": "positive",
+            "n": 1
+          }
+        ],
+        "transformer": [
+          {
+            "gold": "negative",
+            "predicted": "positive",
+            "n": 2
+          },
+          {
+            "gold": "neutral",
+            "predicted": "negative",
+            "n": 2
+          },
+          {
+            "gold": "positive",
+            "predicted": "negative",
+            "n": 1
+          },
+          {
+            "gold": "positive",
+            "predicted": "neutral",
+            "n": 1
+          }
+        ]
+      },
+      "missed_by_every_model": 4
+    }
+  },
+  "lexicon_stages": {
+    "uci": {
+      "english_seed": {
+        "accuracy": 0.3466666666666667,
+        "macro_f1": 0.2007881859544264
+      },
+      "plus_roman_urdu": {
+        "accuracy": 0.3566666666666667,
+        "macro_f1": 0.23055725206992997
+      },
+      "plus_corpus_words": {
+        "accuracy": 0.44666666666666666,
+        "macro_f1": 0.3867046446509728
+      }
+    },
+    "challenge": {
+      "english_seed": {
+        "accuracy": 0.5,
+        "macro_f1": 0.44646464646464645
+      },
+      "plus_roman_urdu": {
+        "accuracy": 0.6666666666666666,
+        "macro_f1": 0.6541610436347279
+      },
+      "plus_corpus_words": {
+        "accuracy": 0.6666666666666666,
+        "macro_f1": 0.6511111111111111
+      }
+    }
+  }
+}

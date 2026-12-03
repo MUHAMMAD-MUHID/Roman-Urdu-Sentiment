@@ -1,0 +1,66 @@
+{
+  "lexicon": {
+    "input_ids": [
+      "dbec3c6c-1d05-48cd-869c-f014cba915e4",
+      "f796eca3-faa0-4ca9-be11-bbf59ea5d70e",
+      "d444d477-bab3-4154-8bb1-96c646ad340f"
+    ],
+    "outputs": [
+      {
+        "id": "dbec3c6c-1d05-48cd-869c-f014cba915e4",
+        "text": "Delivery bht fast thi.",
+        "sentiment": "positive",
+        "model": "extended_lexicon"
+      },
+      {
+        "id": "f796eca3-faa0-4ca9-be11-bbf59ea5d70e",
+        "text": "Picture quality achi nahi hai.",
+        "sentiment": "negative",
+        "model": "extended_lexicon"
+      },
+      {
+        "id": "d444d477-bab3-4154-8bb1-96c646ad340f",
+        "text": "Meeting 3 baje hai.",
+        "sentiment": "neutral",
+        "model": "extended_lexicon"
+      }
+    ]
+  },
+  "transformer": {
+    "input_ids": [
+      "aa365057-7cbc-4a8f-9ff2-dca11949cf82",
+      "03aad06c-46b9-4940-938b-d3c388ce032b",
+      "231632b4-660f-4339-ae45-90ed5b50c65a"
+    ],
+    "outputs": [
+      {
+        "id": "aa365057-7cbc-4a8f-9ff2-dca11949cf82",
+        "text": "Delivery bht fast thi.",
+        "sentiment": "positive",
+        "model": "xlm_roberta_onnx"
+      },
+      {
+        "id": "03aad06c-46b9-4940-938b-d3c388ce032b",
+        "text": "Picture quality achi nahi hai.",
+        "sentiment": "negative",
+        "model": "xlm_roberta_onnx"
+      },
+      {
+        "id": "231632b4-660f-4339-ae45-90ed5b50c65a",
+        "text": "Meeting 3 baje hai.",
+        "sentiment": "neutral",
+        "model": "xlm_roberta_onnx"
+      }
+    ]
+  },
+  "invalid": [
+    {
+      "source": "roman-urdu-text:0:3",
+      "error": "Expected text with at least one word or number"
+    },
+    {
+      "source": "roman-urdu-text:0:7",
+      "error": "Expected text with at least one word or number"
+    }
+  ]
+}
