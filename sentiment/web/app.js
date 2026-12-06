@@ -95,11 +95,13 @@ async function analyze() {
   message(byId("analysis-error"));
   prediction("", "Analyzing");
   byId("result-model").textContent = modelNames[model];
+  byId("original").textContent = "";
   byId("normalized").textContent = "";
   byId("edits").replaceChildren();
   try {
     const result = await request("/api/analyze", { text: textInput.value, model });
     prediction(result.sentiment);
+    byId("original").textContent = result.original;
     byId("normalized").textContent = result.normalized;
     byId("edits").replaceChildren(...result.edits.map((edit) => element("span", `${edit.from} → ${edit.to}`)));
   } catch (error) {
@@ -116,6 +118,47 @@ byId("analysis-form").addEventListener("submit", (event) => {
   analyze();
 });
 analyze();
+
+const phraseCases = {
+  negation: ["Picture quality achi hai.", "Picture quality achi nahi hai.", "nahi"],
+  spelling: ["Delivery bht fast thi.", "Delivery bohat fast thi.", "bohat"],
+};
+const phraseCase = byId("phrase-case");
+const phraseButton = byId("compare-phrases");
+
+function showPhrases() {
+  const [before, after, changed] = phraseCases[phraseCase.value];
+  const start = after.indexOf(changed);
+  byId("phrase-before").textContent = before;
+  byId("phrase-after").replaceChildren(after.slice(0, start), element("mark", changed), after.slice(start + changed.length));
+  byId("phrase-results").replaceChildren();
+  byId("phrase-status").textContent = "";
+}
+
+phraseCase.addEventListener("change", showPhrases);
+showPhrases();
+phraseButton.addEventListener("click", async () => {
+  const [before, after] = phraseCases[phraseCase.value];
+  const models = ["lexicon", "transformer"];
+  phraseButton.disabled = phraseCase.disabled = true;
+  byId("phrase-results").replaceChildren();
+  byId("phrase-status").textContent = "Running both models…";
+  const rows = await Promise.all(models.map(async (model) => {
+    const row = element("tr");
+    row.append(element("th", modelNames[model]));
+    const values = await Promise.allSettled([before, after].map((text) => request("/api/analyze", { model, text })));
+    for (const value of values) {
+      const cell = element("td");
+      if (value.status === "fulfilled") cell.append(badge(value.value.sentiment));
+      else cell.textContent = value.reason.message;
+      row.append(cell);
+    }
+    return row;
+  }));
+  byId("phrase-results").replaceChildren(...rows);
+  byId("phrase-status").textContent = "Comparison finished.";
+  phraseButton.disabled = phraseCase.disabled = false;
+});
 
 function badge(label) {
   return element("span", labels.includes(label) ? label : "—", `badge ${labels.includes(label) ? label : ""}`);
@@ -147,11 +190,47 @@ function renderChart() {
     );
     return row;
   }));
+  const selector = byId("matrix-model");
+  const previous = selector.value;
+  selector.replaceChildren(...models.map(([model]) => new Option(modelNames[model], model)));
+  if (Object.hasOwn(overall, previous)) selector.value = previous;
+  renderMatrix();
 }
 
+function renderMatrix() {
+  const matrix = benchmarkData.report.sets[currentSet].overall[byId("matrix-model").value].confusion;
+  const table = element("table", undefined, "matrix");
+  table.createCaption().textContent = "Reference labels by row and predictions by column";
+  const header = table.createTHead().insertRow();
+  for (const label of ["Reference", ...labels]) {
+    const cell = element("th", label);
+    cell.scope = "col";
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const actual of labels) {
+    const row = body.insertRow();
+    const label = element("th", actual);
+    label.scope = "row";
+    row.append(label);
+    for (const predicted of labels) {
+      const cell = row.insertCell();
+      cell.textContent = matrix[actual][predicted];
+      if (actual === predicted) cell.className = "matrix-match";
+    }
+  }
+  byId("confusion-matrix").replaceChildren(table);
+}
+byId("matrix-model").addEventListener("change", renderMatrix);
+
 function renderErrors() {
-  const tag = byId("error-tag").value;
-  const examples = benchmarkData.examples.filter((row) => tag === "all" || row.tags.split("|").includes(tag));
+  const filter = byId("error-tag");
+  const examplesForSet = benchmarkData.examples.filter((row) => row.set === currentSet);
+  const choices = new Set(examplesForSet.flatMap((row) => row.cause ? [row.cause] : row.tags.split("|").filter(Boolean)));
+  const tag = choices.has(filter.value) ? filter.value : "all";
+  filter.replaceChildren(new Option("All patterns", "all"), ...[...choices].sort().map((key) => new Option(patternNames[key] || key, key)));
+  filter.value = tag;
+  const examples = examplesForSet.filter((row) => tag === "all" || row.cause === tag || row.tags.split("|").includes(tag));
   const errors = examples.filter((row) => Object.keys(modelNames).some((model) => row[model] && row[model] !== row.label));
   const shown = tag === "all" ? errors : examples;
   byId("error-rows").replaceChildren(...shown.map((row) => {
@@ -166,9 +245,13 @@ function renderErrors() {
       }
       tr.append(cell);
     }
+    tr.append(element("td", row.note ? `${row.cause}. ${row.note}` : "—"));
     return tr;
   }));
-  byId("error-summary").textContent = `${errors.length} of ${examples.length} examples missed by at least one model.`;
+  const scope = currentSet === "uci" ? "Reviewed UCI sample · " : "";
+  byId("error-summary").textContent = examples.length
+    ? `${scope}${errors.length} of ${examples.length} examples missed by at least one model.`
+    : "No cases available for this selection.";
 }
 
 document.querySelectorAll("[data-set]").forEach((button) => {
@@ -176,6 +259,7 @@ document.querySelectorAll("[data-set]").forEach((button) => {
     currentSet = button.dataset.set;
     document.querySelectorAll("[data-set]").forEach((other) => other.setAttribute("aria-pressed", String(other === button)));
     renderChart();
+    renderErrors();
   });
 });
 byId("error-tag").addEventListener("change", renderErrors);
@@ -183,7 +267,7 @@ byId("error-tag").addEventListener("change", renderErrors);
 async function loadBenchmarks() {
   try {
     benchmarkData = await request("/api/benchmark");
-    const { report, examples, agreement } = benchmarkData;
+    const { report, agreement } = benchmarkData;
     const cleaning = report.cleaning;
     const sets = Object.values(report.sets);
     byId("corpus-count").textContent = formatNumber.format(cleaning.retained_rows);
@@ -199,12 +283,6 @@ async function loadBenchmarks() {
       const row = element("div");
       row.append(element("dt", label), element("dd", formatNumber.format(cleaning[key] ?? 0)));
       return row;
-    }));
-    const tags = new Set(examples.flatMap((row) => row.tags.split("|")));
-    byId("error-tag").append(...Object.entries(patternNames).filter(([key]) => tags.has(key)).map(([key, label]) => {
-      const option = element("option", label);
-      option.value = key;
-      return option;
     }));
     byId("agreement-status").textContent = agreement
       ? `${agreement.items} items · ${agreement.percent_agreement}% agreement · Cohen’s κ ${agreement.cohens_kappa ?? "undefined"}`
@@ -230,26 +308,28 @@ const kafkaStates = {
 let publishing = false;
 let connected = false;
 let pendingEvent;
+let latestEventId;
 let eventFingerprint = "";
 
 function updatePublishButton() {
-  publishButton.disabled = !connected || publishing;
+  publishButton.disabled = !connected || publishing || Boolean(pendingEvent);
   publishButton.textContent = publishing ? "Publishing…" : "Publish to Kafka";
 }
 
 function renderFeed(events) {
-  const fingerprint = events.map((item) => item.offset).join(",");
+  const fingerprint = JSON.stringify([latestEventId, events.map(({ id, partition, offset }) => [id, partition, offset])]);
   if (fingerprint === eventFingerprint) return;
   eventFingerprint = fingerprint;
   byId("event-count").textContent = `${events.length} ${events.length === 1 ? "event" : "events"}`;
-  byId("feed").replaceChildren(...events.map((item) => {
+  byId("feed").replaceChildren(...(events.length ? events.map((item) => {
     const row = element("article", undefined, "feed-item");
+    if (item.id === latestEventId) row.dataset.latest = "true";
     const detail = element("div");
     const time = item.time ? formatTime.format(new Date(item.time)) + " · " : "";
-    detail.append(element("p", item.text), element("small", `${time}Offset ${item.offset} · ${item.id.slice(0, 8)}`));
+    detail.append(element("p", item.text), element("small", `${time}Partition ${item.partition} · Offset ${item.offset} · ${item.id}`));
     row.append(detail, badge(item.sentiment));
     return row;
-  }));
+  }) : [element("p", "Predictions will appear here as the worker processes messages.", "empty")]));
 }
 
 function displayKafka(state) {
@@ -263,12 +343,13 @@ function displayKafka(state) {
   if (!pendingEvent) return;
   const result = state.events.find((event) => event.id === pendingEvent.id);
   if (result) {
-    message(publishStatus, `Prediction received · ${result.sentiment}`, "info");
+    message(publishStatus, `Prediction received · ${result.sentiment} · Event ${result.id}`, "info");
     pendingEvent = undefined;
   } else if (Date.now() > pendingEvent.deadline) {
     message(publishStatus, "Message published. Start the sentiment worker if no prediction arrives.");
     pendingEvent = undefined;
   }
+  updatePublishButton();
 }
 
 async function pollKafka() {
@@ -284,7 +365,7 @@ pollKafka();
 
 byId("publish-form").addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (publishing || !connected) return;
+  if (publishing || pendingEvent || !connected) return;
   publishing = true;
   pendingEvent = undefined;
   updatePublishButton();
@@ -292,7 +373,8 @@ byId("publish-form").addEventListener("submit", async (event) => {
   try {
     const result = await request("/api/kafka", { text: byId("stream-text").value });
     pendingEvent = { id: result.id, deadline: Date.now() + 20000 };
-    message(publishStatus, "Published. Waiting for the worker prediction…", "info");
+    latestEventId = result.id;
+    message(publishStatus, `Published event ${result.id}. Waiting for the worker prediction…`, "info");
   } catch (error) {
     message(publishStatus, error.message);
   } finally {

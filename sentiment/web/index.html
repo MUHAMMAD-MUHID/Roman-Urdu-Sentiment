@@ -56,9 +56,18 @@
         <section class="panel result-panel" aria-labelledby="result-title">
           <div class="panel-heading"><div><h2 id="result-title">Sentiment result</h2><p id="result-model">Extended lexicon</p></div><span class="panel-icon signal" aria-hidden="true">◔</span></div>
           <div id="result" class="prediction" role="status" aria-live="polite"><span class="prediction-symbol" aria-hidden="true">···</span><div><span class="mini-label">Prediction</span><strong id="sentiment">Analyzing</strong></div></div>
-          <div class="normalization"><h3>Normalized text</h3><p id="normalized"></p><div id="edits" class="edits"></div></div>
+          <div class="normalization"><h3>Original text</h3><p id="original"></p><h3>Normalized text for the lexicon</h3><p id="normalized"></p><div id="edits" class="edits"></div></div>
         </section>
       </div>
+      <section class="panel experiment" aria-labelledby="experiment-title">
+        <div class="panel-heading">
+          <div><h2 id="experiment-title">Flip a phrase</h2><p>Change one word and compare what both live models predict.</p></div>
+          <label>Experiment <select id="phrase-case"><option value="negation">Negation</option><option value="spelling">Spelling variation</option></select></label>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Model</th><th scope="col" id="phrase-before"></th><th scope="col" id="phrase-after"></th></tr></thead><tbody id="phrase-results"></tbody></table></div>
+        <button type="button" class="button primary" id="compare-phrases">Compare phrases</button>
+        <p id="phrase-status" class="table-note" role="status"></p>
+      </section>
       <section class="quick-stats" aria-label="Project totals">
         <div><strong id="corpus-count">—</strong><span>Cleaned corpus records</span></div>
         <div><strong id="evaluation-count">—</strong><span>Evaluation examples</span></div>
@@ -75,6 +84,11 @@
           <div class="panel-heading"><div><h2>Model performance</h2><p id="benchmark-size"></p></div><div class="segmented" aria-label="Evaluation set"><button type="button" data-set="uci" aria-pressed="true">UCI corpus</button><button type="button" data-set="challenge" aria-pressed="false">Challenge</button></div></div>
           <div class="chart-key"><span><i></i>Accuracy</span><span><i></i>Macro-F1</span></div>
           <div id="model-chart" class="model-chart"></div>
+          <details class="matrix-details">
+            <summary>Confusion matrix</summary>
+            <label>Model <select id="matrix-model"></select></label>
+            <div class="table-wrap" id="confusion-matrix"></div>
+          </details>
         </section>
         <aside class="panel data-panel">
           <h2>Dataset preparation</h2>
@@ -83,13 +97,12 @@
         </aside>
         <section class="panel errors-panel">
           <div class="panel-heading"><div><h2>Error analysis</h2><p>See how each model handled difficult test examples.</p></div><a class="text-link" href="/files/errors.csv">Download full errors CSV</a></div>
-          <div class="error-actions"><label for="error-tag">Challenge pattern</label><select id="error-tag"><option value="all">All patterns</option></select></div>
-          <div class="table-wrap"><table><thead><tr><th scope="col">Example</th><th scope="col">Gold label</th><th scope="col">Lexicon</th><th scope="col">MLlib</th><th scope="col">XLM-R</th></tr></thead><tbody id="error-rows"></tbody></table></div>
+          <div class="error-actions"><label for="error-tag">Pattern or cause</label><select id="error-tag"></select></div>
+          <div class="table-wrap"><table><thead><tr><th scope="col">Example</th><th scope="col">Reference</th><th scope="col">Lexicon</th><th scope="col">MLlib</th><th scope="col">XLM-R</th><th scope="col">Review</th></tr></thead><tbody id="error-rows"></tbody></table></div>
           <p class="table-note" id="error-summary" role="status"></p>
         </section>
         <section class="panel annotation-panel">
           <div><h2>Annotator agreement</h2><p id="agreement-status">Two reviewers label the same sample independently.</p></div>
-          <div class="annotation-actions"><a class="button secondary" href="/files/annotator-a.csv">Annotator A sheet</a><a class="button secondary" href="/files/annotator-b.csv">Annotator B sheet</a></div>
         </section>
       </div>
     </section>

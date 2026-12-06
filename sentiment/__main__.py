@@ -43,7 +43,10 @@ def main():
     agreement.add_argument("first", type=Path)
     agreement.add_argument("second", type=Path)
     agreement.add_argument("--out", type=Path)
-    agreement.set_defaults(run=lambda args: annotation.write_agreement(args.first, args.second, args.out))
+    agreement.add_argument("--reference-archive", type=Path, help="also compare each reader with UCI source labels")
+    agreement.set_defaults(run=lambda args: annotation.write_agreement(
+        args.first, args.second, args.out, args.reference_archive,
+    ))
 
     predict = commands.add_parser("predict", help="classify a single text locally")
     predict.add_argument("text")

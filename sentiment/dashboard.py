@@ -24,8 +24,6 @@ FILES = {
     "/": (ASSETS / "index.html", "text/html; charset=utf-8", False),
     "/style.css": (ASSETS / "style.css", "text/css; charset=utf-8", False),
     "/app.js": (ASSETS / "app.js", "text/javascript; charset=utf-8", False),
-    "/files/annotator-a.csv": (ANNOTATION / "round-1/annotator-a.csv", "text/csv; charset=utf-8", True),
-    "/files/annotator-b.csv": (ANNOTATION / "round-1/annotator-b.csv", "text/csv; charset=utf-8", True),
     "/files/errors.csv": (EVALUATION / "errors.csv", "text/csv; charset=utf-8", True),
 }
 
@@ -83,6 +81,7 @@ class KafkaFeed:
                 with self.lock:
                     self.events.appendleft({"id": payload["id"], "text": payload["text"],
                                             "sentiment": payload["sentiment"], "offset": message.offset(),
+                                            "partition": message.partition(),
                                             "time": received.isoformat() if received else None})
         finally:
             consumer.close()
@@ -90,10 +89,20 @@ class KafkaFeed:
 
 def benchmark():
     report = json.loads((EVALUATION / "evaluation.json").read_text(encoding="utf-8"))
+    review_path = EVALUATION / "uci-review.json"
+    reviews = json.loads(review_path.read_text(encoding="utf-8")) if review_path.exists() else {}
     with (EVALUATION / "predictions.csv").open(encoding="utf-8-sig", newline="") as source:
-        examples = [row for row in csv.DictReader(source) if row["set"] == "challenge"]
+        examples = []
+        for row in csv.DictReader(source):
+            review = reviews.get(row["id"])
+            if row["set"] == "challenge" or (review and any(
+                row.get(model) and row[model] != row["label"] for model in ("lexicon", "spark", "transformer")
+            )):
+                examples.append({**row, **(review or {})})
     agreement_path = ANNOTATION / "agreement.json"
     agreement = json.loads(agreement_path.read_text(encoding="utf-8")) if agreement_path.exists() else None
+    if agreement is not None:
+        agreement = {key: agreement[key] for key in ("items", "percent_agreement", "cohens_kappa")}
     return {"report": report, "examples": examples, "agreement": agreement}
 
 
@@ -173,7 +182,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                HTTPStatus.SERVICE_UNAVAILABLE)
             return
         edits = [{"from": word, "to": ALIASES[word]} for word in dict.fromkeys(tokens(text)) if word in ALIASES]
-        self.json_response({"sentiment": sentiment, "model": model, "normalized": " ".join(normalize(text)),
+        self.json_response({"sentiment": sentiment, "model": model, "original": text, "normalized": " ".join(normalize(text)),
                             "edits": edits})
 
     def log_request(self, code="-", size="-"):

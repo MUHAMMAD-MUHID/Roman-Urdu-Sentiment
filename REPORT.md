@@ -2,7 +2,7 @@
 
 ## Project status and handoff
 
-Last updated 4 December 2026. Read this section before continuing the work.
+Last updated 7 December 2026. Read this section before continuing the work.
 
 ### Requirements
 
@@ -15,7 +15,7 @@ Last updated 4 December 2026. Read this section before continuing the work.
 | TF-IDF with an MLlib classifier | Done, hyperparameters not tuned | `sentiment/modeling.py` |
 | Pre-trained multilingual model | Done, not fine-tuned | `sentiment/modeling.py` |
 | Compare accuracy and F1 | Done | [Model comparison](#model-comparison) |
-| Detailed error analysis | Counts, slices and a few cases done. A systematic reading of UCI errors is not done. | [Where the models struggled](#where-the-models-struggled) |
+| Detailed error analysis | Metrics, slices, challenge examples, and a structured 30-case UCI review | [Where the models struggled](#where-the-models-struggled) |
 | Live stream through Kafka | Done | `sentiment/stream.py`, [Live stream check](#live-stream-check) |
 
 ### What was checked on 4 December 2026
@@ -28,14 +28,19 @@ Last updated 4 December 2026. Read this section before continuing the work.
 ### Next steps, in order
 
 1. **Two people label the sheets.** Each fills `label` in one of `annotator-a.csv` or `annotator-b.csv` with `positive`, `neutral` or `negative`, following the guidelines in the README. Before and during labeling they must not open `data/` or `artifacts/evaluation/`, which contain the gold labels.
-2. Run `python -m sentiment agreement artifacts/annotation/round-1/annotator-a.csv artifacts/annotation/round-1/annotator-b.csv --out artifacts/annotation/agreement.json`.
+2. Save the completed copies in `artifacts/annotation/completed/` and run the agreement command in the README.
 3. Add percent agreement, Cohen's kappa and the disagreements to [Annotation agreement](#annotation-agreement). Also compare each annotator with the source labels on the 45 UCI rows.
 4. Have a Roman Urdu reader review the corpus-derived words in `sentiment/lexicon.py`. An AI assistant picked them.
-5. Read a sample of UCI errors by hand and group them by cause, including suspected wrong source labels.
 
 Optional improvements: tune Spark on a validation split taken from the training data, try character n-grams for spelling variation, fine-tune the multilingual model, and add more spelling aliases. New aliases change duplicate grouping and therefore the test split, so every number would need to be regenerated.
 
 Do not fill the annotation sheets with generated labels and report the result as human agreement. Do not choose lexicon words or settings from the test or challenge examples.
+
+### Verification on 7 December 2026
+
+- All 10 unit tests passed. A fresh Windows benchmark reproduced the saved evaluation JSON byte for byte. The prediction and error exports matched apart from line endings inside two source comments.
+- The dashboard API returned live lexicon and XLM-R results for both phrase pairs, and served the 30 reviewed UCI rows. Browser visual verification is pending because the browser connection was unavailable.
+- The agreement workflow was checked with temporary test data. The two real sheets still have 75 blank labels each.
 
 ## Data
 
@@ -100,6 +105,22 @@ UCI slices use surface cues and can overlap. The possible code-switching slice c
 | 027. “Sound achhi hai lekin fit kharab hai, dono barabar matter karte hain.” | Neutral | Negative | Negative | Negative | The final clause explicitly gives equal weight to the praise and criticism. |
 
 The 30 examples target known language patterns and supply class labels by design. Their scores describe this small challenge set.
+
+### Structured UCI review
+
+For each source class, the UCI rows where at least one of the three models disagreed with the source label were sorted by ID. Ten were sampled per class with Python's `random.Random(42)` initialized for each class. The AI-assisted reading assigned one primary theme to each case from its wording and the three predictions. These counts describe the selected errors, and the themes are provisional interpretations.
+
+| Primary theme | Cases |
+| --- | ---: |
+| Factual text predicted as sentiment | 7 |
+| Mixed or contextual sentiment | 6 |
+| Missing context | 5 |
+| Implicit approval | 5 |
+| Colloquial sentiment | 4 |
+| Possible source-label issue | 2 |
+| Negation | 1 |
+
+In `uci-11855`, the product broke on day one and the writer says the money was wasted. The lexicon predicted positive even though the praise refers to alternatives. In `uci-00484`, the writer thanks the participants and XLM-R captures the positive stance while the lexicon and Spark predict neutral. In `uci-00767`, a factual headline carries a positive source label, which illustrates why disagreement can reflect annotation choices as well as model behavior. The source labels were retained for scoring. [All case notes](artifacts/evaluation/uci-review.json)
 
 ## Live stream check
 

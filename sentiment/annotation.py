@@ -57,8 +57,26 @@ def agreement(first, second):
     }
 
 
-def write_agreement(first, second, out):
-    result = json.dumps(agreement(first, second), indent=2)
+def write_agreement(first, second, out, archive=None):
+    report = agreement(first, second)
+    if archive is not None:
+        corpus, challenge, _ = load(archive)
+        reference = {row["id"]: row["label"] for row in corpus}
+        known_ids = reference.keys() | {row["id"] for row in challenge}
+        comparisons = {}
+        for name, path in (("annotator_a", first), ("annotator_b", second)):
+            labels = read_labels(path)
+            if labels.keys() - known_ids:
+                raise ValueError(f"{path}: unknown IDs in annotation sheet")
+            matched = labels.keys() & reference.keys()
+            correct = sum(labels[key] == reference[key] for key in matched)
+            comparisons[name] = {
+                "items": len(matched),
+                "matches": correct,
+                "percent_agreement": round(100 * correct / len(matched), 2) if matched else None,
+            }
+        report["uci_source_comparison"] = comparisons
+    result = json.dumps(report, indent=2)
     if out:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(result + "\n", encoding="utf-8")

@@ -4,6 +4,8 @@ This MVP classifies Roman Urdu and Urdu–English text as positive, neutral, or 
 
 ## Status
 
+See [PROJECT_PLAN.md](PROJECT_PLAN.md) for the project charter, assignment checklist, dashboard design, and five-minute classroom demo.
+
 The dataset cleaning, three-model comparison, error analysis and Kafka pipeline are built. **Inter-annotator agreement is not measured yet**: two people still need to label the sheets in `artifacts/annotation/round-1/`. [REPORT.md](REPORT.md#project-status-and-handoff) lists what is done, what is not, and what to do next.
 
 ## Demo dashboard
@@ -14,7 +16,7 @@ From the project folder, start the local UI with the installed virtual environme
 .\.venv\Scripts\python.exe -m sentiment serve
 ```
 
-Open [the local dashboard](http://127.0.0.1:8000). The Playground runs the lexicon or multilingual XLM-R and shows spelling changes. The Benchmarks view reads the saved evaluation of all three models, lets you filter challenge examples, and offers the annotation sheets. The Live Stream view publishes real messages to Kafka and displays predictions as the worker sends them back.
+Open [the local dashboard](http://127.0.0.1:8000). Use **Flip a phrase** in the Playground to compare spelling variants and negation with the lexicon and XLM-R. Benchmarks shows accuracy, macro-F1, model confusion matrices, reviewed UCI errors, challenge examples, and annotation agreement when available. Live Stream publishes real messages to Kafka and highlights the prediction with the matching event ID.
 
 Complete [Get started](#get-started) once first. Run the setup and worker commands in [Live Kafka demo](#live-kafka-demo) before publishing from the browser. The Playground and Benchmarks views work with Kafka offline. Use `--port 8080` to select a different local port. If the benchmark or annotation exports are missing, generate them using the corresponding commands below.
 
@@ -54,10 +56,10 @@ See [the benchmark report](REPORT.md) for results and examples.
 
 ```powershell
 & $Python -m sentiment annotation-sample --include-challenge --out artifacts/annotation/round-1
-& $Python -m sentiment agreement artifacts/annotation/round-1/annotator-a.csv artifacts/annotation/round-1/annotator-b.csv --out artifacts/annotation/agreement.json
+& $Python -m sentiment agreement artifacts/annotation/completed/annotator-a.csv artifacts/annotation/completed/annotator-b.csv --reference-archive data/raw/uci458.zip --out artifacts/annotation/agreement.json
 ```
 
-The repository already includes the blank round-one sheets, so skip the first command unless you are starting a new round in a new folder. Give one sheet to each Roman Urdu reader. Each reader fills the label column independently and leaves IDs and text as supplied. Before labeling, readers must not open `data/` or `artifacts/evaluation/`, which contain the gold labels. Run the second command once both sheets are complete. It reports percent agreement, Cohen's kappa, label-pair counts, and disagreement IDs. Discuss disagreements only after computing agreement.
+The repository already includes the blank round-one sheets, so skip the first command unless you are starting a new round in a new folder. Give one sheet to each Roman Urdu reader. Each reader fills the label column independently and leaves IDs and text as supplied. Before labeling, readers should avoid the benchmark screens, `data/`, and `artifacts/evaluation/`, which contain the reference labels. Save the returned sheets under `artifacts/annotation/completed/` and run the second command. It reports percent agreement, Cohen's kappa, label-pair counts, disagreement IDs, and each reader's agreement with the UCI source labels. The dashboard displays aggregate agreement. Discuss disagreements only after computing agreement.
 
 - **Positive**. The writer expresses approval, satisfaction, praise, or a favorable outcome.
 - **Negative**. The writer expresses criticism, dissatisfaction, or an unfavorable outcome.

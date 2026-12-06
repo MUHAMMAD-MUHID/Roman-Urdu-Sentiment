@@ -6,4 +6,5 @@ data/raw/
 artifacts/*
 !artifacts/evaluation/
 !artifacts/annotation/
+artifacts/annotation/completed/
 !artifacts/kafka-smoke.json

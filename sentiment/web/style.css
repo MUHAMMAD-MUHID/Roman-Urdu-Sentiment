@@ -16,6 +16,14 @@
   font-family: "Segoe UI", system-ui, sans-serif;
   font-synthesis: none;
 }
+.experiment { margin-top: 20px; }
+.experiment .button { margin-top: 16px; }
+.experiment mark { background: var(--sand); color: var(--neutral); padding: 2px 4px; border-radius: 4px; }
+.matrix-details { margin-top: 20px; }
+.matrix-details label { display: inline-block; margin: 12px 0; }
+.matrix caption { text-align: left; padding: 8px; color: var(--muted); }
+.matrix-match { background: var(--mint); color: var(--positive); font-weight: 700; }
+.feed-item[data-latest="true"] { outline: 2px solid var(--violet); outline-offset: -2px; }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--canvas); color: var(--ink); font-size: 16px; }
 [hidden] { display: none !important; }
@@ -125,8 +133,7 @@ footer { display: flex; justify-content: space-between; gap: 10px; padding: 21px
 .data-panel dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .errors-panel, .annotation-panel { grid-column: 1 / -1; }
 .annotation-panel { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
-.annotation-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.error-actions { display: flex; gap: 10px; align-items: center; margin-bottom: 13px; font-size: 14px; font-weight: 650; }
+.error-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 13px; font-size: 14px; font-weight: 650; }
 .table-wrap { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; min-width: 645px; font-size: 14px; text-align: left; }
 th { color: var(--muted); background: #f6f5ff; }
@@ -149,7 +156,7 @@ pre { background: #f2f1fa; padding: 12px; border-radius: 8px; overflow-x: auto; 
 #feed { max-height: 435px; overflow-y: auto; }
 .feed-item { border-top: 1px solid var(--line); padding: 11px 3px; display: flex; align-items: flex-start; gap: 12px; justify-content: space-between; }
 .feed-item p { overflow-wrap: anywhere; font-size: 14px; line-height: 1.4; }
-.feed-item small { color: var(--muted); display: block; font-size: 12px; margin-top: 4px; }
+.feed-item small { color: var(--muted); display: block; font-size: 12px; margin-top: 4px; overflow-wrap: anywhere; }
 .empty { border: 1px dashed #dcd8eb; border-radius: 9px; padding: 20px; color: var(--muted); line-height: 1.4; }
 .message { color: var(--negative); background: #fff1f3; border-radius: 8px; padding: 9px 11px; margin-top: 9px; font-size: 14px; overflow-wrap: anywhere; }
 .message[data-state="info"] { color: var(--violet); background: var(--violet-soft); }
