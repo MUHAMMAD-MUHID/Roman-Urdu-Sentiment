@@ -20,6 +20,20 @@ Open [the local dashboard](http://127.0.0.1:8000). Use **Flip a phrase** in the 
 
 Complete [Get started](#get-started) once first. Run the setup and worker commands in [Live Kafka demo](#live-kafka-demo) before publishing from the browser. The Playground and Benchmarks views work with Kafka offline. Use `--port 8080` to select a different local port. If the benchmark or annotation exports are missing, generate them using the corresponding commands below.
 
+## Vercel deployment
+
+The [public dashboard](https://roman-urdu-sentiment.vercel.app) includes the Playground and the saved three-model benchmarks. XLM-R downloads its checkpoint when first requested in a new runtime. Use the local dashboard for the live Kafka demonstration.
+
+From the project root, build a fresh deployment folder, then deploy it with a signed-in Vercel CLI.
+
+```powershell
+$Preview = Join-Path $env:TEMP ("sentiment-vercel-" + [guid]::NewGuid())
+.\.venv\Scripts\python.exe scripts/prepare_vercel.py $Preview
+npx vercel --cwd $Preview
+```
+
+The staging script includes the dashboard, aggregate benchmark metrics, project-authored challenge examples, and inference code. Individual UCI comments, human annotation sheets, model caches, and local Git files stay local.
+
 ## Get started
 
 Use Python 3.10 and Java 17 or 21. Install Docker Desktop for the Kafka demo. Installing Spark and fetching the 279 MB multilingual checkpoint can take several minutes.

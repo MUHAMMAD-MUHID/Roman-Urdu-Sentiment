@@ -304,6 +304,7 @@ const kafkaStates = {
   setup: ["Kafka needs setup", "Broker connected. Create the project topics."],
   offline: ["Kafka offline", "Broker offline. Start Kafka to publish messages."],
   unavailable: ["Kafka unavailable", "Install the Kafka client from requirements.txt."],
+  hosted: ["Kafka runs locally", "Open the local project to publish and follow live Kafka predictions."],
 };
 let publishing = false;
 let connected = false;
