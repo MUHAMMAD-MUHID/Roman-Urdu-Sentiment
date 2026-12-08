@@ -5,7 +5,8 @@ from collections import Counter, defaultdict
 from . import lexicon
 from .dataset import SEED, load, split
 from .silver import silver_split
-from .modeling import CHECKPOINT, ONNX_CHECKPOINT, REVISION, spark_predictions, transformer_predictions
+from .modeling import (CHECKPOINT, FINETUNED_BATCH, FINETUNED_DIRS, FINETUNED_FILES, ONNX_CHECKPOINT, REVISION,
+                       finetuned_session, spark_predictions, transformer_predictions)
 from .text import CONTRAST, LABELS, NEGATORS, normalize, spreadsheet_text, tokens
 
 URDU_CUES = set("hai hain tha thi thay ka ke ki ko mein mera meri mujhe nahi aur se bohat".split())
@@ -84,6 +85,33 @@ def analysis(rows, models):
     }
 
 
+FINETUNED = tuple(FINETUNED_DIRS)
+
+
+def reused_predictions(path, evaluation):
+    """Model columns from an earlier predictions.csv, so Spark and XLM-R need not be run again."""
+    with open(path, encoding="utf-8-sig", newline="") as handle:
+        old = {row["id"]: row for row in csv.DictReader(handle)}
+    missing = [row["id"] for row in evaluation if row["id"] not in old]
+    if missing:
+        raise SystemExit(f"{path} lacks {len(missing)} evaluation rows, for example {missing[0]}")
+    columns = [name for name in ("spark", "spark_silver", "transformer") if name in next(iter(old.values()))]
+    return {name: [old[row["id"]][name] for row in evaluation] for name in columns}
+
+
+def gpu_summary(folder):
+    path = folder / "results.json"
+    if not path.is_file():
+        return None
+    results = json.loads(path.read_text(encoding="utf-8"))
+    keep = ("checkpoint", "seed", "batch_size", "max_length", "learning_rate", "torch", "gpu", "dev_rows")
+    runs = {name: {**{key: run[key] for key in ("train_rows", "epochs", "history", "train_seconds", "onnx_bytes")},
+                   "test_before_quantization": {
+                       s: {key: score[key] for key in ("n", "accuracy", "macro_f1")} for s, score in run["test"].items()}}
+            for name, run in results["runs"].items()}
+    return {**{key: results[key] for key in keep}, "runs": runs}
+
+
 def evaluate(args):
     corpus, challenge, cleaning = load(args.archive)
     train, test = split(corpus, args.test_per_label, args.train_per_label or 0)
@@ -109,11 +137,25 @@ def evaluate(args):
     if "transformer" in args.models:
         print(f"Scoring {len(evaluation):,} records with multilingual XLM-R", flush=True)
         predictions["transformer"] = transformer_predictions(evaluation, args.batch_size)
+    if args.reuse:
+        for name, labels in reused_predictions(args.reuse, evaluation).items():
+            predictions.setdefault(name, labels)
+    if "finetuned" in args.models:
+        for name, folder in FINETUNED_DIRS.items():
+            if not all((folder / file).is_file() for file in FINETUNED_FILES):
+                print(f"Skipping {name}: no model in {folder}", flush=True)
+                continue
+            print(f"Scoring {len(evaluation):,} records with {name} (one text at a time)", flush=True)
+            predictions[name] = transformer_predictions(
+                evaluation, FINETUNED_BATCH, lambda folder=folder: finetuned_session(folder))
+    order = ["lexicon", "spark", "spark_silver", "transformer", *FINETUNED]
+    predictions = {name: predictions[name] for name in order if name in predictions}
     for model, labels in predictions.items():
         for row, label in zip(evaluation, labels, strict=True):
             row[model] = label
     report = {
-        "seed": SEED, "transformer_checkpoint": CHECKPOINT if "transformer" in predictions else None,
+        "seed": SEED, "finetuning": gpu_summary(args.gpu_results) if args.gpu_results else None,
+        "transformer_checkpoint": CHECKPOINT if "transformer" in predictions else None,
         "transformer_export": ONNX_CHECKPOINT if "transformer" in predictions else None,
         "transformer_revision": REVISION if "transformer" in predictions else None,
         "cleaning": cleaning, "train_counts": dict(Counter(row["label"] for row in train)),

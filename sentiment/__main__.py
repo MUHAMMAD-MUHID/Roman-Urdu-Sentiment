@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 
 from . import annotation, dataset, evaluate, lexicon, scoring, silver, stream
+from . import export as training_export
 
 
 def positive(value):
@@ -37,9 +38,21 @@ def main():
                               help="also use the silver corpus (default data/raw/inferencelab.csv)")
     evaluate_cmd.add_argument("--silver-test-per-label", type=positive, default=500)
     evaluate_cmd.add_argument("--save-models", type=Path, help="folder for the fitted Spark pipelines")
-    evaluate_cmd.add_argument("--models", nargs="+", choices=("lexicon", "spark", "transformer"),
+    evaluate_cmd.add_argument("--reuse", type=Path,
+                              help="take Spark and XLM-R predictions from an earlier predictions.csv instead of rerunning")
+    evaluate_cmd.add_argument("--gpu-results", type=Path,
+                              help="folder with results.json from the Kaggle GPU run, copied into the report")
+    evaluate_cmd.add_argument("--models", nargs="+", choices=("lexicon", "spark", "transformer", "finetuned"),
                               default=["lexicon", "spark", "transformer"])
     evaluate_cmd.set_defaults(run=evaluate.evaluate)
+
+    export_cmd = commands.add_parser("export-training-data", help="write the train/test splits as CSV for GPU training")
+    export_cmd.add_argument("--archive", type=Path, default=dataset.ARCHIVE)
+    export_cmd.add_argument("--silver", type=Path, default=silver.PATH)
+    export_cmd.add_argument("--out", type=Path, default=Path("artifacts/gpu/data"))
+    export_cmd.add_argument("--test-per-label", type=positive, default=100)
+    export_cmd.add_argument("--silver-test-per-label", type=positive, default=500)
+    export_cmd.set_defaults(run=training_export.export_training_data)
 
     sample = commands.add_parser("annotation-sample", help="export identical blind annotation sheets")
     sample.add_argument("--archive", type=Path, default=dataset.ARCHIVE)

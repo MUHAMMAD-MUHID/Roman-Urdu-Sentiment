@@ -118,7 +118,8 @@ def parse_event(raw):
     return event
 
 
-MODEL_NAMES = {"lexicon": "extended_lexicon", "spark": "spark_mllib", "transformer": "xlm_roberta_onnx"}
+MODEL_NAMES = {"lexicon": "extended_lexicon", "spark": "spark_mllib", "transformer": "xlm_roberta_onnx",
+               "finetuned": "xlm_roberta_finetuned_onnx"}
 
 
 def process(message, model="lexicon"):

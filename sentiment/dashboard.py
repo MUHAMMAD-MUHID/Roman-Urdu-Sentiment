@@ -102,7 +102,7 @@ def lake_summary():
 
 def analyze(text, method):
     started = perf_counter()
-    if method == "transformer":
+    if method in ("transformer", "finetuned"):
         with MODEL_LOCK:
             label, = scoring.classify([text], method)
     else:
@@ -133,7 +133,7 @@ def benchmark():
         for row in csv.DictReader(source):
             review = reviews.get(row["id"])
             if row["set"] == "challenge" or (review and any(
-                row.get(model) and row[model] != row["label"] for model in ("lexicon", "spark", "transformer")
+                row.get(model) and row[model] != row["label"] for model in ("lexicon", "spark", "spark_silver", "transformer", "transformer_ft", "transformer_ft_silver")
             )):
                 examples.append({**row, **(review or {})})
     try:

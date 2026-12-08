@@ -26,7 +26,7 @@
       <header class="overview-hero">
         <p class="hero-kicker">Roman Urdu &amp; English sentiment</p>
         <h1>Is this review happy, unhappy, or neutral?</h1>
-        <p>Roman Urdu is Urdu typed in English letters, and people spell it many ways: <b>nahi</b>, <b>nhi</b>, <b>nahin</b>. This project teaches three kinds of software to read it, then measures honestly how well each one does and where it fails.</p>
+        <p>Roman Urdu is Urdu typed in English letters, and people spell it many ways: <b>nahi</b>, <b>nhi</b>, <b>nahin</b>. This project builds several kinds of software to read it, then measures honestly how well each one does and where it fails.</p>
         <div class="overview-actions"><a class="button primary" href="#playground">Try a sentence</a><a class="button" href="#benchmarks">See the results</a><a class="button" href="#stream">Watch the live stream</a></div>
       </header>
 
@@ -34,7 +34,7 @@
         <h2 id="how-title">How it works</h2>
         <ol class="steps">
           <li><b>1 · Collect and clean</b><span id="step-data">Public reviews and posts are cleaned: repeats, contradictory labels and spelling variants are fixed.</span></li>
-          <li><b>2 · Three ways to read</b><span><u>Lexicon</u>: a word list with rules. <u>Spark MLlib</u>: learns from labeled examples. <u>XLM-R</u>: a model already trained on 100 languages.</span></li>
+          <li><b>2 · Ways to read</b><span><u>Lexicon</u>: a word list with rules. <u>Spark MLlib</u>: learns from labeled examples. <u>XLM-R</u>: a model already trained on 100 languages, used as is and then <u>fine-tuned on a GPU</u> with our labeled text.</span></li>
           <li><b>3 · Measure and inspect</b><span>Each method is tested on comments it has never seen, with confidence ranges, and its mistakes are studied.</span></li>
           <li><b>4 · Live stream</b><span>New text goes into Kafka, a Spark job scores it, and results appear within seconds.</span></li>
         </ol>
@@ -61,7 +61,7 @@
           <div><dt>Cohen’s kappa</dt><dd>How much two labelers agree beyond what chance would give. 0 means chance, 1 means perfect.</dd></div>
           <div><dt>Lexicon</dt><dd>A list of words marked good or bad, plus rules for “not”, “very” and “but”.</dd></div>
           <div><dt>TF-IDF + MLlib</dt><dd>Counts which words matter, then lets Apache Spark learn from labeled examples.</dd></div>
-          <div><dt>Pre-trained model</dt><dd>A language model trained elsewhere on huge amounts of text. We use it as it is.</dd></div>
+          <div><dt>Pre-trained model</dt><dd>A language model trained elsewhere on huge amounts of text. We use it as it is, and also continue its training on our labeled examples (fine-tuning).</dd></div>
           <div><dt>Gold and silver labels</dt><dd>Gold: the UCI labels used for the main test. Silver: a second corpus labeled with AI help, used for extra training data.</dd></div>
           <div><dt>Kafka</dt><dd>A message pipe. Programs drop text in at one end and other programs read it out at the other.</dd></div>
         </dl>
@@ -151,7 +151,7 @@
         <section class="panel errors-panel">
           <div class="panel-heading"><div><h2>Error analysis</h2><p>See how each model handled difficult test examples.</p></div><a class="text-link" href="/files/errors.csv">Download full errors CSV</a></div>
           <div class="error-actions"><label for="error-tag">Pattern or cause</label><select id="error-tag"></select></div>
-          <div class="table-wrap"><table><thead><tr><th scope="col">Example</th><th scope="col">Reference</th><th scope="col">Lexicon</th><th scope="col">MLlib</th><th scope="col">MLlib + silver</th><th scope="col">XLM-R</th><th scope="col">Review</th></tr></thead><tbody id="error-rows"></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr id="error-head"></tr></thead><tbody id="error-rows"></tbody></table></div>
           <p class="table-note" id="error-summary" role="status"></p>
         </section>
         <section class="panel annotation-panel">

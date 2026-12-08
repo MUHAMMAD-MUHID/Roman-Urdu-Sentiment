@@ -13,7 +13,7 @@ Last updated 8 December 2026. Read this section before continuing the work.
 | Label a sample with at least two annotators and report agreement | **Done with two AI annotation passes, not two people** (94.7% agreement, κ 0.92). Disclosed everywhere it appears. A human pair would be stronger evidence | `artifacts/annotation/completed/`, `artifacts/annotation/agreement.json`, [Annotation agreement](#annotation-agreement) |
 | Extended lexicon | Done | `sentiment/lexicon.py` |
 | TF-IDF with an MLlib classifier | Done, hyperparameters not tuned | `sentiment/modeling.py` |
-| Pre-trained multilingual model | Done, not fine-tuned | `sentiment/modeling.py` |
+| Pre-trained multilingual model | Done: used as is, and fine-tuned on a Kaggle T4 GPU (two versions) | `sentiment/modeling.py`, `kaggle/finetune_xlmr.py`, [Fine-tuning XLM-R on a GPU](#fine-tuning-xlm-r-on-a-gpu) |
 | Compare accuracy and F1 | Done, with 95% bootstrap ranges and significance tests | [Model comparison](#model-comparison), [Which differences are real](#which-differences-are-real) |
 | Detailed error analysis | Metrics, slices, challenge examples, and a structured 30-case UCI review | [Where the models struggled](#where-the-models-struggled) |
 | Live stream through Kafka | Done | `sentiment/stream.py`, [Live stream check](#live-stream-check) |
@@ -29,6 +29,8 @@ Last updated 8 December 2026. Read this section before continuing the work.
 | Scale test: 20,000 events replayed through the stream | Done once, on one laptop | `artifacts/load-test.json` |
 | Playground runs every method in parallel, Benchmarks and Live stream show the new data | Done. Checked in headless Edge at desktop width and 390 px, not on a real phone | `sentiment/web/` |
 | Public Vercel site updated with the new build | **Not done.** The bundle builds and works locally, but nothing was deployed | `scripts/prepare_vercel.py` |
+| XLM-R fine-tuned on Roman Urdu text on a Kaggle GPU, exported to quantized ONNX and served by the dashboard | Done and verified locally (served files match the benchmark exactly) | `kaggle/`, `artifacts/gpu/results/`, `artifacts/models/xlmr-finetuned*/` (not committed, 279 MB each) |
+| Fine-tuned model on the public Vercel site | **Not done.** The hosted build supports it through `--finetuned-url`, tested against a local file server, but the weights need a public URL and the base model declares no license | `scripts/prepare_vercel.py` |
 | Bootstrap 95% ranges and exact McNemar tests on every model pair | Done | `sentiment/stats.py`, `artifacts/evaluation/stats.json` |
 | Blind in-browser annotation tool (works on a phone, saves after every click, resumes) | Built and tested through its API and screenshots. Available if people want to add a human pair | `python -m sentiment annotate a` / `b` |
 | Overview page: plain-language summary, findings computed from the saved results, requirements checklist, glossary | Done. Checked in headless Edge at desktop width; the 390 px layout was not screenshotted | `sentiment/web/` |
@@ -56,12 +58,22 @@ Last updated 8 December 2026. Read this section before continuing the work.
 - The Overview and annotation pages rendered in headless Edge. The annotation server was driven through its HTTP API with a throwaway label written to a temporary folder. The real `artifacts/annotation/completed/` was not touched.
 - Not exercised: clicking through the UI by hand, labeling on a real phone, the browser-to-Kafka demo end to end, and `docker compose up --build`.
 
+### What was checked after the GPU run
+
+- The Kaggle kernel completed on a Tesla T4. Its outputs were downloaded and the training log is kept in `artifacts/gpu/results/`.
+- The exported test IDs matched the evaluation set exactly (1,830 of 1,830) with no overlap with the training IDs.
+- The benchmark was rebuilt from the saved Spark and zero-shot predictions (not rerun), so those columns are unchanged. Only the fine-tuned columns are new, and the lexicon was recomputed.
+- The dashboard returned live labels from all four methods through the API, and the Benchmarks page rendered six models in headless Edge.
+- A copy of the hosted bundle downloaded the fine-tuned model from a local file server on first use and returned correct labels.
+- 38 unit tests passed.
+- Not done: deploying to Vercel (the CLI is not signed in here), running the fine-tuned model on Vercel (memory and cold-start time with two ONNX models are unknown), and a second training seed.
+
 ### Next steps, in order
 
 1. **Optional, strengthens the evidence:** have two people label the 75 items with `python -m sentiment annotate a` and `b` (add `--host 0.0.0.0` for a phone on the same Wi-Fi). They must not open the Benchmarks page, `data/` or `artifacts/evaluation/` first. Save to a new folder with `--completed`, then run `python -m sentiment agreement <a.csv> <b.csv> --out <new agreement.json>`. The current files hold the AI labels, so do not overwrite them without keeping a copy.
 2. Have a Roman Urdu reader review the corpus-derived words in `sentiment/lexicon.py`. An AI assistant picked them.
 
-Optional improvements: tune Spark on a validation split taken from the training data, try character n-grams for spelling variation, fine-tune the multilingual model, and add more spelling aliases. New aliases change duplicate grouping and therefore the test split, so every number would need to be regenerated.
+Optional improvements: tune Spark and the fine-tuning settings on the dev split, run several seeds, try character n-grams for spelling variation, fine-tune on the confusing UCI labels after a review, and add more spelling aliases. New aliases change duplicate grouping and therefore the test split, so every number would need to be regenerated.
 
 Do not describe the AI-made annotation labels as human agreement. Do not choose lexicon words or settings from the test or challenge examples.
 
@@ -91,9 +103,11 @@ A second public corpus, [Inferencelab RomanUrdu-NLP-Sentiment-Corpus](https://hu
 | Extended lexicon | 44.7% | 0.387 | 66.7% | 0.651 |
 | Spark MLlib TF-IDF + logistic regression | 53.7% | 0.531 | 30.0% | 0.296 |
 | Spark MLlib trained on gold + silver data | 55.0% | 0.550 | 46.7% | 0.466 |
-| Multilingual XLM-R, quantized ONNX | 47.7% | 0.463 | 80.0% | 0.801 |
+| Multilingual XLM-R as is (zero-shot), quantized ONNX | 47.7% | 0.463 | 80.0% | 0.801 |
+| **XLM-R fine-tuned on UCI** (GPU) | 64.7% | 0.645 | 76.7% | 0.767 |
+| **XLM-R fine-tuned on UCI + silver** (GPU) | **66.3%** | **0.662** | **83.3%** | **0.836** |
 
-Macro-F1 gives each label equal weight. A classifier that predicts neutral on every item would reach 33.3% accuracy and 0.167 macro-F1 on either split. Spark has the highest scores on the UCI comments and XLM-R on the challenge, but the next section shows that neither lead is statistically established against every rival.
+Macro-F1 gives each label equal weight. A classifier that predicts neutral on every item would reach 33.3% accuracy and 0.167 macro-F1 on either split. Fine-tuning XLM-R on our own labeled text is the largest gain in the project: about 17–19 points on UCI over the same model used as is. The next section shows which differences are statistically established; the 30-item challenge set is too small to separate the top methods.
 
 ### Which differences are real
 
@@ -102,16 +116,21 @@ Macro-F1 gives each label equal weight. A classifier that predicts neutral on ev
 | Comparison | UCI (300) | Challenge (30) | Silver (1,500) |
 | --- | --- | --- | --- |
 | Lexicon vs Spark | Spark better, p = 0.009 | Lexicon better, p = 0.007 | Tied, p = 0.96 |
-| Lexicon vs XLM-R | Tied, p = 0.53 | Tied, p = 0.29 | XLM-R better, p < 0.001 |
-| Spark vs XLM-R | **Tied, p = 0.16** | XLM-R better, p < 0.001 | XLM-R better, p < 0.001 |
+| Lexicon vs XLM-R as is | Tied, p = 0.53 | Tied, p = 0.29 | XLM-R better, p < 0.001 |
+| Spark vs XLM-R as is | Tied, p = 0.16 | XLM-R better, p < 0.001 | XLM-R better, p < 0.001 |
 | Spark vs Spark + silver | Tied, p = 0.73 | Tied, p = 0.18 | Spark + silver better, p < 0.001 |
-| Spark + silver vs XLM-R | Borderline, p = 0.053 | XLM-R better, p = 0.002 | Spark + silver better, p < 0.001 |
+| XLM-R as is vs fine-tuned (UCI) | **Fine-tuned better, p < 0.001** | Tied, p = 1.0 | Fine-tuned better, p < 0.001 |
+| XLM-R as is vs fine-tuned (UCI + silver) | **Fine-tuned better, p < 0.001** | Tied, p = 1.0 | Fine-tuned better, p < 0.001 |
+| Best Spark (+ silver) vs fine-tuned (UCI) | **Fine-tuned better, p = 0.007** | Fine-tuned better, p = 0.004 | Tied, p = 0.92 |
+| Best Spark (+ silver) vs fine-tuned (UCI + silver) | **Fine-tuned better, p < 0.001** | Fine-tuned better, p = 0.003 | Fine-tuned better, p < 0.001 |
+| Fine-tuned (UCI) vs fine-tuned (UCI + silver) | Tied, p = 0.59 | Tied, p = 0.63 | UCI + silver better, p < 0.001 |
 
-95% accuracy ranges on UCI: lexicon 39.3–50.3%, Spark 48.0–59.3%, Spark + silver 49.3–60.3%, XLM-R 42.0–53.3%. What can be claimed:
+95% accuracy ranges on UCI: lexicon 39.3–50.3%, Spark 48.0–59.3%, Spark + silver 49.3–60.3%, XLM-R as is 42.0–53.3%, fine-tuned (UCI) 59.3–70.0%, fine-tuned (UCI + silver) 61.0–71.3%. What can be claimed:
 
-- Both Spark models beat the lexicon on UCI. Spark does not clearly beat XLM-R there.
-- On the 30 challenge items XLM-R beats both Spark models. It does not clearly beat the lexicon (p = 0.29), and gold-only Spark is clearly worse than the lexicon.
-- Training on the silver rows helps only where the labels share the silver convention (the silver test set). On UCI and the challenge the gain is not significant.
+- Both fine-tuned models beat every other method on UCI, the held-out set that matches their training labels.
+- Fine-tuning on UCI alone does not improve the 30 challenge items over the zero-shot model (it had 80.0% as is). The challenge set is too small to rank the top methods, and the lexicon is not clearly worse than any of them there.
+- Adding the silver rows to fine-tuning does not significantly change the UCI score (p = 0.59). It helps clearly on the silver test set, where the labels share the silver convention.
+- Both Spark models are clearly worse than both fine-tuned models on UCI and on the challenge set. On the silver set only the UCI + silver fine-tuned model clearly beats Spark + silver.
 - Each test uses one fixed sample, so the ranges describe sampling noise on that sample and not training variation.
 
 Full results are in `artifacts/evaluation/`.
@@ -123,7 +142,9 @@ Full results are in `artifacts/evaluation/`.
 | Extended lexicon | 50.9% | 0.473 |
 | Spark MLlib, gold data only | 50.8% | 0.484 |
 | Spark MLlib, gold + silver data | 68.9% | 0.690 |
-| Multilingual XLM-R | 61.7% | 0.608 |
+| Multilingual XLM-R as is | 61.7% | 0.608 |
+| XLM-R fine-tuned on UCI | 69.1% | 0.691 |
+| XLM-R fine-tuned on UCI + silver | 81.5% | 0.815 |
 
 This set has 1,500 held-out silver rows, balanced across the three labels. Scores here measure agreement with the silver labeling scheme, not with UCI's.
 
@@ -205,6 +226,33 @@ For each source class, the UCI rows where at least one of the three models disag
 
 In `uci-11855`, the product broke on day one and the writer says the money was wasted. The lexicon predicted positive even though the praise refers to alternatives. In `uci-00484`, the writer thanks the participants and XLM-R captures the positive stance while the lexicon and Spark predict neutral. In `uci-00767`, a factual headline carries a positive source label, which illustrates why disagreement can reflect annotation choices as well as model behavior. The source labels were retained for scoring. [All case notes](artifacts/evaluation/uci-review.json)
 
+## Fine-tuning XLM-R on a GPU
+
+`kaggle/finetune_xlmr.py` continues the training of the multilingual sentiment model on the same labeled text the other methods use, on a free Kaggle Tesla T4 (PyTorch 2.11, mixed precision, batch 32, learning rate 2e-5, linear warm-up, up to 128 tokens). The Kaggle dataset and kernel are private. Two runs differ only in their training data:
+
+| Run | Training rows | Epochs | Training time | Epoch chosen by dev set |
+| --- | ---: | ---: | ---: | ---: |
+| Fine-tuned on UCI | 18,123 | 4 | 9 min | 3 (dev macro-F1 0.692) |
+| Fine-tuned on UCI + silver | 100,144 | 2 | 25 min | 2 (dev macro-F1 0.672) |
+
+A dev set of 953 rows, 5% of the UCI training rows, picks the best epoch for both runs. The 1,830 test items, with the same IDs as every other method, were never used for training or epoch choice, and none of them is in the training data (checked by ID before upload).
+
+**Quantization costs a few points, and what the benchmark reports.** The model files are dynamically quantized to INT8 so that one file is 279 MB. This changes some labels. The accuracy of the unquantized PyTorch models on the same test items is higher on UCI and the challenge set:
+
+| Test set | Fine-tuned (UCI), unquantized | as served | Fine-tuned (UCI + silver), unquantized | as served |
+| --- | ---: | ---: | ---: | ---: |
+| UCI (300) | 65.3% | 64.7% | 66.7% | 66.3% |
+| Challenge (30) | 73.3% | 76.7% | 86.7% | 83.3% |
+| Silver (1,500) | 69.5% | 69.1% | 82.5% | 81.5% |
+
+The benchmark above reports "as served": the quantized files, scored locally one text at a time, which is also how the Playground serves them. INT8 dynamic quantization picks activation scales per batch, so the same model gave slightly different labels in the Kaggle run (batches of 32 on Linux) and locally (Windows), differing on 4–9% of items while giving similar accuracy. Expect the hosted site to differ from these figures by a point or two. The existing zero-shot XLM-R column was scored in batches of 16 and has the same sensitivity.
+
+**Which model is served.** The Playground serves the UCI-only model. It had the higher dev macro-F1 (0.692 against 0.672), and that rule was fixed before the test scores were seen. The UCI + silver model scores higher on the challenge and silver sets, and its dev gap is small enough to be noise, so it is the better choice if its extra training data matters for your use. Both appear in the Benchmarks page.
+
+**What this does not show.** One training seed per run, no hyperparameter search, and the UCI labels themselves are noisy (see [Annotation agreement](#annotation-agreement)), which caps what any model can score on them. The silver gain is partly the model learning the silver labeler's conventions.
+
+Files: `artifacts/gpu/results/results.json` (settings, per-epoch dev scores, unquantized test scores), `training-log.txt`, and the Kaggle-side predictions. The ONNX files are not committed. [Reproduction steps](kaggle/README.md).
+
 ## Streaming pipeline and scale test
 
 `python -m sentiment kafka stream` runs a Spark Structured Streaming job:
@@ -245,5 +293,6 @@ The four disagreements are `uci-16647`, `uci-09223`, `uci-11129` and `uci-00550`
 - The source labels have not been independently checked, and the silver labels were produced with LLM assistance.
 - The UCI test set has 300 comments and the challenge set 30, so small score differences are not reliable. The significance tests above quantify this but do not remove it.
 - The scale test ran once, on one machine, without XLM-R.
+- Fine-tuned XLM-R: one seed per run, quantized files whose labels vary slightly with runtime and batching, and weights that are not published anywhere public.
 - The 30 challenge items were written for this project, and their tags and labels were assigned at authoring time.
 - Slices with fewer than about 10 items support no general claim.

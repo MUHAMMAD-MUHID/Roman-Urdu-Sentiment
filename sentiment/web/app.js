@@ -4,7 +4,11 @@ const modelNames = {
   spark: "Spark MLlib TF-IDF",
   spark_silver: "Spark MLlib + silver data",
   transformer: "Multilingual XLM-R",
+  transformer_ft: "XLM-R fine-tuned (UCI)",
+  transformer_ft_silver: "XLM-R fine-tuned (UCI + silver)",
+  finetuned: "XLM-R fine-tuned on GPU",
 };
+const modelOrder = ["lexicon", "spark", "spark_silver", "transformer", "transformer_ft", "transformer_ft_silver"];
 const labels = ["negative", "neutral", "positive"];
 const symbols = { positive: "+", negative: "−", neutral: "≈" };
 const formatNumber = new Intl.NumberFormat("en");
@@ -232,6 +236,11 @@ function renderChart() {
   renderPairs();
 }
 
+function errorModels() {
+  const present = Object.keys(benchmarkData.report.sets.uci.overall);
+  return modelOrder.filter((model) => present.includes(model));
+}
+
 function statsFor(set) {
   return benchmarkData?.stats?.sets?.[set];
 }
@@ -307,7 +316,7 @@ function renderOverview() {
       : "Pending: two people label 75 messages with python -m sentiment annotate a / b"],
     [true, "Extend a lexicon", "Three stages, each scored separately in the report"],
     [true, "TF-IDF with a Spark MLlib classifier", "Trained on UCI alone and on UCI plus a second corpus"],
-    [true, "A pre-trained multilingual model", "XLM-R, used without retraining"],
+    [true, "A pre-trained multilingual model", "XLM-R used as is, and fine-tuned on a Kaggle GPU (two versions)"],
     [true, "Compare accuracy and F1", "Benchmarks tab, with 95% ranges and significance tests"],
     [true, "Detailed error analysis", "Slices by language pattern, a 30-case structured review, challenge cases"],
     [true, "Live stream through Kafka", "Live stream tab, Spark Structured Streaming job, load test"],
@@ -357,12 +366,14 @@ function renderErrors() {
   filter.replaceChildren(new Option("All patterns", "all"), ...[...choices].sort().map((key) => new Option(patternNames[key] || key, key)));
   filter.value = tag;
   const examples = examplesForSet.filter((row) => tag === "all" || row.cause === tag || row.tags.split("|").includes(tag));
-  const errors = examples.filter((row) => Object.keys(modelNames).some((model) => row[model] && row[model] !== row.label));
+  byId("error-head").replaceChildren(...["Example", "Reference", ...errorModels().map((model) => modelNames[model]), "Review"]
+    .map((name) => Object.assign(element("th", name), { scope: "col" })));
+  const errors = examples.filter((row) => errorModels().some((model) => row[model] && row[model] !== row.label));
   const shown = tag === "all" ? errors : examples;
   byId("error-rows").replaceChildren(...shown.map((row) => {
     const tr = element("tr");
     tr.append(element("td", row.text));
-    for (const [index, value] of [row.label, row.lexicon, row.spark, row.spark_silver, row.transformer].entries()) {
+    for (const [index, value] of [row.label, ...errorModels().map((model) => row[model])].entries()) {
       const cell = element("td");
       cell.append(badge(value));
       if (index && value && value !== row.label) {

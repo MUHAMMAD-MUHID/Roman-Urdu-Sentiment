@@ -11,3 +11,6 @@ artifacts/*
 artifacts/models/*/*
 !artifacts/models/*/model.npz
 !artifacts/load-test.json
+!artifacts/gpu/
+artifacts/gpu/*
+!artifacts/gpu/results/

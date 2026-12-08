@@ -6,7 +6,7 @@ from pathlib import Path
 from . import lexicon
 from .dataset import ROOT
 
-METHODS = ("lexicon", "spark", "transformer")
+METHODS = ("lexicon", "spark", "transformer", "finetuned")
 SPARK_MODEL = Path(os.environ.get("SPARK_MODEL", ROOT / "artifacts/models/spark-gold-plus-silver/model.npz"))
 
 
@@ -27,6 +27,10 @@ def available():
     try:
         import onnxruntime  # noqa: F401
         names.append("transformer")
+        from .modeling import finetuned_ready
+
+        if finetuned_ready():
+            names.append("finetuned")
     except ImportError:
         pass
     return names
@@ -43,6 +47,12 @@ def classify(texts, method="lexicon", batch_size=16):
         from .modeling import transformer_predictions
 
         return transformer_predictions([{"text": text} for text in texts], batch_size)
+    if method == "finetuned":
+        from .modeling import finetuned_session, transformer_predictions
+
+        from .modeling import FINETUNED_BATCH
+
+        return transformer_predictions([{"text": text} for text in texts], FINETUNED_BATCH, finetuned_session)
     raise ValueError(f"Unknown method {method!r}")
 
 

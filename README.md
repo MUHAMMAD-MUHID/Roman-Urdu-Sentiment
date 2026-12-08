@@ -15,7 +15,7 @@ The dataset cleaning, model comparison (with confidence ranges and significance 
 | Collect Roman Urdu and mixed text | UCI corpus, second corpus (`sentiment/silver.py`), `data/challenge.jsonl` |
 | Clean inconsistent spellings | `sentiment/text.py`; Overview page, "How it works" |
 | Two annotators and agreement | [Independent annotation](#independent-annotation) (94.7%, κ 0.92, **AI annotators**) |
-| Lexicon, Spark MLlib TF-IDF classifier, pretrained multilingual model | Playground page runs all three side by side; code in `sentiment/lexicon.py`, `modeling.py` |
+| Lexicon, Spark MLlib TF-IDF classifier, pretrained multilingual model | Playground page runs them side by side; code in `sentiment/lexicon.py`, `modeling.py`; GPU fine-tuning in `kaggle/` |
 | Accuracy and F1, with proof the gaps are real | Benchmarks page, `artifacts/evaluation/stats.json`, [REPORT.md](REPORT.md#which-differences-are-real) |
 | Error analysis | Benchmarks page and [REPORT.md](REPORT.md#where-the-models-struggled) |
 | Live stream through Kafka and Spark | Live stream page, [Spark streaming job](#spark-streaming-job-and-scale-test) |
@@ -33,7 +33,7 @@ UCI + silver corpus ──► Kafka ──► Spark Structured Streaming ──�
 ```
 
 - **Backend:** Python 3.10, the standard-library HTTP server in `sentiment/dashboard.py`, Spark 4 for training and streaming, Kafka for messages, ONNX Runtime for XLM-R.
-- **Models:** an extended lexicon (rules), Spark MLlib TF-IDF logistic regression (trained here, on gold or gold plus silver data) and a pretrained XLM-R (not trained here).
+- **Models:** an extended lexicon (rules), Spark MLlib TF-IDF logistic regression (trained here, on gold or gold plus silver data), a pretrained XLM-R used as is, and two copies of that XLM-R **fine-tuned on a Kaggle GPU** with our labeled text (the strongest models, see [REPORT.md](REPORT.md#fine-tuning-xlm-r-on-a-gpu)).
 - **Frontend:** plain HTML, CSS and JavaScript in `sentiment/web/`.
 
 ## Demo dashboard
@@ -50,7 +50,7 @@ Complete [Get started](#get-started) once first. Run the setup and worker comman
 
 ## Vercel deployment
 
-The [public dashboard](https://roman-urdu-sentiment.vercel.app) includes the Playground and the saved three-model benchmarks. XLM-R downloads its checkpoint when first requested in a new runtime. Use the local dashboard for the live Kafka demonstration.
+The [public dashboard](https://roman-urdu-sentiment.vercel.app) includes the Playground and the saved benchmarks. XLM-R downloads its checkpoint when first requested in a new runtime. Use the local dashboard for the live Kafka demonstration.
 
 From the project root, build a fresh deployment folder, then deploy it with a signed-in Vercel CLI.
 
@@ -59,6 +59,8 @@ $Preview = Join-Path $env:TEMP ("sentiment-vercel-" + [guid]::NewGuid())
 .\.venv\Scripts\python.exe scripts/prepare_vercel.py $Preview
 npx vercel --cwd $Preview
 ```
+
+To let the hosted Playground also run the fine-tuned model, host the three model files somewhere that serves them over HTTPS and pass that folder URL: `scripts/prepare_vercel.py $Preview --finetuned-url https://HOST/PATH`. The function downloads the files once per cold start. This was tested only against a local file server, not on Vercel. Without the option the hosted site shows the fine-tuned scores in Benchmarks and skips that method live.
 
 The staging script includes the dashboard, aggregate benchmark metrics, project-authored challenge examples, and inference code. Individual UCI comments, human annotation sheets, model caches, and local Git files stay local.
 
@@ -83,6 +85,10 @@ To also use the second corpus and save the fitted Spark pipelines, run these ins
 ```
 
 After an evaluation, `& $Python -m sentiment stats` writes the confidence ranges and significance tests to `artifacts/evaluation/stats.json`. Use `py -3.10 -m sentiment evaluate --models lexicon` for a benchmark without third-party Python dependencies. Use `--train-per-label 1000` to reduce Spark training time or `--test-per-label 20` to check the full pipeline on a smaller sample. Keep the default benchmark settings when reproducing the project results.
+
+## Fine-tuned XLM-R (GPU)
+
+The most accurate methods are two copies of XLM-R fine-tuned on a free Kaggle T4 (about 40 minutes for both): 64.7% and 66.3% accuracy on the UCI test set, against 47.7% for the same model used as is and 53.7–55.0% for Spark MLlib. Training code and steps are in [kaggle/](kaggle/README.md). The 279 MB model files are not committed. To use them locally, place `config.json`, `tokenizer.json` and `model_quantized.onnx` in `artifacts/models/xlmr-finetuned/`; the Playground then shows a "fine-tuned" card. Without those files that method is simply hidden and the benchmark numbers remain.
 
 ## Dataset and models
 

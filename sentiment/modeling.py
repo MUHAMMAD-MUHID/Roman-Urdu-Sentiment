@@ -82,10 +82,8 @@ def export_spark_model(directory):
 
 @lru_cache(maxsize=1)
 def transformer_session():
-    import onnxruntime as ort
     from huggingface_hub import snapshot_download
     from huggingface_hub.errors import LocalEntryNotFoundError
-    from tokenizers import Tokenizer
 
     files = ["config.json", "tokenizer.json", WEIGHTS]
     cache_dir = None if os.environ.get("HF_HOME") or os.environ.get("HF_HUB_CACHE") else ROOT / "artifacts/hf/hub"
@@ -96,6 +94,14 @@ def transformer_session():
         snapshot = None
     if snapshot is None or not all((snapshot / name).is_file() for name in files):
         snapshot = Path(snapshot_download(ONNX_CHECKPOINT, **download_options))
+    return onnx_session(snapshot, WEIGHTS)
+
+
+def onnx_session(snapshot, weights):
+    """Tokenizer, ONNX session and label map for a folder holding config.json, tokenizer.json and the weights."""
+    import onnxruntime as ort
+    from tokenizers import Tokenizer
+
     config = json.loads((snapshot / "config.json").read_text(encoding="utf-8"))
     label_map = {int(index): label.lower() for index, label in config["id2label"].items()}
     if set(label_map.values()) != set(LABELS):
@@ -105,15 +111,52 @@ def transformer_session():
     tokenizer.enable_padding(pad_id=config["pad_token_id"], pad_token="<pad>")
     options = ort.SessionOptions()
     options.intra_op_num_threads = min(os.cpu_count() or 1, 4)
-    model = ort.InferenceSession(str(snapshot / WEIGHTS), sess_options=options,
+    model = ort.InferenceSession(str(snapshot / weights), sess_options=options,
                                  providers=["CPUExecutionProvider"])
     return tokenizer, model, label_map
 
 
-def transformer_predictions(rows, batch_size):
+FINETUNED_FILES = ("config.json", "tokenizer.json", "model_quantized.onnx")
+FINETUNED_DIR = Path(os.environ.get("FINETUNED_MODEL", ROOT / "artifacts/models/xlmr-finetuned"))
+FINETUNED_URL = os.environ.get("FINETUNED_URL", "").rstrip("/")
+# The second fine-tuned model (UCI plus silver data) sits next to the first, for benchmarking.
+FINETUNED_DIRS = {"transformer_ft": FINETUNED_DIR,
+                  "transformer_ft_silver": FINETUNED_DIR.with_name(FINETUNED_DIR.name + "-silver")}
+# Dynamic INT8 quantization picks activation scales per batch, so labels shift slightly with batch
+# size. Scoring one text at a time makes the benchmark match what the Playground returns.
+FINETUNED_BATCH = 1
+
+
+def finetuned_ready():
+    return all((FINETUNED_DIR / name).is_file() for name in FINETUNED_FILES) or bool(FINETUNED_URL)
+
+
+@lru_cache(maxsize=2)
+def finetuned_session(folder=None):
+    """An XLM-R copy fine-tuned on Kaggle. Use the local folder, else fetch it once from FINETUNED_URL."""
+    folder = Path(folder or FINETUNED_DIR)
+    if not all((folder / name).is_file() for name in FINETUNED_FILES):
+        if not FINETUNED_URL:
+            raise FileNotFoundError(f"No fine-tuned model in {folder}. See kaggle/README.md.")
+        import urllib.request
+
+        folder = Path(tempfile.gettempdir()) / "xlmr-finetuned"  # only the served model has a download URL
+        folder.mkdir(parents=True, exist_ok=True)
+        for name in FINETUNED_FILES:
+            target = folder / name
+            if not target.is_file():
+                partial = target.with_suffix(".part")
+                with urllib.request.urlopen(f"{FINETUNED_URL}/{name}", timeout=120) as response,                         partial.open("wb") as out:
+                    while chunk := response.read(1 << 20):
+                        out.write(chunk)
+                partial.replace(target)
+    return onnx_session(folder, "model_quantized.onnx")
+
+
+def transformer_predictions(rows, batch_size, session=None):
     import numpy as np
 
-    tokenizer, model, label_map = transformer_session()
+    tokenizer, model, label_map = (session or transformer_session)()
     predictions = []
     for start in range(0, len(rows), batch_size):
         texts = [row["text"] for row in rows[start:start + batch_size]]

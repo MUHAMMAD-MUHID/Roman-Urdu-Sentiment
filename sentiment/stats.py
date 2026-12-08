@@ -12,7 +12,7 @@ from pathlib import Path
 
 from .text import LABELS
 
-MODELS = ("lexicon", "spark", "spark_silver", "transformer")
+MODELS = ("lexicon", "spark", "spark_silver", "transformer", "transformer_ft", "transformer_ft_silver")
 SETS = ("uci", "challenge", "silver")
 
 

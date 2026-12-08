@@ -1,0 +1,20 @@
+gold train 18,123  dev 953  silver 82,021
+[gold] epoch 1: dev accuracy 0.6894 macro-F1 0.6772
+[gold] epoch 2: dev accuracy 0.6957 macro-F1 0.6830
+[gold] epoch 3: dev accuracy 0.7030 macro-F1 0.6920
+[gold] epoch 4: dev accuracy 0.6842 macro-F1 0.6730
+[gold] uci: accuracy 0.6533 macro-F1 0.6535
+[gold] challenge: accuracy 0.7333 macro-F1 0.7337
+[gold] silver: accuracy 0.6947 macro-F1 0.6942
+[gold] ONNX uci: accuracy 0.6300 same as torch 264/300
+[gold] ONNX challenge: accuracy 0.7000 same as torch 27/30
+[gold] ONNX silver: accuracy 0.6940 same as torch 1362/1500
+[gold_silver] epoch 1: dev accuracy 0.6600 macro-F1 0.6575
+[gold_silver] epoch 2: dev accuracy 0.6747 macro-F1 0.6716
+[gold_silver] uci: accuracy 0.6667 macro-F1 0.6662
+[gold_silver] challenge: accuracy 0.8667 macro-F1 0.8690
+[gold_silver] silver: accuracy 0.8247 macro-F1 0.8248
+[gold_silver] ONNX uci: accuracy 0.6633 same as torch 284/300
+[gold_silver] ONNX challenge: accuracy 0.8000 same as torch 28/30
+[gold_silver] ONNX silver: accuracy 0.8167 same as torch 1424/1500
+done

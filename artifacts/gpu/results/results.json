@@ -1,0 +1,347 @@
+{
+  "checkpoint": "cardiffnlp/twitter-xlm-roberta-base-sentiment",
+  "seed": 42,
+  "batch_size": 32,
+  "max_length": 128,
+  "learning_rate": 2e-05,
+  "torch": "2.11.0+cu130",
+  "gpu": "Tesla T4",
+  "dev_rows": 953,
+  "runs": {
+    "gold": {
+      "train_rows": 18123,
+      "epochs": 4,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.8648025745647504,
+          "dev_accuracy": 0.689401888772298,
+          "dev_macro_f1": 0.6771523205958617,
+          "selected": true
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.7045198296323235,
+          "dev_accuracy": 0.695697796432319,
+          "dev_macro_f1": 0.6829536020265543,
+          "selected": true
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.5883184953131163,
+          "dev_accuracy": 0.7030430220356768,
+          "dev_macro_f1": 0.6919900419594573,
+          "selected": true
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.49239516841671455,
+          "dev_accuracy": 0.6841552990556139,
+          "dev_macro_f1": 0.6729792813698614
+        }
+      ],
+      "train_seconds": 547,
+      "test": {
+        "uci": {
+          "n": 300,
+          "accuracy": 0.6533333333333333,
+          "macro_f1": 0.6534717464816636,
+          "confusion": {
+            "negative": {
+              "negative": 61,
+              "neutral": 26,
+              "positive": 13
+            },
+            "neutral": {
+              "negative": 17,
+              "neutral": 69,
+              "positive": 14
+            },
+            "positive": {
+              "negative": 18,
+              "neutral": 16,
+              "positive": 66
+            }
+          }
+        },
+        "challenge": {
+          "n": 30,
+          "accuracy": 0.7333333333333333,
+          "macro_f1": 0.733652312599681,
+          "confusion": {
+            "negative": {
+              "negative": 6,
+              "neutral": 3,
+              "positive": 1
+            },
+            "neutral": {
+              "negative": 2,
+              "neutral": 8,
+              "positive": 0
+            },
+            "positive": {
+              "negative": 1,
+              "neutral": 1,
+              "positive": 8
+            }
+          }
+        },
+        "silver": {
+          "n": 1500,
+          "accuracy": 0.6946666666666667,
+          "macro_f1": 0.6941931666558651,
+          "confusion": {
+            "negative": {
+              "negative": 333,
+              "neutral": 135,
+              "positive": 32
+            },
+            "neutral": {
+              "negative": 53,
+              "neutral": 426,
+              "positive": 21
+            },
+            "positive": {
+              "negative": 49,
+              "neutral": 168,
+              "positive": 283
+            }
+          }
+        }
+      },
+      "onnx_bytes": 278830344,
+      "onnx_test": {
+        "uci": {
+          "n": 300,
+          "accuracy": 0.63,
+          "macro_f1": 0.6296045299840366,
+          "confusion": {
+            "negative": {
+              "negative": 57,
+              "neutral": 26,
+              "positive": 17
+            },
+            "neutral": {
+              "negative": 15,
+              "neutral": 65,
+              "positive": 20
+            },
+            "positive": {
+              "negative": 14,
+              "neutral": 19,
+              "positive": 67
+            }
+          },
+          "same_as_torch": 264
+        },
+        "challenge": {
+          "n": 30,
+          "accuracy": 0.7,
+          "macro_f1": 0.6942760942760943,
+          "confusion": {
+            "negative": {
+              "negative": 5,
+              "neutral": 3,
+              "positive": 2
+            },
+            "neutral": {
+              "negative": 2,
+              "neutral": 8,
+              "positive": 0
+            },
+            "positive": {
+              "negative": 1,
+              "neutral": 1,
+              "positive": 8
+            }
+          },
+          "same_as_torch": 27
+        },
+        "silver": {
+          "n": 1500,
+          "accuracy": 0.694,
+          "macro_f1": 0.6933340566125049,
+          "confusion": {
+            "negative": {
+              "negative": 312,
+              "neutral": 141,
+              "positive": 47
+            },
+            "neutral": {
+              "negative": 47,
+              "neutral": 426,
+              "positive": 27
+            },
+            "positive": {
+              "negative": 46,
+              "neutral": 151,
+              "positive": 303
+            }
+          },
+          "same_as_torch": 1362
+        }
+      }
+    },
+    "gold_silver": {
+      "train_rows": 100144,
+      "epochs": 2,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.6263689104550944,
+          "dev_accuracy": 0.6600209863588667,
+          "dev_macro_f1": 0.6575309922023945,
+          "selected": true
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.47521918916854616,
+          "dev_accuracy": 0.6747114375655824,
+          "dev_macro_f1": 0.6716143542678162,
+          "selected": true
+        }
+      ],
+      "train_seconds": 1492,
+      "test": {
+        "uci": {
+          "n": 300,
+          "accuracy": 0.6666666666666666,
+          "macro_f1": 0.6661787700316854,
+          "confusion": {
+            "negative": {
+              "negative": 71,
+              "neutral": 14,
+              "positive": 15
+            },
+            "neutral": {
+              "negative": 18,
+              "neutral": 62,
+              "positive": 20
+            },
+            "positive": {
+              "negative": 16,
+              "neutral": 17,
+              "positive": 67
+            }
+          }
+        },
+        "challenge": {
+          "n": 30,
+          "accuracy": 0.8666666666666667,
+          "macro_f1": 0.869023569023569,
+          "confusion": {
+            "negative": {
+              "negative": 9,
+              "neutral": 0,
+              "positive": 1
+            },
+            "neutral": {
+              "negative": 2,
+              "neutral": 8,
+              "positive": 0
+            },
+            "positive": {
+              "negative": 1,
+              "neutral": 0,
+              "positive": 9
+            }
+          }
+        },
+        "silver": {
+          "n": 1500,
+          "accuracy": 0.8246666666666667,
+          "macro_f1": 0.824771956945001,
+          "confusion": {
+            "negative": {
+              "negative": 439,
+              "neutral": 51,
+              "positive": 10
+            },
+            "neutral": {
+              "negative": 63,
+              "neutral": 397,
+              "positive": 40
+            },
+            "positive": {
+              "negative": 46,
+              "neutral": 53,
+              "positive": 401
+            }
+          }
+        }
+      },
+      "onnx_bytes": 278830344,
+      "onnx_test": {
+        "uci": {
+          "n": 300,
+          "accuracy": 0.6633333333333333,
+          "macro_f1": 0.6623129306227686,
+          "confusion": {
+            "negative": {
+              "negative": 70,
+              "neutral": 16,
+              "positive": 14
+            },
+            "neutral": {
+              "negative": 21,
+              "neutral": 59,
+              "positive": 20
+            },
+            "positive": {
+              "negative": 15,
+              "neutral": 15,
+              "positive": 70
+            }
+          },
+          "same_as_torch": 284
+        },
+        "challenge": {
+          "n": 30,
+          "accuracy": 0.8,
+          "macro_f1": 0.8023569023569023,
+          "confusion": {
+            "negative": {
+              "negative": 7,
+              "neutral": 0,
+              "positive": 3
+            },
+            "neutral": {
+              "negative": 2,
+              "neutral": 8,
+              "positive": 0
+            },
+            "positive": {
+              "negative": 1,
+              "neutral": 0,
+              "positive": 9
+            }
+          },
+          "same_as_torch": 28
+        },
+        "silver": {
+          "n": 1500,
+          "accuracy": 0.8166666666666667,
+          "macro_f1": 0.8163456452418506,
+          "confusion": {
+            "negative": {
+              "negative": 434,
+              "neutral": 53,
+              "positive": 13
+            },
+            "neutral": {
+              "negative": 66,
+              "neutral": 380,
+              "positive": 54
+            },
+            "positive": {
+              "negative": 40,
+              "neutral": 49,
+              "positive": 411
+            }
+          },
+          "same_as_torch": 1424
+        }
+      }
+    }
+  }
+}

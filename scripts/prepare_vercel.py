@@ -21,7 +21,7 @@ def copy_challenge_rows(name, destination, authored):
                     writer.writerow(row)
 
 
-def prepare(destination):
+def prepare(destination, finetuned_url=""):
     destination.mkdir(parents=True)
     copytree(ROOT / "sentiment", destination / "sentiment",
              ignore=lambda directory, names: set(names) & {"__pycache__", "web"})
@@ -40,6 +40,10 @@ def prepare(destination):
     }
     copy2(ROOT / "artifacts/evaluation/evaluation.json", evaluation)
     copy2(ROOT / "artifacts/evaluation/stats.json", evaluation)
+    agreement = ROOT / "artifacts/annotation/agreement.json"
+    if agreement.is_file():  # aggregate agreement only; the labeling sheets stay local
+        (destination / "artifacts/annotation").mkdir(parents=True)
+        copy2(agreement, destination / "artifacts/annotation")
     weights = destination / "artifacts/models/spark-gold-plus-silver"
     weights.mkdir(parents=True)
     copy2(ROOT / "artifacts/models/spark-gold-plus-silver/model.npz", weights)
@@ -54,9 +58,12 @@ def prepare(destination):
     (destination / ".python-version").write_text("3.12\n", encoding="utf-8")
     api = destination / "api"
     api.mkdir()
+    # Where the fine-tuned XLM-R files (config.json, tokenizer.json, model_quantized.onnx) can be fetched.
+    # Empty means the hosted site skips that method and shows its saved benchmark scores only.
+    url_line = f'os.environ.setdefault("FINETUNED_URL", {finetuned_url!r})\n' if finetuned_url else ""
     (api / "analyze.py").write_text(
         'import os\n\n'
-        'os.environ.setdefault("HF_HOME", "/tmp/sentiment-hf")\n\n'
+        'os.environ.setdefault("HF_HOME", "/tmp/sentiment-hf")\n' + url_line + '\n'
         'from sentiment.dashboard import DashboardHandler\n\n\n'
         'class handler(DashboardHandler):\n'
         '    def do_POST(self):\n'
@@ -73,6 +80,7 @@ def prepare(destination):
         encoding="utf-8",
     )
     (api / "methods.py").write_text(
+        'import os\n\n' + url_line + '\n'
         'from sentiment.dashboard import DashboardHandler\n\n\n'
         'class handler(DashboardHandler):\n'
         '    def do_GET(self):\n'
@@ -95,7 +103,7 @@ def prepare(destination):
         "functions": {
             "api/analyze.py": {"maxDuration": 60, "includeFiles": "artifacts/models/**"},
             "api/methods.py": {"includeFiles": "artifacts/models/**"},
-            "api/benchmark.py": {"includeFiles": "artifacts/{evaluation,models}/**"},
+            "api/benchmark.py": {"includeFiles": "artifacts/{evaluation,models,annotation}/**"},
         },
     }
     (destination / "vercel.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
@@ -104,6 +112,8 @@ def prepare(destination):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path, help="a new directory for the deployment files")
+    parser.add_argument("--finetuned-url", default="",
+                        help="folder URL that serves the fine-tuned model files; enables that method on the hosted site")
     args = parser.parse_args()
-    prepare(args.destination)
+    prepare(args.destination, args.finetuned_url.rstrip("/"))
     print(args.destination.resolve())
