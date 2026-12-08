@@ -159,7 +159,7 @@ It writes `artifacts/lake/` (Parquet tables and `summary.json`), sends predictio
 & $Python -m sentiment kafka load --count 20000
 ```
 
-`docker compose up --build` is meant to run Kafka, the topic setup, the streaming job and the dashboard together, but only the `kafka` service and the streaming job were verified. Treat the other services as untested. The numbers from one run are in [REPORT.md](REPORT.md#streaming-pipeline-and-scale-test).
+`docker compose up --build` runs Kafka, the topic setup, the streaming job and the dashboard together. It was run once on one laptop: all services started, the topics were created, the dashboard API on port 8000 returned all four methods, and events published to Kafka were scored and written to the Parquet lake. The `kafka worker` and `kafka watch` commands are not compose services, so run them yourself when you want the predictions topic. The numbers from one run are in [REPORT.md](REPORT.md#streaming-pipeline-and-scale-test).
 
 ## Live Kafka demo
 

@@ -18,7 +18,7 @@ from .text import normalize
 LAKE = ROOT / "artifacts/lake"
 KAFKA_PACKAGE = "org.apache.spark:spark-sql-kafka-0-10_2.13:4.0.1"
 EVENT_SCHEMA = ("id string, text string, normalized string, received_at timestamp, kafka_partition int, "
-                "kafka_offset long, lexicon string, spark string, transformer string, sentiment string")
+                "kafka_offset long, lexicon string, spark string, transformer string, finetuned string, sentiment string")
 METRIC_SCHEMA = "minute timestamp, method string, label string, events long"
 INVALID_SCHEMA = "source string, error string, received_at timestamp"
 

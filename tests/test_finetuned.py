@@ -83,6 +83,13 @@ class FinetunedTests(unittest.TestCase):
             self.assertEqual(list(Path(empty).iterdir()), [], "the download must not fill the model folder")
         self.assertEqual(remote, local)
 
+    def test_stream_lake_keeps_a_column_for_every_method(self):
+        # A method missing here is scored by the stream but silently dropped from the Parquet lake.
+        from sentiment import streaming
+
+        columns = {part.split()[0] for part in streaming.EVENT_SCHEMA.split(",")}
+        self.assertLessEqual(set(scoring.METHODS), columns)
+
 
 if __name__ == "__main__":
     unittest.main()

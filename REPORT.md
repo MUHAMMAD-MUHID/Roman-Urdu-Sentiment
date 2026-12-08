@@ -34,7 +34,7 @@ Last updated 8 December 2026. Read this section before continuing the work.
 | Bootstrap 95% ranges and exact McNemar tests on every model pair | Done | `sentiment/stats.py`, `artifacts/evaluation/stats.json` |
 | Blind in-browser annotation tool (works on a phone, saves after every click, resumes) | Built and tested through its API and screenshots. Available if people want to add a human pair | `python -m sentiment annotate a` / `b` |
 | Overview page: plain-language summary, findings computed from the saved results, requirements checklist, glossary | Done. Checked in headless Edge at desktop width; the 390 px layout was not screenshotted | `sentiment/web/` |
-| `docker compose up --build` running the whole stack | **Not verified.** Only the `kafka` service and the streaming job (in a hand-made container) were run | `compose.yaml`, `Dockerfile` |
+| `docker compose up --build` running the whole stack | Done and verified once on one laptop: all four services started, the topics were created, the API container served four methods, and events published to Kafka reached the Parquet lake scored by all four methods. This run found that the lake schema had no `finetuned` column, so that label was being dropped; fixed and covered by a test | `compose.yaml`, `Dockerfile`, `sentiment/streaming.py` |
 | FastAPI service | **Not built.** The standard-library server was kept because the hosted site and tests depend on it | `sentiment/dashboard.py` |
 
 ### What was checked on 4 December 2026
@@ -56,7 +56,7 @@ Last updated 8 December 2026. Read this section before continuing the work.
 
 - 33 unit tests passed on Windows, including the statistics, the annotation server (blindness, atomic saves, resume) and the Spark-weights agreement test. `node --check` passed on both front-end scripts.
 - The Overview and annotation pages rendered in headless Edge. The annotation server was driven through its HTTP API with a throwaway label written to a temporary folder. The real `artifacts/annotation/completed/` was not touched.
-- Not exercised: clicking through the UI by hand, labeling on a real phone, the browser-to-Kafka demo end to end, and `docker compose up --build`.
+- Not exercised: clicking through the UI by hand, labeling on a real phone, and the browser-to-Kafka demo end to end.
 
 ### What was checked after the GPU run
 
