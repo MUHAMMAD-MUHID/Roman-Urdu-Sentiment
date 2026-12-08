@@ -28,9 +28,9 @@ Last updated 8 December 2026. Read this section before continuing the work.
 | Spark Structured Streaming job: Kafka, validation, scoring, Parquet lake, dead-letter topic | Done and verified locally | `sentiment/streaming.py`, [Streaming pipeline](#streaming-pipeline-and-scale-test) |
 | Scale test: 20,000 events replayed through the stream | Done once, on one laptop | `artifacts/load-test.json` |
 | Playground runs every method in parallel, Benchmarks and Live stream show the new data | Done. Checked in headless Edge at desktop width and 390 px, not on a real phone | `sentiment/web/` |
-| Public Vercel site updated with the new build | **Not done.** The bundle builds and works locally, but nothing was deployed | `scripts/prepare_vercel.py` |
+| Public Vercel site updated with the new build | Done on a separate project in the author's own Vercel account (`roman-urdu-sentiment-lab`). The older `roman-urdu-sentiment` project belongs to another account and has not been redeployed | `scripts/prepare_vercel.py` |
 | XLM-R fine-tuned on Roman Urdu text on a Kaggle GPU, exported to quantized ONNX and served by the dashboard | Done and verified locally (served files match the benchmark exactly) | `kaggle/`, `artifacts/gpu/results/`, `artifacts/models/xlmr-finetuned*/` (not committed, 279 MB each) |
-| Fine-tuned model on the public Vercel site | **Not done.** The hosted build supports it through `--finetuned-url`, tested against a local file server, but the weights need a public URL and the base model declares no license | `scripts/prepare_vercel.py` |
+| Fine-tuned model on the Vercel site | Done and checked live: weights are in the `xlmr-finetuned-v1` GitHub release and the function loads them into memory on a cold start (about 5 s). The first attempt wrote them to `/tmp`, which filled Vercel's disk and broke the zero-shot model; the loader no longer writes them to disk. The base model declares no license | `scripts/prepare_vercel.py`, `sentiment/modeling.py` |
 | Bootstrap 95% ranges and exact McNemar tests on every model pair | Done | `sentiment/stats.py`, `artifacts/evaluation/stats.json` |
 | Blind in-browser annotation tool (works on a phone, saves after every click, resumes) | Built and tested through its API and screenshots. Available if people want to add a human pair | `python -m sentiment annotate a` / `b` |
 | Overview page: plain-language summary, findings computed from the saved results, requirements checklist, glossary | Done. Checked in headless Edge at desktop width; the 390 px layout was not screenshotted | `sentiment/web/` |
@@ -64,9 +64,10 @@ Last updated 8 December 2026. Read this section before continuing the work.
 - The exported test IDs matched the evaluation set exactly (1,830 of 1,830) with no overlap with the training IDs.
 - The benchmark was rebuilt from the saved Spark and zero-shot predictions (not rerun), so those columns are unchanged. Only the fine-tuned columns are new, and the lexicon was recomputed.
 - The dashboard returned live labels from all four methods through the API, and the Benchmarks page rendered six models in headless Edge.
-- A copy of the hosted bundle downloaded the fine-tuned model from a local file server on first use and returned correct labels.
-- 38 unit tests passed.
-- Not done: deploying to Vercel (the CLI is not signed in here), running the fine-tuned model on Vercel (memory and cold-start time with two ONNX models are unknown), and a second training seed.
+- The hosted site (`roman-urdu-sentiment-lab`) ran all four methods together in one request. The 30 challenge sentences matched the stored benchmark labels on 30/30 for the lexicon, 30/30 for Spark (the gold+silver model), 28/30 for zero-shot XLM-R and 29/30 for the fine-tuned model. The fine-tuned miss is expected: dynamic INT8 quantization shifts a few borderline labels between Windows and the Linux host.
+- Cold start for the fine-tuned model was about 5 s including the download, and warm requests about 0.8 s.
+- 39 unit tests passed, including one that loads the model through a local file server and checks that nothing is written to the temp directory.
+- Not done: redeploying the older `roman-urdu-sentiment` project, load testing the hosted site, and a second training seed.
 
 ### Next steps, in order
 

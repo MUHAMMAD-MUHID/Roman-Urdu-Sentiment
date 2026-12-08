@@ -49,6 +49,40 @@ class FinetunedTests(unittest.TestCase):
             finally:
                 modeling.FINETUNED_DIR, modeling.FINETUNED_URL = original
 
+    @unittest.skipUnless(all((modeling.FINETUNED_DIR / name).is_file() for name in modeling.FINETUNED_FILES),
+                         "needs the fine-tuned model files in artifacts/models/xlmr-finetuned")
+    def test_download_stays_in_memory_and_matches_the_local_folder(self):
+        # On Vercel /tmp is small, so a model fetched from FINETUNED_URL must never be written to disk.
+        import functools
+        import http.server
+        import threading
+
+        rows = [{"text": "yeh film bohat zabardast thi"}, {"text": "bakwas service, paisay zaya"}]
+        local = modeling.transformer_predictions(rows, 1, lambda: modeling.finetuned_session())
+        class Quiet(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+        handler = functools.partial(Quiet, directory=str(modeling.FINETUNED_DIR))
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        original = (modeling.FINETUNED_DIR, modeling.FINETUNED_URL, tempfile.tempdir)
+        with tempfile.TemporaryDirectory() as empty, tempfile.TemporaryDirectory() as scratch:
+            modeling.FINETUNED_DIR = Path(empty)
+            modeling.FINETUNED_URL = f"http://127.0.0.1:{server.server_port}"
+            tempfile.tempdir = scratch  # any file the loader writes to the temp directory lands here
+            modeling.finetuned_session.cache_clear()
+            try:
+                remote = modeling.transformer_predictions(rows, 1, lambda: modeling.finetuned_session())
+            finally:
+                modeling.FINETUNED_DIR, modeling.FINETUNED_URL, tempfile.tempdir = original
+                modeling.finetuned_session.cache_clear()
+                server.shutdown()
+                server.server_close()
+            self.assertEqual(list(Path(scratch).iterdir()), [], "the download must not touch the temp directory")
+            self.assertEqual(list(Path(empty).iterdir()), [], "the download must not fill the model folder")
+        self.assertEqual(remote, local)
+
 
 if __name__ == "__main__":
     unittest.main()

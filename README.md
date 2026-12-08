@@ -60,7 +60,7 @@ $Preview = Join-Path $env:TEMP ("sentiment-vercel-" + [guid]::NewGuid())
 npx vercel --cwd $Preview
 ```
 
-To let the hosted Playground also run the fine-tuned model, host the three model files somewhere that serves them over HTTPS and pass that folder URL: `scripts/prepare_vercel.py $Preview --finetuned-url https://HOST/PATH`. The function downloads the files once per cold start. This was tested only against a local file server, not on Vercel. Without the option the hosted site shows the fine-tuned scores in Benchmarks and skips that method live.
+To let the hosted Playground also run the fine-tuned model, pass the URL of a folder that serves its three model files over HTTPS: `scripts/prepare_vercel.py $Preview --finetuned-url https://HOST/PATH`. The files are published as the [`xlmr-finetuned-v1` release](https://github.com/MUHAMMAD-MUHID/Roman-Urdu-Sentiment/releases/tag/xlmr-finetuned-v1), so the URL is `https://github.com/MUHAMMAD-MUHID/Roman-Urdu-Sentiment/releases/download/xlmr-finetuned-v1`. The function downloads the files once per cold start (about 5 s) and keeps them in memory, not on disk, because Vercel's `/tmp` holds only about 500 MB and the zero-shot model's own download already fills most of it. Without the option the hosted site shows the fine-tuned scores in Benchmarks and skips that method live. The base model declares no license, so reuse the released weights only as it allows.
 
 The staging script includes the dashboard, aggregate benchmark metrics, project-authored challenge examples, and inference code. Individual UCI comments, human annotation sheets, model caches, and local Git files stay local.
 

@@ -99,21 +99,27 @@ def transformer_session():
 
 def onnx_session(snapshot, weights):
     """Tokenizer, ONNX session and label map for a folder holding config.json, tokenizer.json and the weights."""
-    import onnxruntime as ort
     from tokenizers import Tokenizer
 
+    snapshot = Path(snapshot)
     config = json.loads((snapshot / "config.json").read_text(encoding="utf-8"))
+    tokenizer = Tokenizer.from_file(str(snapshot / "tokenizer.json"))
+    return assemble_session(config, tokenizer, str(snapshot / weights))
+
+
+def assemble_session(config, tokenizer, model):
+    """Wire a tokenizer and an ONNX session; `model` is a file path or the bytes of the ONNX file."""
+    import onnxruntime as ort
+
     label_map = {int(index): label.lower() for index, label in config["id2label"].items()}
     if set(label_map.values()) != set(LABELS):
         raise ValueError(f"Unexpected checkpoint labels: {label_map}")
-    tokenizer = Tokenizer.from_file(str(snapshot / "tokenizer.json"))
     tokenizer.enable_truncation(max_length=128)
     tokenizer.enable_padding(pad_id=config["pad_token_id"], pad_token="<pad>")
     options = ort.SessionOptions()
     options.intra_op_num_threads = min(os.cpu_count() or 1, 4)
-    model = ort.InferenceSession(str(snapshot / weights), sess_options=options,
-                                 providers=["CPUExecutionProvider"])
-    return tokenizer, model, label_map
+    session = ort.InferenceSession(model, sess_options=options, providers=["CPUExecutionProvider"])
+    return tokenizer, session, label_map
 
 
 FINETUNED_FILES = ("config.json", "tokenizer.json", "model_quantized.onnx")
@@ -133,24 +139,26 @@ def finetuned_ready():
 
 @lru_cache(maxsize=2)
 def finetuned_session(folder=None):
-    """An XLM-R copy fine-tuned on Kaggle. Use the local folder, else fetch it once from FINETUNED_URL."""
-    folder = Path(folder or FINETUNED_DIR)
-    if not all((folder / name).is_file() for name in FINETUNED_FILES):
-        if not FINETUNED_URL:
-            raise FileNotFoundError(f"No fine-tuned model in {folder}. See kaggle/README.md.")
-        import urllib.request
+    """An XLM-R copy fine-tuned on Kaggle. Use the local folder, else fetch it once from FINETUNED_URL.
 
-        folder = Path(tempfile.gettempdir()) / "xlmr-finetuned"  # only the served model has a download URL
-        folder.mkdir(parents=True, exist_ok=True)
-        for name in FINETUNED_FILES:
-            target = folder / name
-            if not target.is_file():
-                partial = target.with_suffix(".part")
-                with urllib.request.urlopen(f"{FINETUNED_URL}/{name}", timeout=120) as response,                         partial.open("wb") as out:
-                    while chunk := response.read(1 << 20):
-                        out.write(chunk)
-                partial.replace(target)
-    return onnx_session(folder, "model_quantized.onnx")
+    A download is kept in memory, never written to disk: Vercel's /tmp holds about 500 MB, which
+    the zero-shot model's own download already mostly fills."""
+    folder = Path(folder or FINETUNED_DIR)
+    if all((folder / name).is_file() for name in FINETUNED_FILES):
+        return onnx_session(folder, "model_quantized.onnx")
+    if not FINETUNED_URL:
+        raise FileNotFoundError(f"No fine-tuned model in {folder}. See kaggle/README.md.")
+    import urllib.request
+
+    from tokenizers import Tokenizer
+
+    def fetch(name):
+        with urllib.request.urlopen(f"{FINETUNED_URL}/{name}", timeout=120) as response:
+            return response.read()
+
+    config = json.loads(fetch("config.json"))
+    tokenizer = Tokenizer.from_buffer(fetch("tokenizer.json"))
+    return assemble_session(config, tokenizer, fetch("model_quantized.onnx"))
 
 
 def transformer_predictions(rows, batch_size, session=None):
