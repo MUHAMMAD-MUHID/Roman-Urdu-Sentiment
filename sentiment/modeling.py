@@ -28,7 +28,7 @@ def spark_session():
     return context
 
 
-def spark_predictions(train: Sequence[dict], evaluation: Sequence[dict]):
+def spark_predictions(train: Sequence[dict], evaluation: Sequence[dict], save_to=None):
     from pyspark.ml import Pipeline
     from pyspark.ml.classification import LogisticRegression
     from pyspark.ml.feature import HashingTF, IDF
@@ -53,9 +53,29 @@ def spark_predictions(train: Sequence[dict], evaluation: Sequence[dict]):
                     output.write(json.dumps({"id": row["id"], "tokens": features(row["text"])}) + "\n")
             train_df = spark.read.schema("tokens array<string>, label double").json(training_path.as_uri())
             evaluation_df = spark.read.schema("id string, tokens array<string>").json(evaluation_path.as_uri())
-            results = pipeline.fit(train_df).transform(evaluation_df).select("id", "prediction").collect()
+            fitted = pipeline.fit(train_df)
+            if save_to is not None:
+                fitted.write().overwrite().save(Path(save_to).resolve().as_uri())
+                from . import sparkmodel
+
+                sparkmodel.export(fitted, Path(save_to) / "model.npz")
+            results = fitted.transform(evaluation_df).select("id", "prediction").collect()
         mapped = {row.id: LABELS[int(row.prediction)] for row in results}
         return [mapped[row["id"]] for row in evaluation]
+    finally:
+        spark.stop()
+
+
+def export_spark_model(directory):
+    """Write model.npz for a Spark pipeline that was saved earlier."""
+    from pyspark.ml import PipelineModel
+
+    from . import sparkmodel
+
+    spark = spark_session()
+    try:
+        directory = Path(directory)
+        return sparkmodel.export(PipelineModel.load(directory.resolve().as_uri()), directory / "model.npz")
     finally:
         spark.stop()
 

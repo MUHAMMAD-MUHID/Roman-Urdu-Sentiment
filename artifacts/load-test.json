@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-08",
+  "what": "20,000 real comments (UCI + silver corpus, sampled with seed 42) replayed into Kafka, consumed by the Spark Structured Streaming job",
+  "environment": "Docker Desktop on one Windows laptop; Spark local[2] in a container with 7.6 GB; single Kafka broker, 1 partition",
+  "methods_scored": ["lexicon", "spark"],
+  "published": {"events": 20000, "failed": 0, "seconds": 1.03, "events_per_second": 19331},
+  "consumed": {"events": 20000, "micro_batches": 4, "max_events_per_batch": 5000, "seconds_per_5000_event_batch": 4.15,
+               "events_per_second": 1200, "drain_time_seconds": 17, "invalid": 0},
+  "restart_check": "The job was stopped and restarted before the load: the checkpoint resumed after the 3 earlier events and replayed none.",
+  "note": "Mean latency in the job's summary (about 41 s) reflects the backlog: all 20,000 events were published in one second. XLM-R was left out of this run because CPU inference is much slower than the other two methods. Its throughput was not measured."
+}

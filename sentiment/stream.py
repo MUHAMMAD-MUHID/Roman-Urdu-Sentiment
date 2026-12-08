@@ -2,8 +2,7 @@ import json
 import sys
 from uuid import uuid4
 
-from .lexicon import predict
-from .modeling import transformer_predictions
+from .scoring import classify
 from .text import duplicate_key
 
 INPUT = "roman-urdu-text"
@@ -46,6 +45,27 @@ def send(client, topic, key, payload):
         raise RuntimeError(f"Delivery to {topic} failed: {errors}")
 
 
+def send_many(client, topic, items):
+    """Produce (key, payload) pairs, then wait once for every acknowledgement."""
+    errors = []
+
+    def delivery(error, _message):
+        if error is not None:
+            errors.append(error)
+
+    for key, payload in items:
+        while True:
+            try:
+                client.produce(topic, key=key, value=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                               on_delivery=delivery)
+                break
+            except BufferError:
+                client.poll(0.1)
+        client.poll(0)
+    if client.flush(60) or errors:
+        raise RuntimeError(f"Delivery to {topic} failed: {errors[:3]}")
+
+
 def publish(args):
     client = producer(args.broker)
     texts = [args.text] if args.text is not None else sys.stdin
@@ -57,18 +77,54 @@ def publish(args):
             print(key, flush=True)
 
 
-def process(message, model="lexicon"):
-    event = json.loads(message.value())
+def load_test(args):
+    """Replay corpus text into the input topic as fast as the broker accepts it."""
+    import random
+    from time import perf_counter
+
+    from .dataset import load
+    from .silver import PATH, load_silver
+
+    rows = [row["text"] for row in load()[0]]
+    if PATH.is_file():
+        rows += [row["text"] for row in load_silver()[0]]
+    texts = random.Random(42).choices(rows, k=args.count)
+    client = producer(args.broker)
+    errors = []
+    started = perf_counter()
+    for text in texts:
+        key = str(uuid4())
+        while True:
+            try:
+                client.produce(INPUT, key=key, value=json.dumps({"id": key, "text": text}, ensure_ascii=False).encode("utf-8"),
+                               on_delivery=lambda error, _message: errors.append(error) if error else None)
+                break
+            except BufferError:
+                client.poll(0.1)
+        client.poll(0)
+    client.flush(120)
+    seconds = perf_counter() - started
+    print(json.dumps({"published": args.count - len(errors), "failed": len(errors), "seconds": round(seconds, 2),
+                      "events_per_second": round((args.count - len(errors)) / seconds)}))
+
+
+def parse_event(raw):
+    """Decode and validate one input event; raises ValueError for anything unusable."""
+    event = json.loads(raw)
     if not isinstance(event, dict) or not isinstance(event.get("id"), str) or not event["id"].strip():
         raise ValueError("Expected a nonempty string id")
     if not isinstance(event.get("text"), str) or not duplicate_key(event["text"]):
         raise ValueError("Expected text with at least one word or number")
-    if model == "transformer":
-        sentiment, = transformer_predictions([{"text": event["text"]}], 1)
-        name = "xlm_roberta_onnx"
-    else:
-        sentiment, name = predict(event["text"]), "extended_lexicon"
-    return {"id": event["id"], "text": event["text"], "sentiment": sentiment, "model": name}
+    return event
+
+
+MODEL_NAMES = {"lexicon": "extended_lexicon", "spark": "spark_mllib", "transformer": "xlm_roberta_onnx"}
+
+
+def process(message, model="lexicon"):
+    event = parse_event(message.value())
+    sentiment, = classify([event["text"]], model)
+    return {"id": event["id"], "text": event["text"], "sentiment": sentiment, "model": MODEL_NAMES[model]}
 
 
 def consume(args, show=False):

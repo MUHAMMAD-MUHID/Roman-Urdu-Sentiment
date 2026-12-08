@@ -25,7 +25,8 @@ def prepare(destination):
     destination.mkdir(parents=True)
     copytree(ROOT / "sentiment", destination / "sentiment",
              ignore=lambda directory, names: set(names) & {"__pycache__", "web"})
-    copytree(ROOT / "sentiment/web", destination / "public")
+    copytree(ROOT / "sentiment/web", destination / "public",
+             ignore=lambda directory, names: {name for name in names if name.startswith("annotate.")})
     index = destination / "public/index.html"
     index.write_text(index.read_text(encoding="utf-8").replace(
         "Download full errors CSV", "Download challenge errors CSV",
@@ -38,6 +39,10 @@ def prepare(destination):
         if record.strip()
     }
     copy2(ROOT / "artifacts/evaluation/evaluation.json", evaluation)
+    copy2(ROOT / "artifacts/evaluation/stats.json", evaluation)
+    weights = destination / "artifacts/models/spark-gold-plus-silver"
+    weights.mkdir(parents=True)
+    copy2(ROOT / "artifacts/models/spark-gold-plus-silver/model.npz", weights)
     copy_challenge_rows("predictions.csv", evaluation / "predictions.csv", authored)
     errors = destination / "public/files"
     errors.mkdir()
@@ -67,6 +72,14 @@ def prepare(destination):
         '        super().do_GET()\n',
         encoding="utf-8",
     )
+    (api / "methods.py").write_text(
+        'from sentiment.dashboard import DashboardHandler\n\n\n'
+        'class handler(DashboardHandler):\n'
+        '    def do_GET(self):\n'
+        '        self.path = "/api/methods"\n'
+        '        super().do_GET()\n',
+        encoding="utf-8",
+    )
     (api / "kafka.py").write_text(
         'from sentiment.dashboard import DashboardHandler\n\n\n'
         'class handler(DashboardHandler):\n'
@@ -80,8 +93,9 @@ def prepare(destination):
         "framework": None,
         "outputDirectory": "public",
         "functions": {
-            "api/analyze.py": {"maxDuration": 60},
-            "api/benchmark.py": {"includeFiles": "artifacts/evaluation/**"},
+            "api/analyze.py": {"maxDuration": 60, "includeFiles": "artifacts/models/**"},
+            "api/methods.py": {"includeFiles": "artifacts/models/**"},
+            "api/benchmark.py": {"includeFiles": "artifacts/{evaluation,models}/**"},
         },
     }
     (destination / "vercel.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")

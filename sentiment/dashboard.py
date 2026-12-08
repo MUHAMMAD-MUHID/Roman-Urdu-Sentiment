@@ -10,14 +10,17 @@ from time import monotonic
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from . import lexicon, stream
+from concurrent.futures import ThreadPoolExecutor
+from time import perf_counter
+
+from . import scoring, stream
 from .dataset import ROOT
-from .modeling import transformer_predictions
 from .text import ALIASES, LABELS, duplicate_key, normalize, tokens
 
 ASSETS = ROOT / "sentiment/web"
 EVALUATION = ROOT / "artifacts/evaluation"
 ANNOTATION = ROOT / "artifacts/annotation"
+LAKE_SUMMARY = ROOT / "artifacts/lake/summary.json"
 MAX_TEXT = 800
 MODEL_LOCK = Lock()
 FILES = {
@@ -76,15 +79,49 @@ class KafkaFeed:
                 if (not isinstance(payload, dict) or payload.get("sentiment") not in LABELS
                         or not isinstance(payload.get("text"), str) or not isinstance(payload.get("id"), str)):
                     continue
+                votes = payload.get("predictions")
+                votes = {m: v for m, v in votes.items() if v in LABELS} if isinstance(votes, dict) else None
                 _, timestamp = message.timestamp()
                 received = datetime.fromtimestamp(timestamp / 1000, timezone.utc) if timestamp > 0 else None
                 with self.lock:
                     self.events.appendleft({"id": payload["id"], "text": payload["text"],
                                             "sentiment": payload["sentiment"], "offset": message.offset(),
                                             "partition": message.partition(),
+                                            "predictions": votes,
                                             "time": received.isoformat() if received else None})
         finally:
             consumer.close()
+
+
+def lake_summary():
+    try:
+        return json.loads(LAKE_SUMMARY.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def analyze(text, method):
+    started = perf_counter()
+    if method == "transformer":
+        with MODEL_LOCK:
+            label, = scoring.classify([text], method)
+    else:
+        label, = scoring.classify([text], method)
+    return {"sentiment": label, "ms": round((perf_counter() - started) * 1000)}
+
+
+def analyze_all(text):
+    methods = scoring.available()
+    with ThreadPoolExecutor(len(methods)) as pool:
+        futures = {method: pool.submit(analyze, text, method) for method in methods}
+    results = {}
+    for method, future in futures.items():
+        try:
+            results[method] = future.result()
+        except Exception:
+            logging.exception("Inference failed for %s", method)
+            results[method] = {"error": "This method could not run."}
+    return results
 
 
 def benchmark():
@@ -99,11 +136,17 @@ def benchmark():
                 row.get(model) and row[model] != row["label"] for model in ("lexicon", "spark", "transformer")
             )):
                 examples.append({**row, **(review or {})})
+    try:
+        stats = json.loads((EVALUATION / "stats.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        stats = None
     agreement_path = ANNOTATION / "agreement.json"
     agreement = json.loads(agreement_path.read_text(encoding="utf-8")) if agreement_path.exists() else None
     if agreement is not None:
-        agreement = {key: agreement[key] for key in ("items", "percent_agreement", "cohens_kappa")}
-    return {"report": report, "examples": examples, "agreement": agreement}
+        agreement = {key: agreement[key] for key in ("items", "percent_agreement", "cohens_kappa", "annotators")
+                     if key in agreement}
+    return {"report": report, "examples": examples, "agreement": agreement, "stats": stats,
+            "methods": scoring.available()}
 
 
 class DashboardHandler(BaseHTTPRequestHandler):
@@ -129,8 +172,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.respond(HTTPStatus.OK, file.read_bytes(), content_type, file.name if download else None)
             elif path == "/api/benchmark":
                 self.json_response(benchmark())
+            elif path == "/api/methods":
+                self.json_response({"methods": scoring.available()})
             elif path == "/api/kafka":
-                self.json_response(self.server.feed.snapshot())
+                self.json_response({**self.server.feed.snapshot(), "summary": lake_summary()})
             else:
                 self.json_response({"error": "Page not found."}, HTTPStatus.NOT_FOUND)
         except FileNotFoundError:
@@ -152,7 +197,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 raise ValueError(f"Enter some text with at least one word and at most {MAX_TEXT} characters.")
             text = text.strip()
             model = data.get("model", "lexicon")
-            if path == "/api/analyze" and model not in ("lexicon", "transformer"):
+            if path == "/api/analyze" and model not in (*scoring.METHODS, "all"):
                 raise ValueError("Choose a supported model.")
         except (TypeError, ValueError) as error:
             self.json_response({"error": str(error)}, HTTPStatus.BAD_REQUEST)
@@ -170,18 +215,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             self.json_response({"id": key}, HTTPStatus.ACCEPTED)
             return
+        edits = [{"from": word, "to": ALIASES[word]} for word in dict.fromkeys(tokens(text)) if word in ALIASES]
+        if model == "all":
+            self.json_response({"results": analyze_all(text), "model": "all", "original": text,
+                                "normalized": " ".join(normalize(text)), "edits": edits})
+            return
         try:
-            if model == "transformer":
-                with MODEL_LOCK:
-                    sentiment, = transformer_predictions([{"text": text}], 1)
-            else:
-                sentiment = lexicon.predict(text)
+            sentiment = analyze(text, model)["sentiment"]
         except Exception:
             logging.exception("Dashboard inference failed")
-            self.json_response({"error": "Could not load the multilingual model. Check the local setup and retry."},
+            self.json_response({"error": "That model could not run. Check the local setup and retry."},
                                HTTPStatus.SERVICE_UNAVAILABLE)
             return
-        edits = [{"from": word, "to": ALIASES[word]} for word in dict.fromkeys(tokens(text)) if word in ALIASES]
         self.json_response({"sentiment": sentiment, "model": model, "original": text, "normalized": " ".join(normalize(text)),
                             "edits": edits})
 
@@ -191,10 +236,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
 
 def run_dashboard(args):
-    with ThreadingHTTPServer(("127.0.0.1", args.port), DashboardHandler) as server:
+    with ThreadingHTTPServer((args.host, args.port), DashboardHandler) as server:
         server.feed = KafkaFeed(args.broker)
         server.feed.thread.start()
-        print(f"Roman Urdu Sentiment Lab at http://127.0.0.1:{server.server_port}", flush=True)
+        print(f"Roman Urdu Sentiment Lab at http://{args.host}:{server.server_port}", flush=True)
         try:
             server.serve_forever()
         finally:

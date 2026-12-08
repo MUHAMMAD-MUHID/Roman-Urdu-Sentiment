@@ -18,6 +18,8 @@ SEED = 42
 
 
 def load(archive=ARCHIVE):
+    if not Path(archive).is_file():
+        raise SystemExit(f"Dataset not found at {archive}. Run: python -m sentiment download")
     groups = defaultdict(list)
     counts = Counter()
     with ZipFile(archive) as zipped, zipped.open("Roman Urdu DataSet.csv") as raw:

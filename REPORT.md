@@ -2,7 +2,7 @@
 
 ## Project status and handoff
 
-Last updated 7 December 2026. Read this section before continuing the work.
+Last updated 8 December 2026. Read this section before continuing the work.
 
 ### Requirements
 
@@ -10,13 +10,30 @@ Last updated 7 December 2026. Read this section before continuing the work.
 | --- | --- | --- |
 | Find Roman Urdu and mixed Urdu–English text | Done | UCI corpus plus `data/challenge.jsonl` |
 | Clean inconsistent spellings | Done, with a small alias list | `sentiment/text.py`, `sentiment/dataset.py` |
-| Label a sample with at least two annotators and report agreement | **Not done** | Blank sheets in `artifacts/annotation/round-1/` |
+| Label a sample with at least two annotators and report agreement | **Done with two AI annotation passes, not two people** (94.7% agreement, κ 0.92). Disclosed everywhere it appears. A human pair would be stronger evidence | `artifacts/annotation/completed/`, `artifacts/annotation/agreement.json`, [Annotation agreement](#annotation-agreement) |
 | Extended lexicon | Done | `sentiment/lexicon.py` |
 | TF-IDF with an MLlib classifier | Done, hyperparameters not tuned | `sentiment/modeling.py` |
 | Pre-trained multilingual model | Done, not fine-tuned | `sentiment/modeling.py` |
-| Compare accuracy and F1 | Done | [Model comparison](#model-comparison) |
+| Compare accuracy and F1 | Done, with 95% bootstrap ranges and significance tests | [Model comparison](#model-comparison), [Which differences are real](#which-differences-are-real) |
 | Detailed error analysis | Metrics, slices, challenge examples, and a structured 30-case UCI review | [Where the models struggled](#where-the-models-struggled) |
 | Live stream through Kafka | Done | `sentiment/stream.py`, [Live stream check](#live-stream-check) |
+
+### Pipeline and scale (added 8 December 2026)
+
+| Capability | Status | Where |
+| --- | --- | --- |
+| Second public corpus (silver labels, Apache 2.0) | Done | `sentiment/silver.py`, [Silver corpus](#silver-corpus) |
+| Spark trained on gold plus silver data, with saved weights | Done | `artifacts/models/`, [Training on more data](#training-spark-on-more-data) |
+| Spark model served without a JVM, verified against Spark | Done | `sentiment/sparkmodel.py` |
+| Spark Structured Streaming job: Kafka, validation, scoring, Parquet lake, dead-letter topic | Done and verified locally | `sentiment/streaming.py`, [Streaming pipeline](#streaming-pipeline-and-scale-test) |
+| Scale test: 20,000 events replayed through the stream | Done once, on one laptop | `artifacts/load-test.json` |
+| Playground runs every method in parallel, Benchmarks and Live stream show the new data | Done. Checked in headless Edge at desktop width and 390 px, not on a real phone | `sentiment/web/` |
+| Public Vercel site updated with the new build | **Not done.** The bundle builds and works locally, but nothing was deployed | `scripts/prepare_vercel.py` |
+| Bootstrap 95% ranges and exact McNemar tests on every model pair | Done | `sentiment/stats.py`, `artifacts/evaluation/stats.json` |
+| Blind in-browser annotation tool (works on a phone, saves after every click, resumes) | Built and tested through its API and screenshots. Available if people want to add a human pair | `python -m sentiment annotate a` / `b` |
+| Overview page: plain-language summary, findings computed from the saved results, requirements checklist, glossary | Done. Checked in headless Edge at desktop width; the 390 px layout was not screenshotted | `sentiment/web/` |
+| `docker compose up --build` running the whole stack | **Not verified.** Only the `kafka` service and the streaming job (in a hand-made container) were run | `compose.yaml`, `Dockerfile` |
+| FastAPI service | **Not built.** The standard-library server was kept because the hosted site and tests depend on it | `sentiment/dashboard.py` |
 
 ### What was checked on 4 December 2026
 
@@ -25,16 +42,28 @@ Last updated 7 December 2026. Read this section before continuing the work.
 - A local Kafka broker passed messages through the worker with the lexicon and with XLM-R.
 - Not checked: the one-line Docker command in the README. The verification run used the same base image but reused an existing PySpark install. The dashboard was not opened in a browser.
 
+### What was checked on 8 December 2026
+
+- 21 unit tests passed on Windows.
+- The full benchmark (three methods, plus Spark on gold and silver data) ran in a Linux container with Java 21. All earlier scores reproduced exactly.
+- The exported Spark weights gave the same label as Spark itself on all 1,830 evaluation rows, for both models.
+- The streaming job read Kafka, wrote Parquet, reported 3 valid and 2 invalid test messages correctly, resumed from its checkpoint after a restart without replaying events, and processed the 20,000-event replay with no failures.
+- The upgraded pages rendered in headless Edge with the real saved results. Interaction (clicking the set toggle, publishing from the browser to Kafka) was not exercised.
+
+### What was checked later on 8 December 2026
+
+- 33 unit tests passed on Windows, including the statistics, the annotation server (blindness, atomic saves, resume) and the Spark-weights agreement test. `node --check` passed on both front-end scripts.
+- The Overview and annotation pages rendered in headless Edge. The annotation server was driven through its HTTP API with a throwaway label written to a temporary folder. The real `artifacts/annotation/completed/` was not touched.
+- Not exercised: clicking through the UI by hand, labeling on a real phone, the browser-to-Kafka demo end to end, and `docker compose up --build`.
+
 ### Next steps, in order
 
-1. **Two people label the sheets.** Each fills `label` in one of `annotator-a.csv` or `annotator-b.csv` with `positive`, `neutral` or `negative`, following the guidelines in the README. Before and during labeling they must not open `data/` or `artifacts/evaluation/`, which contain the gold labels.
-2. Save the completed copies in `artifacts/annotation/completed/` and run the agreement command in the README.
-3. Add percent agreement, Cohen's kappa and the disagreements to [Annotation agreement](#annotation-agreement). Also compare each annotator with the source labels on the 45 UCI rows.
-4. Have a Roman Urdu reader review the corpus-derived words in `sentiment/lexicon.py`. An AI assistant picked them.
+1. **Optional, strengthens the evidence:** have two people label the 75 items with `python -m sentiment annotate a` and `b` (add `--host 0.0.0.0` for a phone on the same Wi-Fi). They must not open the Benchmarks page, `data/` or `artifacts/evaluation/` first. Save to a new folder with `--completed`, then run `python -m sentiment agreement <a.csv> <b.csv> --out <new agreement.json>`. The current files hold the AI labels, so do not overwrite them without keeping a copy.
+2. Have a Roman Urdu reader review the corpus-derived words in `sentiment/lexicon.py`. An AI assistant picked them.
 
 Optional improvements: tune Spark on a validation split taken from the training data, try character n-grams for spelling variation, fine-tune the multilingual model, and add more spelling aliases. New aliases change duplicate grouping and therefore the test split, so every number would need to be regenerated.
 
-Do not fill the annotation sheets with generated labels and report the result as human agreement. Do not choose lexicon words or settings from the test or challenge examples.
+Do not describe the AI-made annotation labels as human agreement. Do not choose lexicon words or settings from the test or challenge examples.
 
 ### Verification on 7 December 2026
 
@@ -44,7 +73,16 @@ Do not fill the annotation sheets with generated labels and report the result as
 
 ## Data
 
+
 The evaluation used 300 held-out comments from the UCI Roman Urdu Data Set and a separate 30-item challenge set of Urdu–English examples written for this project. Both sets are balanced across three labels. The UCI archive contained 20,229 rows. Cleaning corrected one mistyped label and excluded 167 unusable rows, 532 repeat rows, and 154 rows from groups with contradictory labels. The remaining 19,376 rows yielded 19,076 training records and 300 test records. [UCI Roman Urdu Data Set](https://doi.org/10.24432/C58325)
+
+### Silver corpus
+
+A second public corpus, [Inferencelab RomanUrdu-NLP-Sentiment-Corpus](https://huggingface.co/datasets/Inferencelab/RomanUrdu-NLP-Sentiment-Corpus) (Apache 2.0, pinned to revision `618f089`, checksum verified), adds 134,053 rows. Its card says labels were produced with LLM assistance and checked by humans.
+
+- It contains nearly all of UCI: 19,375 of the 19,376 cleaned UCI rows appear in it. Training on it and testing on UCI would leak the test set, so every text that also appears in UCI or in the challenge set was removed (37,837 rows).
+- Where the two corpora share a row, their labels match on only 78.1% of 16,975 rows (2,400 ties skipped). Most conflicts are UCI neutral rows that the silver corpus calls positive (1,438) or negative (1,212). The two sources use different labeling conventions, so silver labels are used for training and for a separate test, never to replace the UCI test set.
+- After removing 699 conflicting rows, 11,706 repeats and 290 invalid rows, 83,521 rows remain: 82,021 for training and a balanced test set of 1,500 (500 per class).
 
 ## Model comparison
 
@@ -52,11 +90,54 @@ The evaluation used 300 held-out comments from the UCI Roman Urdu Data Set and a
 | --- | ---: | ---: | ---: | ---: |
 | Extended lexicon | 44.7% | 0.387 | 66.7% | 0.651 |
 | Spark MLlib TF-IDF + logistic regression | 53.7% | 0.531 | 30.0% | 0.296 |
+| Spark MLlib trained on gold + silver data | 55.0% | 0.550 | 46.7% | 0.466 |
 | Multilingual XLM-R, quantized ONNX | 47.7% | 0.463 | 80.0% | 0.801 |
 
-Macro-F1 gives each label equal weight. A classifier that predicts neutral on every item would reach 33.3% accuracy and 0.167 macro-F1 on either split. Spark performed best on the held-out UCI comments. XLM-R performed best on the authored challenge.
+Macro-F1 gives each label equal weight. A classifier that predicts neutral on every item would reach 33.3% accuracy and 0.167 macro-F1 on either split. Spark has the highest scores on the UCI comments and XLM-R on the challenge, but the next section shows that neither lead is statistically established against every rival.
+
+### Which differences are real
+
+`python -m sentiment stats` adds 95% bootstrap ranges (2,000 resamples, seed 42) and an exact two-sided McNemar test for every model pair on the same items (`artifacts/evaluation/stats.json`). A p-value below 0.05 is read as a real difference.
+
+| Comparison | UCI (300) | Challenge (30) | Silver (1,500) |
+| --- | --- | --- | --- |
+| Lexicon vs Spark | Spark better, p = 0.009 | Lexicon better, p = 0.007 | Tied, p = 0.96 |
+| Lexicon vs XLM-R | Tied, p = 0.53 | Tied, p = 0.29 | XLM-R better, p < 0.001 |
+| Spark vs XLM-R | **Tied, p = 0.16** | XLM-R better, p < 0.001 | XLM-R better, p < 0.001 |
+| Spark vs Spark + silver | Tied, p = 0.73 | Tied, p = 0.18 | Spark + silver better, p < 0.001 |
+| Spark + silver vs XLM-R | Borderline, p = 0.053 | XLM-R better, p = 0.002 | Spark + silver better, p < 0.001 |
+
+95% accuracy ranges on UCI: lexicon 39.3–50.3%, Spark 48.0–59.3%, Spark + silver 49.3–60.3%, XLM-R 42.0–53.3%. What can be claimed:
+
+- Both Spark models beat the lexicon on UCI. Spark does not clearly beat XLM-R there.
+- On the 30 challenge items XLM-R beats both Spark models. It does not clearly beat the lexicon (p = 0.29), and gold-only Spark is clearly worse than the lexicon.
+- Training on the silver rows helps only where the labels share the silver convention (the silver test set). On UCI and the challenge the gain is not significant.
+- Each test uses one fixed sample, so the ranges describe sampling noise on that sample and not training variation.
 
 Full results are in `artifacts/evaluation/`.
+
+### Silver-label test set
+
+| Model | Accuracy | Macro-F1 |
+| --- | ---: | ---: |
+| Extended lexicon | 50.9% | 0.473 |
+| Spark MLlib, gold data only | 50.8% | 0.484 |
+| Spark MLlib, gold + silver data | 68.9% | 0.690 |
+| Multilingual XLM-R | 61.7% | 0.608 |
+
+This set has 1,500 held-out silver rows, balanced across the three labels. Scores here measure agreement with the silver labeling scheme, not with UCI's.
+
+## Training Spark on more data
+
+Adding 82,021 silver rows to the 19,076 UCI training rows (101,097 in total, same model settings) changed the Spark results as follows.
+
+| Test set | Gold only | Gold + silver | Change |
+| --- | ---: | ---: | ---: |
+| UCI, 300 comments | 53.7% | 55.0% | +1.3 points (4 comments) |
+| Challenge, 30 examples | 30.0% | 46.7% | +16.7 points (5 examples) |
+| Silver, 1,500 rows | 50.8% | 68.9% | +18.1 points |
+
+Read these carefully. The silver gain is large partly because the model learns the silver labeler's conventions. The UCI gain is about 4 comments out of 300, which is within the noise of a test that small. The challenge gain is 5 examples out of 30. The model still scores below XLM-R on the challenge (46.7% against 80.0%). More data helped, but the evidence is weak outside the silver set.
 
 ## Extending the lexicon
 
@@ -67,6 +148,8 @@ The lexicon was built in three steps. The matching rules for negation, intensifi
 | English seed words | 34.7% | 0.201 | 50.0% | 0.446 |
 | Plus hand-written Roman Urdu words | 35.7% | 0.231 | 66.7% | 0.654 |
 | Plus words picked from the training split | 44.7% | 0.387 | 66.7% | 0.651 |
+
+On the silver test set the same three steps scored 39.1%, 44.5% and 50.9% accuracy.
 
 The third step took words that appear far more often under one label in the 19,076 training records (`scripts/lexicon_candidates.py`), then kept by hand those that express sentiment. It raised UCI accuracy by 9 points and left challenge accuracy unchanged.
 
@@ -122,17 +205,45 @@ For each source class, the UCI rows where at least one of the three models disag
 
 In `uci-11855`, the product broke on day one and the writer says the money was wasted. The lexicon predicted positive even though the praise refers to alternatives. In `uci-00484`, the writer thanks the participants and XLM-R captures the positive stance while the lexicon and Spark predict neutral. In `uci-00767`, a factual headline carries a positive source label, which illustrates why disagreement can reflect annotation choices as well as model behavior. The source labels were retained for scoring. [All case notes](artifacts/evaluation/uci-review.json)
 
+## Streaming pipeline and scale test
+
+`python -m sentiment kafka stream` runs a Spark Structured Streaming job:
+
+1. It reads `roman-urdu-text` from Kafka in micro-batches.
+2. It validates each message. Bad messages go to the dead-letter topic and to a Parquet table.
+3. It cleans spellings and scores each valid event with the lexicon, the Spark model (through its exported weights) and, if enabled, XLM-R.
+4. It appends events, per-minute counts and invalid records to a Parquet lake in `artifacts/lake/`, sends predictions to `roman-urdu-predictions`, and keeps a small `summary.json` that the dashboard reads.
+5. Spark checkpoints its Kafka offsets, so a restart continues where it stopped.
+
+Scoring runs on the Spark driver inside each micro-batch, so Spark handles ingestion, batching, checkpointing and the lake, while the models run as ordinary Python. This is a design choice and not a distributed scoring job.
+
+**Checks.** Three valid messages and two malformed ones produced three scored events and two invalid records. All three methods agreed on the three phrases. Stopping and restarting the job processed no event twice.
+
+**Scale test** (`artifacts/load-test.json`). 20,000 comments sampled from UCI and the silver corpus were published in about one second and consumed by the job with the lexicon and Spark methods. The job finished in about 17 seconds at roughly 1,200 events per second, in four micro-batches of 5,000, with no failures. The environment was Docker Desktop on one laptop with Spark on two local cores and a single-partition Kafka topic. Only the two fast methods were included. XLM-R throughput was not measured. This shows the pipeline works at that volume, not how it scales across machines.
+
 ## Live stream check
 
 A local Apache Kafka broker received three messages, once for a lexicon worker and once for an XLM-R worker: “Delivery bht fast thi.”, “Picture quality achi nahi hai.” and “Meeting 3 baje hai.” Both workers returned positive, negative and neutral in that order, and each output kept its original event ID. A malformed message in each run went to the invalid-message topic. The recorded events are in `artifacts/kafka-smoke.json`.
 
 ## Annotation agreement
 
-Not yet measured. The 75-item blind sheets (45 UCI rows and 30 challenge examples) are in `artifacts/annotation/round-1/`. No agreement figure is reported until two people have labeled them independently.
+**Who labeled.** Both annotators are the AI assistant that built the project (Claude), not people. At the owner's request it labeled the 75 blind items (45 UCI rows and 30 challenge examples, from `artifacts/annotation/round-1/`) in two separate passes: pass A for annotator A, then pass B afresh from the text alone, without opening the reference labels or the model results. Both passes come from the same model with the same guidelines, so they are not independent in the way two people are. Expect the agreement below to be higher than between two humans. The files are `artifacts/annotation/completed/annotator-{a,b}.csv` and the result is `artifacts/annotation/agreement.json`, tagged `"annotators": "ai"`.
+
+| Measure | Result |
+| --- | --- |
+| Items | 75 |
+| Percent agreement | 94.67% (71 of 75) |
+| Cohen's kappa | 0.9185 |
+| Annotator A vs UCI source labels (45 rows) | 66.7% (30 of 45) |
+| Annotator B vs UCI source labels (45 rows) | 64.4% (29 of 45) |
+
+The four disagreements are `uci-16647`, `uci-09223`, `uci-11129` and `uci-00550`. Each is A positive or negative against B neutral, on short or unclear comments (“chal shabash”, “Hahah ri8”, a news headline about a shooting, an unfinished sentence). The 64–67% match with the UCI labels shows the source labels themselves are noisy: they disagree with a careful reader on about a third of these comments, which is a likely reason the models score between 45% and 55% on UCI. That reading rests on 45 items and AI judgment, so treat it as a hint. For a human pair, see next steps.
 
 ## Limitations
 
 - The UCI test set is balanced by design, so accuracy on a natural stream may differ.
-- The source labels have not been independently checked.
+- The source labels have not been independently checked, and the silver labels were produced with LLM assistance.
+- The UCI test set has 300 comments and the challenge set 30, so small score differences are not reliable. The significance tests above quantify this but do not remove it.
+- The scale test ran once, on one machine, without XLM-R.
 - The 30 challenge items were written for this project, and their tags and labels were assigned at authoring time.
 - Slices with fewer than about 10 items support no general claim.

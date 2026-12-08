@@ -11,8 +11,9 @@
 <body>
   <header class="topbar">
     <div class="shell topbar-inner">
-      <a class="brand" href="#playground"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Sentiment Lab<small>Roman Urdu &amp; English</small></span></a>
+      <a class="brand" href="#overview"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Sentiment Lab<small>Roman Urdu &amp; English</small></span></a>
       <nav aria-label="Dashboard">
+        <a href="#overview" data-view="overview">Overview</a>
         <a href="#playground" data-view="playground">Playground</a>
         <a href="#benchmarks" data-view="benchmarks">Benchmarks</a>
         <a href="#stream" data-view="stream">Live stream</a>
@@ -21,7 +22,53 @@
     </div>
   </header>
   <main class="shell">
-    <section class="view" id="playground">
+    <section class="view" id="overview">
+      <header class="overview-hero">
+        <p class="hero-kicker">Roman Urdu &amp; English sentiment</p>
+        <h1>Is this review happy, unhappy, or neutral?</h1>
+        <p>Roman Urdu is Urdu typed in English letters, and people spell it many ways: <b>nahi</b>, <b>nhi</b>, <b>nahin</b>. This project teaches three kinds of software to read it, then measures honestly how well each one does and where it fails.</p>
+        <div class="overview-actions"><a class="button primary" href="#playground">Try a sentence</a><a class="button" href="#benchmarks">See the results</a><a class="button" href="#stream">Watch the live stream</a></div>
+      </header>
+
+      <section aria-labelledby="how-title" class="overview-section">
+        <h2 id="how-title">How it works</h2>
+        <ol class="steps">
+          <li><b>1 · Collect and clean</b><span id="step-data">Public reviews and posts are cleaned: repeats, contradictory labels and spelling variants are fixed.</span></li>
+          <li><b>2 · Three ways to read</b><span><u>Lexicon</u>: a word list with rules. <u>Spark MLlib</u>: learns from labeled examples. <u>XLM-R</u>: a model already trained on 100 languages.</span></li>
+          <li><b>3 · Measure and inspect</b><span>Each method is tested on comments it has never seen, with confidence ranges, and its mistakes are studied.</span></li>
+          <li><b>4 · Live stream</b><span>New text goes into Kafka, a Spark job scores it, and results appear within seconds.</span></li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="found-title" class="overview-section">
+        <h2 id="found-title">What the numbers say</h2>
+        <p class="overview-note">Computed from the saved benchmark. “Tied” means the difference could easily be chance (p ≥ 0.05).</p>
+        <div id="findings" class="findings" aria-live="polite"><p class="empty">Loading results…</p></div>
+      </section>
+
+      <section aria-labelledby="req-title" class="overview-section">
+        <h2 id="req-title">Project requirements</h2>
+        <ul class="requirements" id="requirements"></ul>
+      </section>
+
+      <section aria-labelledby="gloss-title" class="overview-section">
+        <h2 id="gloss-title">Plain-language glossary</h2>
+        <dl class="glossary">
+          <div><dt>Accuracy</dt><dd>Out of all test messages, the share the method labeled correctly.</dd></div>
+          <div><dt>Macro-F1</dt><dd>A score from 0 to 1 that treats positive, neutral and negative equally, so a method cannot look good by always guessing the biggest class.</dd></div>
+          <div><dt>95% range</dt><dd>The span in which the true score probably lies. Small test sets give wide ranges.</dd></div>
+          <div><dt>p-value</dt><dd>How likely a gap this large is by luck alone. Below 0.05 we call the gap real.</dd></div>
+          <div><dt>Cohen’s kappa</dt><dd>How much two labelers agree beyond what chance would give. 0 means chance, 1 means perfect.</dd></div>
+          <div><dt>Lexicon</dt><dd>A list of words marked good or bad, plus rules for “not”, “very” and “but”.</dd></div>
+          <div><dt>TF-IDF + MLlib</dt><dd>Counts which words matter, then lets Apache Spark learn from labeled examples.</dd></div>
+          <div><dt>Pre-trained model</dt><dd>A language model trained elsewhere on huge amounts of text. We use it as it is.</dd></div>
+          <div><dt>Gold and silver labels</dt><dd>Gold: the UCI labels used for the main test. Silver: a second corpus labeled with AI help, used for extra training data.</dd></div>
+          <div><dt>Kafka</dt><dd>A message pipe. Programs drop text in at one end and other programs read it out at the other.</dd></div>
+        </dl>
+      </section>
+    </section>
+
+    <section class="view" id="playground" hidden>
       <header class="hero">
         <div>
           <p class="hero-kicker">Roman Urdu &amp; English</p>
@@ -47,21 +94,21 @@
               <button type="button" data-example="Delivery Friday ko scheduled hai."><span class="dot neutral"></span> Neutral</button>
             </div>
             <div class="form-actions">
-              <label class="model-field" for="model"><span class="sr-only">Inference model</span><select id="model"><option value="lexicon">Extended lexicon</option><option value="transformer">Multilingual XLM-R</option></select></label>
               <button class="button primary" id="analyze" type="submit">Analyze text</button>
             </div>
             <p class="message" id="analysis-error" role="alert" hidden></p>
           </form>
         </section>
         <section class="panel result-panel" aria-labelledby="result-title">
-          <div class="panel-heading"><div><h2 id="result-title">Sentiment result</h2><p id="result-model">Extended lexicon</p></div><span class="panel-icon signal" aria-hidden="true">◔</span></div>
-          <div id="result" class="prediction" role="status" aria-live="polite"><span class="prediction-symbol" aria-hidden="true">···</span><div><span class="mini-label">Prediction</span><strong id="sentiment">Analyzing</strong></div></div>
-          <div class="normalization"><h3>Original text</h3><p id="original"></p><h3>Normalized text for the lexicon</h3><p id="normalized"></p><div id="edits" class="edits"></div></div>
+          <div class="panel-heading"><div><h2 id="result-title">Compare methods</h2><p>Every method runs at once, so faster ones appear first.</p></div><span class="panel-icon signal" aria-hidden="true">◔</span></div>
+          <div id="method-results" class="method-results" role="status" aria-live="polite"></div>
+          <p id="agreement" class="agreement" hidden></p>
+          <div class="normalization"><h3>Original text</h3><p id="original"></p><h3>Normalized text</h3><p id="normalized"></p><div id="edits" class="edits"></div></div>
         </section>
       </div>
       <section class="panel experiment" aria-labelledby="experiment-title">
         <div class="panel-heading">
-          <div><h2 id="experiment-title">Flip a phrase</h2><p>Change one word and compare what both live models predict.</p></div>
+          <div><h2 id="experiment-title">Flip a phrase</h2><p>Change one word and compare what every live method predicts.</p></div>
           <label>Experiment <select id="phrase-case"><option value="negation">Negation</option><option value="spelling">Spelling variation</option></select></label>
         </div>
         <div class="table-wrap"><table><thead><tr><th scope="col">Model</th><th scope="col" id="phrase-before"></th><th scope="col" id="phrase-after"></th></tr></thead><tbody id="phrase-results"></tbody></table></div>
@@ -81,7 +128,7 @@
       <div id="benchmark-error" class="message" role="status" hidden></div>
       <div class="research-grid" id="research-grid" hidden>
         <section class="panel benchmark-panel">
-          <div class="panel-heading"><div><h2>Model performance</h2><p id="benchmark-size"></p></div><div class="segmented" aria-label="Evaluation set"><button type="button" data-set="uci" aria-pressed="true">UCI corpus</button><button type="button" data-set="challenge" aria-pressed="false">Challenge</button></div></div>
+          <div class="panel-heading"><div><h2>Model performance</h2><p id="benchmark-size"></p></div><div class="segmented" aria-label="Evaluation set"><button type="button" data-set="uci" aria-pressed="true">UCI corpus</button><button type="button" data-set="challenge" aria-pressed="false">Challenge</button><button type="button" data-set="silver" aria-pressed="false" hidden>Silver labels</button></div></div>
           <div class="chart-key"><span><i></i>Accuracy</span><span><i></i>Macro-F1</span></div>
           <div id="model-chart" class="model-chart"></div>
           <details class="matrix-details">
@@ -89,16 +136,22 @@
             <label>Model <select id="matrix-model"></select></label>
             <div class="table-wrap" id="confusion-matrix"></div>
           </details>
+          <details class="matrix-details">
+            <summary>Which differences are real?</summary>
+            <p class="table-note">Each row compares two methods on the same messages. “Only A right” counts messages that A labeled correctly and B did not. A p-value under 0.05 means the gap is unlikely to be luck.</p>
+            <div class="table-wrap" id="pair-table"></div>
+          </details>
         </section>
         <aside class="panel data-panel">
           <h2>Dataset preparation</h2>
           <dl id="cleaning"></dl>
           <a href="https://doi.org/10.24432/C58325" target="_blank" rel="noreferrer">UCI source and license</a>
+          <a href="https://huggingface.co/datasets/Inferencelab/RomanUrdu-NLP-Sentiment-Corpus" target="_blank" rel="noreferrer">Silver corpus (Apache 2.0)</a>
         </aside>
         <section class="panel errors-panel">
           <div class="panel-heading"><div><h2>Error analysis</h2><p>See how each model handled difficult test examples.</p></div><a class="text-link" href="/files/errors.csv">Download full errors CSV</a></div>
           <div class="error-actions"><label for="error-tag">Pattern or cause</label><select id="error-tag"></select></div>
-          <div class="table-wrap"><table><thead><tr><th scope="col">Example</th><th scope="col">Reference</th><th scope="col">Lexicon</th><th scope="col">MLlib</th><th scope="col">XLM-R</th><th scope="col">Review</th></tr></thead><tbody id="error-rows"></tbody></table></div>
+          <div class="table-wrap"><table><thead><tr><th scope="col">Example</th><th scope="col">Reference</th><th scope="col">Lexicon</th><th scope="col">MLlib</th><th scope="col">MLlib + silver</th><th scope="col">XLM-R</th><th scope="col">Review</th></tr></thead><tbody id="error-rows"></tbody></table></div>
           <p class="table-note" id="error-summary" role="status"></p>
         </section>
         <section class="panel annotation-panel">
@@ -109,7 +162,13 @@
 
     <section class="view" id="stream" hidden>
       <header class="section-intro"><h1>Live Kafka stream</h1><p>Publish a message and watch the worker send its prediction to the output topic.</p></header>
-      <div class="pipeline" aria-label="Streaming pipeline"><div><b>1</b><span>Publish<small>roman-urdu-text</small></span></div><div><b>2</b><span>Classify<small>Lexicon or XLM-R worker</small></span></div><div><b>3</b><span>Receive<small>roman-urdu-predictions</small></span></div></div>
+      <div class="pipeline" aria-label="Streaming pipeline"><div><b>1</b><span>Publish<small>roman-urdu-text</small></span></div><div><b>2</b><span>Spark job<small>Validate, score, write Parquet</small></span></div><div><b>3</b><span>Receive<small>roman-urdu-predictions</small></span></div></div>
+      <section class="panel lake-panel" aria-labelledby="lake-title">
+        <div class="panel-heading"><div><h2 id="lake-title">Spark streaming job</h2><p id="lake-status">Waiting for the job to write its summary.</p></div><span id="lake-badge" class="count-badge">Idle</span></div>
+        <div class="lake-stats" id="lake-stats"></div>
+        <div class="minute-bars" id="minute-bars" role="img" aria-label="Events per minute"></div>
+        <div class="table-wrap"><table class="lake-table"><thead><tr><th scope="col">Method</th><th scope="col">Positive</th><th scope="col">Neutral</th><th scope="col">Negative</th></tr></thead><tbody id="lake-methods"></tbody></table></div>
+      </section>
       <div class="stream-grid">
         <section class="panel publisher">
           <div class="panel-heading"><div><h2>Publish a message</h2><p id="stream-connection">Checking broker connection</p></div></div>
@@ -119,9 +178,11 @@
             <button type="submit" class="button primary" id="publish" disabled>Publish to Kafka</button>
             <p class="message" id="publish-status" role="status" hidden></p>
           </form>
-          <details id="kafka-setup"><summary>Kafka setup</summary><p>Run these commands from the project folder. Keep the worker running in its terminal.</p><pre>docker compose up -d
+          <details id="kafka-setup"><summary>Kafka setup</summary><p>Run these commands from the project folder. Keep the worker running in its terminal.</p><pre>docker compose up -d kafka
 python -m sentiment kafka init
-python -m sentiment kafka worker</pre></details>
+python -m sentiment kafka worker
+# or the Spark job (needs Java 17 or 21):
+python -m sentiment kafka stream</pre></details>
         </section>
         <section class="panel feed-panel">
           <div class="panel-heading"><div><h2>Prediction feed</h2><p>Newest messages first</p></div><span id="event-count" class="count-badge">0 events</span></div>

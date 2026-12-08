@@ -1,0 +1,298 @@
+{
+ "resamples": 2000,
+ "level": 0.95,
+ "seed": 42,
+ "sets": {
+  "uci": {
+   "n": 300,
+   "models": {
+    "lexicon": {
+     "accuracy": {
+      "value": 0.44666666666666666,
+      "low": 0.3933333333333333,
+      "high": 0.5033333333333333
+     },
+     "macro_f1": {
+      "value": 0.3867046446509728,
+      "low": 0.32933381534695516,
+      "high": 0.4440799569667302
+     }
+    },
+    "spark": {
+     "accuracy": {
+      "value": 0.5366666666666666,
+      "low": 0.48,
+      "high": 0.5933333333333334
+     },
+     "macro_f1": {
+      "value": 0.5309508168002453,
+      "low": 0.47242913115253543,
+      "high": 0.5865198987844669
+     }
+    },
+    "spark_silver": {
+     "accuracy": {
+      "value": 0.55,
+      "low": 0.49333333333333335,
+      "high": 0.6033333333333334
+     },
+     "macro_f1": {
+      "value": 0.5501615397339185,
+      "low": 0.4908616497506953,
+      "high": 0.6024462671831093
+     }
+    },
+    "transformer": {
+     "accuracy": {
+      "value": 0.4766666666666667,
+      "low": 0.42,
+      "high": 0.5333333333333333
+     },
+     "macro_f1": {
+      "value": 0.4628975525296266,
+      "low": 0.4061399722444019,
+      "high": 0.5186691554507646
+     }
+    }
+   },
+   "pairs": [
+    {
+     "first": "lexicon",
+     "second": "spark",
+     "first_only": 37,
+     "second_only": 64,
+     "p": 0.009335048120644802
+    },
+    {
+     "first": "lexicon",
+     "second": "spark_silver",
+     "first_only": 47,
+     "second_only": 78,
+     "p": 0.007047316542566132
+    },
+    {
+     "first": "lexicon",
+     "second": "transformer",
+     "first_only": 78,
+     "second_only": 87,
+     "p": 0.5335448936308476
+    },
+    {
+     "first": "spark",
+     "second": "spark_silver",
+     "first_only": 36,
+     "second_only": 40,
+     "p": 0.7310088822226052
+    },
+    {
+     "first": "spark",
+     "second": "transformer",
+     "first_only": 82,
+     "second_only": 64,
+     "p": 0.15921582224632147
+    },
+    {
+     "first": "spark_silver",
+     "second": "transformer",
+     "first_only": 70,
+     "second_only": 48,
+     "p": 0.052748349677391594
+    }
+   ]
+  },
+  "challenge": {
+   "n": 30,
+   "models": {
+    "lexicon": {
+     "accuracy": {
+      "value": 0.6666666666666666,
+      "low": 0.5,
+      "high": 0.8333333333333334
+     },
+     "macro_f1": {
+      "value": 0.6511111111111111,
+      "low": 0.45814668423364074,
+      "high": 0.808309990662932
+     }
+    },
+    "spark": {
+     "accuracy": {
+      "value": 0.3,
+      "low": 0.13333333333333333,
+      "high": 0.4666666666666667
+     },
+     "macro_f1": {
+      "value": 0.29555555555555557,
+      "low": 0.13227513227513227,
+      "high": 0.4524618736383443
+     }
+    },
+    "spark_silver": {
+     "accuracy": {
+      "value": 0.4666666666666667,
+      "low": 0.3,
+      "high": 0.6333333333333333
+     },
+     "macro_f1": {
+      "value": 0.46574770258980785,
+      "low": 0.2712702472293265,
+      "high": 0.6349206349206349
+     }
+    },
+    "transformer": {
+     "accuracy": {
+      "value": 0.8,
+      "low": 0.6333333333333333,
+      "high": 0.9333333333333333
+     },
+     "macro_f1": {
+      "value": 0.8013366750208855,
+      "low": 0.6317460317460317,
+      "high": 0.9280303030303031
+     }
+    }
+   },
+   "pairs": [
+    {
+     "first": "lexicon",
+     "second": "spark",
+     "first_only": 13,
+     "second_only": 2,
+     "p": 0.00738525390625
+    },
+    {
+     "first": "lexicon",
+     "second": "spark_silver",
+     "first_only": 8,
+     "second_only": 2,
+     "p": 0.109375
+    },
+    {
+     "first": "lexicon",
+     "second": "transformer",
+     "first_only": 2,
+     "second_only": 6,
+     "p": 0.2890625
+    },
+    {
+     "first": "spark",
+     "second": "spark_silver",
+     "first_only": 2,
+     "second_only": 7,
+     "p": 0.1796875
+    },
+    {
+     "first": "spark",
+     "second": "transformer",
+     "first_only": 0,
+     "second_only": 15,
+     "p": 6.103515625e-05
+    },
+    {
+     "first": "spark_silver",
+     "second": "transformer",
+     "first_only": 0,
+     "second_only": 10,
+     "p": 0.001953125
+    }
+   ]
+  },
+  "silver": {
+   "n": 1500,
+   "models": {
+    "lexicon": {
+     "accuracy": {
+      "value": 0.5093333333333333,
+      "low": 0.4846666666666667,
+      "high": 0.534
+     },
+     "macro_f1": {
+      "value": 0.47251836371171835,
+      "low": 0.44713890582901633,
+      "high": 0.4988594472697558
+     }
+    },
+    "spark": {
+     "accuracy": {
+      "value": 0.508,
+      "low": 0.4826666666666667,
+      "high": 0.534
+     },
+     "macro_f1": {
+      "value": 0.48376617871396804,
+      "low": 0.45746015629409204,
+      "high": 0.5100682208253575
+     }
+    },
+    "spark_silver": {
+     "accuracy": {
+      "value": 0.6893333333333334,
+      "low": 0.666,
+      "high": 0.7133333333333334
+     },
+     "macro_f1": {
+      "value": 0.6898583594933134,
+      "low": 0.6660800715322018,
+      "high": 0.7132135326948107
+     }
+    },
+    "transformer": {
+     "accuracy": {
+      "value": 0.6166666666666667,
+      "low": 0.5913333333333334,
+      "high": 0.6413333333333333
+     },
+     "macro_f1": {
+      "value": 0.6077092854852024,
+      "low": 0.5814295620094777,
+      "high": 0.6309873220416837
+     }
+    }
+   },
+   "pairs": [
+    {
+     "first": "lexicon",
+     "second": "spark",
+     "first_only": 193,
+     "second_only": 191,
+     "p": 0.9593096237337965
+    },
+    {
+     "first": "lexicon",
+     "second": "spark_silver",
+     "first_only": 163,
+     "second_only": 433,
+     "p": 3.275359740431528e-29
+    },
+    {
+     "first": "lexicon",
+     "second": "transformer",
+     "first_only": 319,
+     "second_only": 480,
+     "p": 1.354933563208075e-08
+    },
+    {
+     "first": "spark",
+     "second": "spark_silver",
+     "first_only": 128,
+     "second_only": 400,
+     "p": 1.362495453610095e-33
+    },
+    {
+     "first": "spark",
+     "second": "transformer",
+     "first_only": 306,
+     "second_only": 469,
+     "p": 5.216739287408779e-09
+    },
+    {
+     "first": "spark_silver",
+     "second": "transformer",
+     "first_only": 343,
+     "second_only": 234,
+     "p": 6.521475585108236e-06
+    }
+   ]
+  }
+ }
+}

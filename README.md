@@ -6,7 +6,35 @@ This MVP classifies Roman Urdu and Urdu–English text as positive, neutral, or 
 
 See [PROJECT_PLAN.md](PROJECT_PLAN.md) for the project charter, assignment checklist, dashboard design, and five-minute classroom demo.
 
-The dataset cleaning, three-model comparison, error analysis and Kafka pipeline are built. **Inter-annotator agreement is not measured yet**: two people still need to label the sheets in `artifacts/annotation/round-1/`. [REPORT.md](REPORT.md#project-status-and-handoff) lists what is done, what is not, and what to do next.
+The dataset cleaning, model comparison (with confidence ranges and significance tests), error analysis, Spark streaming job and Kafka pipeline are built. Inter-annotator agreement is measured on 75 items, but **by two AI annotation passes, not two people** (see [Independent annotation](#independent-annotation)). A human pair can be added with the tool described there. [REPORT.md](REPORT.md#project-status-and-handoff) lists what is done, what is not, and what to do next.
+
+## Where to find each requirement
+
+| Requirement | Where to look |
+| --- | --- |
+| Collect Roman Urdu and mixed text | UCI corpus, second corpus (`sentiment/silver.py`), `data/challenge.jsonl` |
+| Clean inconsistent spellings | `sentiment/text.py`; Overview page, "How it works" |
+| Two annotators and agreement | [Independent annotation](#independent-annotation) (94.7%, κ 0.92, **AI annotators**) |
+| Lexicon, Spark MLlib TF-IDF classifier, pretrained multilingual model | Playground page runs all three side by side; code in `sentiment/lexicon.py`, `modeling.py` |
+| Accuracy and F1, with proof the gaps are real | Benchmarks page, `artifacts/evaluation/stats.json`, [REPORT.md](REPORT.md#which-differences-are-real) |
+| Error analysis | Benchmarks page and [REPORT.md](REPORT.md#where-the-models-struggled) |
+| Live stream through Kafka and Spark | Live stream page, [Spark streaming job](#spark-streaming-job-and-scale-test) |
+
+The **Overview** page of the dashboard is the best first stop: it explains the project in plain language and builds its findings from the saved results.
+
+## Architecture
+
+```
+UCI + silver corpus ──► Kafka ──► Spark Structured Streaming ──► Parquet lake (events, metrics, invalid)
+ or live messages                  validate, clean, score                │
+                                   (lexicon, Spark weights, XLM-R)       ▼
+                                          │                        summary.json ──► dashboard
+                                          └──► predictions topic ──────────────────► live feed
+```
+
+- **Backend:** Python 3.10, the standard-library HTTP server in `sentiment/dashboard.py`, Spark 4 for training and streaming, Kafka for messages, ONNX Runtime for XLM-R.
+- **Models:** an extended lexicon (rules), Spark MLlib TF-IDF logistic regression (trained here, on gold or gold plus silver data) and a pretrained XLM-R (not trained here).
+- **Frontend:** plain HTML, CSS and JavaScript in `sentiment/web/`.
 
 ## Demo dashboard
 
@@ -16,7 +44,7 @@ From the project folder, start the local UI with the installed virtual environme
 .\.venv\Scripts\python.exe -m sentiment serve
 ```
 
-Open [the local dashboard](http://127.0.0.1:8000). Use **Flip a phrase** in the Playground to compare spelling variants and negation with the lexicon and XLM-R. Benchmarks shows accuracy, macro-F1, model confusion matrices, reviewed UCI errors, challenge examples, and annotation agreement when available. Live Stream publishes real messages to Kafka and highlights the prediction with the matching event ID.
+Open [the local dashboard](http://127.0.0.1:8000). It opens on **Overview**, a plain-language summary. Use **Flip a phrase** in the Playground to compare spelling variants and negation with the lexicon and XLM-R. Benchmarks shows accuracy, macro-F1 with 95% ranges, which model differences are real, confusion matrices, reviewed UCI errors, challenge examples, and annotation agreement when available. Live Stream publishes real messages to Kafka and highlights the prediction with the matching event ID.
 
 Complete [Get started](#get-started) once first. Run the setup and worker commands in [Live Kafka demo](#live-kafka-demo) before publishing from the browser. The Playground and Benchmarks views work with Kafka offline. Use `--port 8080` to select a different local port. If the benchmark or annotation exports are missing, generate them using the corresponding commands below.
 
@@ -47,7 +75,14 @@ $Python = ".\.venv\Scripts\python.exe"
 & $Python -m sentiment evaluate
 ```
 
-Use `py -3.10 -m sentiment evaluate --models lexicon` for a benchmark without third-party Python dependencies. Use `--train-per-label 1000` to reduce Spark training time or `--test-per-label 20` to check the full pipeline on a smaller sample. Keep the default benchmark settings when reproducing the project results.
+To also use the second corpus and save the fitted Spark pipelines, run these instead of the plain `evaluate` command. The saved weights in `artifacts/models/` are what the Playground, the streaming job and the Vercel site load.
+
+```powershell
+& $Python -m sentiment download --silver
+& $Python -m sentiment evaluate --silver --save-models artifacts/models
+```
+
+After an evaluation, `& $Python -m sentiment stats` writes the confidence ranges and significance tests to `artifacts/evaluation/stats.json`. Use `py -3.10 -m sentiment evaluate --models lexicon` for a benchmark without third-party Python dependencies. Use `--train-per-label 1000` to reduce Spark training time or `--test-per-label 20` to check the full pipeline on a smaller sample. Keep the default benchmark settings when reproducing the project results.
 
 ## Dataset and models
 
@@ -68,18 +103,23 @@ See [the benchmark report](REPORT.md) for results and examples.
 
 ## Independent annotation
 
+The 75 items (45 UCI rows and 30 challenge examples) were labeled blind by two separate AI passes, and the result is stored in `artifacts/annotation/agreement.json` with `"annotators": "ai"`: 94.7% agreement, Cohen's kappa 0.92. Because both passes come from the same model, this is not equivalent to two people, and the dashboard says so. To add a human pair, give each person one command, ideally on separate computers or at separate times, and keep their output in a different folder so the AI labels are not overwritten:
+
 ```powershell
-& $Python -m sentiment annotation-sample --include-challenge --out artifacts/annotation/round-1
-& $Python -m sentiment agreement artifacts/annotation/completed/annotator-a.csv artifacts/annotation/completed/annotator-b.csv --reference-archive data/raw/uci458.zip --out artifacts/annotation/agreement.json
+& $Python -m sentiment annotate a --completed artifacts/annotation/human      # person A
+& $Python -m sentiment annotate b --completed artifacts/annotation/human      # person B
+& $Python -m sentiment agreement artifacts/annotation/human/annotator-a.csv artifacts/annotation/human/annotator-b.csv --out artifacts/annotation/agreement-human.json
 ```
 
-The repository already includes the blank round-one sheets, so skip the first command unless you are starting a new round in a new folder. Give one sheet to each Roman Urdu reader. Each reader fills the label column independently and leaves IDs and text as supplied. Before labeling, readers should avoid the benchmark screens, `data/`, and `artifacts/evaluation/`, which contain the reference labels. Save the returned sheets under `artifacts/annotation/completed/` and run the second command. It reports percent agreement, Cohen's kappa, label-pair counts, disagreement IDs, and each reader's agreement with the UCI source labels. The dashboard displays aggregate agreement. Discuss disagreements only after computing agreement.
+Each command opens a small local page (default port 8001, use `--port` to change it) that shows one message at a time with Positive, Neutral and Negative buttons (keys 1, 2, 3), plus Back and Skip. It saves after every click, resumes at the first unlabeled item, and sends only the item IDs and text, never the reference labels. Add `--host 0.0.0.0` to open it from a phone on the same Wi-Fi. Labeling in a spreadsheet also works: fill the `label` column of the sheets in `artifacts/annotation/round-1/`.
+
+With no arguments, `agreement` reads the default files in `artifacts/annotation/completed/` (add `--annotators ai` to tag AI labels). It reports percent agreement, Cohen's kappa, label-pair counts, disagreement IDs, and each person's agreement with the UCI source labels, and writes `artifacts/annotation/agreement.json`. The dashboard then shows the aggregate result. Discuss disagreements only after computing agreement, and do not open the Benchmarks page before labeling. Start a new round with `annotation-sample --include-challenge --out <new folder>`; the repository already contains the blank round-one sheets.
 
 - **Positive**. The writer expresses approval, satisfaction, praise, or a favorable outcome.
 - **Negative**. The writer expresses criticism, dissatisfaction, or an unfavorable outcome.
 - **Neutral**. The writer gives a fact, asks a question without implied judgment, or presents equally strong opposing views.
 
-Label the overall stance toward the item under discussion. For mixed views, choose the dominant stance if one is clear. Treat sarcasm according to the intended sentiment when the text gives enough evidence. The 75-item sample includes 45 UCI rows and 30 challenge examples. Human agreement is pending two completed sheets.
+Label the overall stance toward the item under discussion. For mixed views, choose the dominant stance if one is clear. Treat sarcasm according to the intended sentiment when the text gives enough evidence. 
 
 ## Tests
 
@@ -87,7 +127,7 @@ Label the overall stance toward the item under discussion. For mixed views, choo
 .\.venv\Scripts\python.exe -m unittest discover tests
 ```
 
-The tests cover normalization, the lexicon, metrics, agreement and stream message handling. They need no Spark, Java or Kafka.
+The tests cover normalization, the lexicon, metrics, agreement, silver-corpus cleaning, the exported Spark model (including agreement with Spark's own saved predictions), stream message handling, the streaming batch logic, the bootstrap and McNemar statistics, and the annotation server. They need no Spark, Java or Kafka.
 
 ## Running Spark without a local Java install
 
@@ -99,12 +139,28 @@ docker run --rm -v "${PWD}:/app" -w /app python:3.10-slim bash -c "apt-get updat
 
 The first run needs the model checkpoint in `artifacts/hf/hub` or network access to fetch it.
 
+## Spark streaming job and scale test
+
+With the broker and topics from [Live Kafka demo](#live-kafka-demo) running and Java 17 or 21 installed, start the Spark job. The first start downloads the Spark Kafka connector.
+
+```powershell
+& $Python -m sentiment kafka stream --methods lexicon spark
+```
+
+It writes `artifacts/lake/` (Parquet tables and `summary.json`), sends predictions to `roman-urdu-predictions`, and the dashboard's Live stream view shows its throughput. Add `transformer` to `--methods` to include XLM-R, which is much slower on a CPU. In another terminal, replay real comments at full speed:
+
+```powershell
+& $Python -m sentiment kafka load --count 20000
+```
+
+`docker compose up --build` is meant to run Kafka, the topic setup, the streaming job and the dashboard together, but only the `kafka` service and the streaming job were verified. Treat the other services as untested. The numbers from one run are in [REPORT.md](REPORT.md#streaming-pipeline-and-scale-test).
+
 ## Live Kafka demo
 
 Start the local broker and create the three topics.
 
 ```powershell
-docker compose up -d
+docker compose up -d kafka
 & $Python -m sentiment kafka init
 ```
 

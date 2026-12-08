@@ -57,8 +57,9 @@ def agreement(first, second):
     }
 
 
-def write_agreement(first, second, out, archive=None):
+def write_agreement(first, second, out, archive=None, annotators="human"):
     report = agreement(first, second)
+    report["annotators"] = annotators
     if archive is not None:
         corpus, challenge, _ = load(archive)
         reference = {row["id"]: row["label"] for row in corpus}

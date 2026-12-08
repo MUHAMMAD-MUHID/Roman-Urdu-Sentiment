@@ -4,6 +4,7 @@ from collections import Counter, defaultdict
 
 from . import lexicon
 from .dataset import SEED, load, split
+from .silver import silver_split
 from .modeling import CHECKPOINT, ONNX_CHECKPOINT, REVISION, spark_predictions, transformer_predictions
 from .text import CONTRAST, LABELS, NEGATORS, normalize, spreadsheet_text, tokens
 
@@ -89,12 +90,22 @@ def evaluate(args):
     evaluation = [
         {**row, "set": "uci", "tags": corpus_tags(row["text"])} for row in test
     ] + [{**row, "set": "challenge"} for row in challenge]
+    silver_train = []
+    if args.silver:
+        silver_train, silver_test, cleaning["silver"] = silver_split(args.silver_test_per_label, args.silver, args.archive)
+        evaluation += [{**row, "set": "silver", "tags": corpus_tags(row["text"])} for row in silver_test]
+    set_names = ["uci", "challenge"] + (["silver"] if args.silver else [])
     predictions = {}
     if "lexicon" in args.models:
         predictions["lexicon"] = [lexicon.predict(row["text"]) for row in evaluation]
     if "spark" in args.models:
         print(f"Fitting Spark MLlib on {len(train):,} training records", flush=True)
-        predictions["spark"] = spark_predictions(train, evaluation)
+        save = args.save_models
+        predictions["spark"] = spark_predictions(train, evaluation, save / "spark-gold" if save else None)
+        if args.silver:
+            print(f"Fitting Spark MLlib on {len(train) + len(silver_train):,} gold and silver records", flush=True)
+            predictions["spark_silver"] = spark_predictions(
+                train + silver_train, evaluation, save / "spark-gold-plus-silver" if save else None)
     if "transformer" in args.models:
         print(f"Scoring {len(evaluation):,} records with multilingual XLM-R", flush=True)
         predictions["transformer"] = transformer_predictions(evaluation, args.batch_size)
@@ -106,15 +117,16 @@ def evaluate(args):
         "transformer_export": ONNX_CHECKPOINT if "transformer" in predictions else None,
         "transformer_revision": REVISION if "transformer" in predictions else None,
         "cleaning": cleaning, "train_counts": dict(Counter(row["label"] for row in train)),
+        "silver_train_counts": dict(Counter(row["label"] for row in silver_train)) if args.silver else None,
         "sets": {
             name: analysis([row for row in evaluation if row["set"] == name], predictions)
-            for name in ("uci", "challenge")
+            for name in set_names
         },
     }
     if "lexicon" in predictions:
         # Ablation: how much each vocabulary extension adds, with the same rules.
         report["lexicon_stages"] = {}
-        for name in ("uci", "challenge"):
+        for name in set_names:
             rows = [row for row in evaluation if row["set"] == name]
             report["lexicon_stages"][name] = {}
             for stage in lexicon.STAGES:

@@ -1,5 +1,7 @@
 """Fast checks with no third-party packages: python -m unittest discover tests"""
+import contextlib
 import csv
+import io
 import json
 import tempfile
 import unittest
@@ -66,6 +68,15 @@ class AgreementTests(unittest.TestCase):
         self.assertEqual(result["percent_agreement"], 75.0)
         self.assertEqual(result["cohens_kappa"], 0.5)
         self.assertEqual(len(result["disagreements"]), 1)
+
+    def test_report_records_who_labeled(self):
+        with tempfile.TemporaryDirectory() as folder:
+            first = self.sheet(folder, "a.csv", ["positive", "negative"])
+            second = self.sheet(folder, "b.csv", ["positive", "negative"])
+            out = Path(folder) / "agreement.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                annotation.write_agreement(first, second, out, annotators="ai")
+            self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["annotators"], "ai")
 
     def test_unfilled_sheet_is_rejected(self):
         with tempfile.TemporaryDirectory() as folder:

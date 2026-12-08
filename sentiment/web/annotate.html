@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Label messages · Roman Urdu Sentiment Lab</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/annotate.js"></script>
+</head>
+<body class="annotate-body">
+  <main class="annotate">
+    <header class="annotate-head">
+      <div>
+        <p class="hero-kicker annotate-kicker">Roman Urdu Sentiment Lab</p>
+        <h1 id="annotate-title">Label messages</h1>
+      </div>
+      <p class="annotate-count" id="count" aria-live="polite">Loading…</p>
+    </header>
+    <div class="annotate-track" role="progressbar" aria-label="Labeling progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="track"><span id="fill"></span></div>
+
+    <section id="card" class="panel annotate-card" hidden>
+      <p class="mini-label" id="position"></p>
+      <p class="annotate-text" id="text" dir="auto" lang="ur-Latn"></p>
+      <div class="annotate-choices" role="group" aria-label="Sentiment of this message">
+        <button type="button" class="choice positive" data-label="positive"><kbd>1</kbd><span>Positive</span></button>
+        <button type="button" class="choice neutral" data-label="neutral"><kbd>2</kbd><span>Neutral</span></button>
+        <button type="button" class="choice negative" data-label="negative"><kbd>3</kbd><span>Negative</span></button>
+      </div>
+      <div class="annotate-nav">
+        <button type="button" class="button" id="back">← Back</button>
+        <span id="saved" class="annotate-saved" role="status" aria-live="polite"></span>
+        <button type="button" class="button" id="next">Skip →</button>
+      </div>
+      <p class="message" id="error" role="alert" hidden></p>
+    </section>
+
+    <section id="done" class="panel annotate-card" hidden>
+      <h2>All messages labeled</h2>
+      <p class="annotate-help">Thank you. Your labels are saved in <code id="where">artifacts/annotation/completed/</code>. Send the downloaded file to the project owner if you labeled on a different computer.</p>
+      <p><a class="button primary" id="download" href="/download.csv">Download my labels (CSV)</a></p>
+      <p><button type="button" class="button" id="review">Review my answers</button></p>
+    </section>
+
+    <details class="annotate-guide">
+      <summary>How to label</summary>
+      <ul>
+        <li><b>Positive</b>: the writer approves, praises, or is happy with the outcome.</li>
+        <li><b>Negative</b>: the writer criticizes, complains, or is unhappy.</li>
+        <li><b>Neutral</b>: a fact, a question with no judgment, or equally strong good and bad views.</li>
+        <li>Judge the overall stance toward the thing being discussed. For mixed views pick the stronger one.</li>
+        <li>For sarcasm, label the meaning the writer intends.</li>
+        <li>Work alone and do not look anything up. Your own first judgment is what is being measured.</li>
+      </ul>
+    </details>
+  </main>
+</body>
+</html>

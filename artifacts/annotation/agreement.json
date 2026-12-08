@@ -1,0 +1,57 @@
+{
+  "items": 75,
+  "percent_agreement": 94.67,
+  "cohens_kappa": 0.9185,
+  "confusion": {
+    "negative": {
+      "negative": 21,
+      "neutral": 2,
+      "positive": 0
+    },
+    "neutral": {
+      "negative": 0,
+      "neutral": 30,
+      "positive": 0
+    },
+    "positive": {
+      "negative": 0,
+      "neutral": 2,
+      "positive": 20
+    }
+  },
+  "disagreements": [
+    {
+      "id": "uci-16647",
+      "annotator_a": "positive",
+      "annotator_b": "neutral"
+    },
+    {
+      "id": "uci-09223",
+      "annotator_a": "positive",
+      "annotator_b": "neutral"
+    },
+    {
+      "id": "uci-11129",
+      "annotator_a": "negative",
+      "annotator_b": "neutral"
+    },
+    {
+      "id": "uci-00550",
+      "annotator_a": "negative",
+      "annotator_b": "neutral"
+    }
+  ],
+  "annotators": "ai",
+  "uci_source_comparison": {
+    "annotator_a": {
+      "items": 45,
+      "matches": 30,
+      "percent_agreement": 66.67
+    },
+    "annotator_b": {
+      "items": 45,
+      "matches": 29,
+      "percent_agreement": 64.44
+    }
+  }
+}
