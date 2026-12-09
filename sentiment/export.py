@@ -3,7 +3,7 @@ import csv
 import json
 from pathlib import Path
 
-from . import silver
+from . import daraz, silver
 from .dataset import SEED, load, split
 
 
@@ -21,6 +21,12 @@ def export_training_data(args):
     args.out.mkdir(parents=True, exist_ok=True)
     parts = {"train_gold": train, "train_silver": silver_train, "test_uci": test,
              "test_challenge": challenge, "test_silver": silver_test}
+    if args.daraz.is_file():  # English and code-mixed product reviews, kept private (no license shown)
+        parts["train_daraz"], parts["test_daraz"], counts = daraz.daraz_split(
+            args.daraz_test_per_label, args.daraz, args.archive, args.silver)
+        print("daraz cleaning:", counts)
+    else:
+        print(daraz.download_help())
     for name, rows in parts.items():
         write(args.out / f"{name}.csv", rows)
     (args.out / "manifest.json").write_text(json.dumps(

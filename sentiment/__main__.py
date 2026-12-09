@@ -2,7 +2,7 @@ import argparse
 import os
 from pathlib import Path
 
-from . import annotation, dataset, evaluate, lexicon, scoring, silver, stream
+from . import annotation, daraz, dataset, evaluate, lexicon, scoring, silver, stream
 from . import export as training_export
 
 
@@ -49,6 +49,8 @@ def main():
     export_cmd = commands.add_parser("export-training-data", help="write the train/test splits as CSV for GPU training")
     export_cmd.add_argument("--archive", type=Path, default=dataset.ARCHIVE)
     export_cmd.add_argument("--silver", type=Path, default=silver.PATH)
+    export_cmd.add_argument("--daraz", type=Path, default=daraz.PATH)
+    export_cmd.add_argument("--daraz-test-per-label", type=positive, default=100)
     export_cmd.add_argument("--out", type=Path, default=Path("artifacts/gpu/data"))
     export_cmd.add_argument("--test-per-label", type=positive, default=100)
     export_cmd.add_argument("--silver-test-per-label", type=positive, default=500)
