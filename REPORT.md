@@ -64,7 +64,7 @@ Last updated 8 December 2026. Read this section before continuing the work.
 - The Kaggle kernel completed on a Tesla T4. Its outputs were downloaded and the training log is kept in `artifacts/gpu/results/`.
 - The exported test IDs matched the evaluation set exactly (1,830 of 1,830) with no overlap with the training IDs.
 - The benchmark was rebuilt from the saved Spark and zero-shot predictions (not rerun), so those columns are unchanged. Only the fine-tuned columns are new, and the lexicon was recomputed.
-- The dashboard returned live labels from all four methods through the API, and the Benchmarks page rendered six models in headless Edge.
+- The dashboard returned live labels from all four methods through the API, and the Benchmarks page rendered seven models in headless Edge. After the second GPU round the hosted benchmark API also returned seven models (the large model at 72.3% on UCI) and the hosted Playground still ran all four methods.
 - The hosted site (`roman-urdu-sentiment-lab`) ran all four methods together in one request. The 30 challenge sentences matched the stored benchmark labels on 30/30 for the lexicon, 30/30 for Spark (the gold+silver model), 28/30 for zero-shot XLM-R and 29/30 for the fine-tuned model. The fine-tuned miss is expected: dynamic INT8 quantization shifts a few borderline labels between Windows and the Linux host.
 - Cold start for the fine-tuned model was about 5 s including the download, and warm requests about 0.8 s.
 - 39 unit tests passed, including one that loads the model through a local file server and checks that nothing is written to the temp directory.
