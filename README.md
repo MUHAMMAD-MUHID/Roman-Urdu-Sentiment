@@ -1,12 +1,12 @@
 # Roman Urdu Sentiment
 
-This MVP classifies Roman Urdu and Urdu–English text as positive, neutral, or negative. It includes a reproducible benchmark, a blind annotation workflow, and a live Kafka pipeline. The command-line interface works without a browser.
+This MVP classifies Roman Urdu and Urdu–English text as positive, neutral, or negative. It includes a reproducible benchmark and a live Kafka pipeline. The command-line interface works without a browser.
 
 ## Status
 
 See [PROJECT_PLAN.md](PROJECT_PLAN.md) for the project charter, assignment checklist, dashboard design, and five-minute classroom demo.
 
-The dataset cleaning, model comparison (with confidence ranges and significance tests), error analysis, Spark streaming job and Kafka pipeline are built. Inter-annotator agreement is measured on 75 items, but **by two AI annotation passes, not two people** (see [Independent annotation](#independent-annotation)). A human pair can be added with the tool described there. [REPORT.md](REPORT.md#project-status-and-handoff) lists what is done, what is not, and what to do next.
+The dataset cleaning, model comparison (with confidence ranges and significance tests), error analysis, Spark streaming job and Kafka pipeline are built. [REPORT.md](REPORT.md#project-status-and-handoff) lists what is done, what is not, and what to do next.
 
 ## Where to find each requirement
 
@@ -14,7 +14,6 @@ The dataset cleaning, model comparison (with confidence ranges and significance 
 | --- | --- |
 | Collect Roman Urdu and mixed text | UCI corpus, second corpus (`sentiment/silver.py`), `data/challenge.jsonl` |
 | Clean inconsistent spellings | `sentiment/text.py`; the live demo marks each standardized word |
-| Two annotators and agreement | [Independent annotation](#independent-annotation) (94.7%, κ 0.92, **AI annotators**) |
 | Lexicon, Spark MLlib TF-IDF classifier, pretrained multilingual model | The live demo on the Product page runs them side by side; code in `sentiment/lexicon.py`, `modeling.py`; GPU fine-tuning in `kaggle/` |
 | Accuracy and F1, with proof the gaps are real | Performance page, `artifacts/evaluation/stats.json`, [REPORT.md](REPORT.md#which-differences-are-real) |
 | Error analysis | Performance page and [REPORT.md](REPORT.md#where-the-models-struggled) |
@@ -44,9 +43,9 @@ From the project folder, start the local UI with the installed virtual environme
 .\.venv\Scripts\python.exe -m sentiment serve
 ```
 
-Open [the local dashboard](http://127.0.0.1:8000). It opens on **Product**, with a live demo that marks each standardized spelling and shows the verdict of the engine you pick. **Try it** labels a pasted list or an uploaded .csv/.txt file (up to 100 messages a run) and exports the results, and its wording test compares spelling variants and negation across every engine. **API** documents the JSON endpoints and sends real requests. **Performance** shows accuracy, macro-F1 with 95% ranges, which model differences are real, confusion matrices, reviewed UCI errors, challenge examples, and annotation agreement when available. **Real-time** publishes real messages to Kafka and highlights the prediction with the matching event ID.
+Open [the local dashboard](http://127.0.0.1:8000). It opens on **Product**, with a live demo that marks each standardized spelling and shows the verdict of the engine you pick. **Try it** labels a pasted list or an uploaded .csv/.txt file (up to 100 messages a run) and exports the results, and its wording test compares spelling variants and negation across every engine. **API** documents the JSON endpoints and sends real requests. **Performance** shows accuracy, macro-F1 with 95% ranges, which model differences are real, confusion matrices, reviewed UCI errors and challenge examples. **Real-time** publishes real messages to Kafka and highlights the prediction with the matching event ID.
 
-Complete [Get started](#get-started) once first. Run the setup and worker commands in [Live Kafka demo](#live-kafka-demo) before publishing from the browser. Every page except Real-time works with Kafka offline. Use `--port 8080` to select a different local port. If the benchmark or annotation exports are missing, generate them using the corresponding commands below.
+Complete [Get started](#get-started) once first. Run the setup and worker commands in [Live Kafka demo](#live-kafka-demo) before publishing from the browser. Every page except Real-time works with Kafka offline. Use `--port 8080` to select a different local port. If the benchmark exports are missing, generate them using the corresponding commands below.
 
 ## Vercel deployment
 
@@ -62,7 +61,7 @@ npx vercel --cwd $Preview
 
 To let the hosted site also run the fine-tuned model, pass the URL of a folder that serves its three model files over HTTPS: `scripts/prepare_vercel.py $Preview --finetuned-url https://HOST/PATH`. The files are published as the [`xlmr-finetuned-v1` release](https://github.com/MUHAMMAD-MUHID/Roman-Urdu-Sentiment/releases/tag/xlmr-finetuned-v1), so the URL is `https://github.com/MUHAMMAD-MUHID/Roman-Urdu-Sentiment/releases/download/xlmr-finetuned-v1`. The function downloads the files once per cold start (about 5 s) and keeps them in memory, not on disk, because Vercel's `/tmp` holds only about 500 MB and the zero-shot model's own download already fills most of it. Without the option the hosted site shows the fine-tuned scores in Benchmarks and skips that method live. The base model declares no license, so reuse the released weights only as it allows.
 
-The staging script includes the dashboard, aggregate benchmark metrics, project-authored challenge examples, and inference code. Individual UCI comments, human annotation sheets, model caches, and local Git files stay local.
+The staging script includes the dashboard, aggregate benchmark metrics, project-authored challenge examples, and inference code. Individual UCI comments, model caches, and local Git files stay local.
 
 ## Get started
 
@@ -106,26 +105,6 @@ The default test set has 100 corpus records per class, drawn with seed 42. All s
 The CLI writes `artifacts/evaluation/evaluation.json` with accuracy, macro-F1, per-class precision, recall and F1, confusion matrices, and overlapping error slices. It also exports `predictions.csv` and `errors.csv` with the source text, gold label, tags, and predictions. Corpus tags are lexical heuristics. The possible code-switch slice uses Urdu function words and a small English cue list, so its coverage is incomplete and includes loanwords. Challenge tags are provided with each example. On slices with missing classes, macro-F1 assigns zero to unsupported classes, so the error count and accuracy are easier to compare.
 
 See [the benchmark report](REPORT.md) for results and examples.
-
-## Independent annotation
-
-The 75 items (45 UCI rows and 30 challenge examples) were labeled blind by two separate AI passes, and the result is stored in `artifacts/annotation/agreement.json` with `"annotators": "ai"`: 94.7% agreement, Cohen's kappa 0.92. Because both passes come from the same model, this is not equivalent to two people, and the dashboard says so. To add a human pair, give each person one command, ideally on separate computers or at separate times, and keep their output in a different folder so the AI labels are not overwritten:
-
-```powershell
-& $Python -m sentiment annotate a --completed artifacts/annotation/human      # person A
-& $Python -m sentiment annotate b --completed artifacts/annotation/human      # person B
-& $Python -m sentiment agreement artifacts/annotation/human/annotator-a.csv artifacts/annotation/human/annotator-b.csv --out artifacts/annotation/agreement-human.json
-```
-
-Each command opens a small local page (default port 8001, use `--port` to change it) that shows one message at a time with Positive, Neutral and Negative buttons (keys 1, 2, 3), plus Back and Skip. It saves after every click, resumes at the first unlabeled item, and sends only the item IDs and text, never the reference labels. Add `--host 0.0.0.0` to open it from a phone on the same Wi-Fi. Labeling in a spreadsheet also works: fill the `label` column of the sheets in `artifacts/annotation/round-1/`.
-
-With no arguments, `agreement` reads the default files in `artifacts/annotation/completed/` (add `--annotators ai` to tag AI labels). It reports percent agreement, Cohen's kappa, label-pair counts, disagreement IDs, and each person's agreement with the UCI source labels, and writes `artifacts/annotation/agreement.json`. The dashboard then shows the aggregate result. Discuss disagreements only after computing agreement, and do not open the Performance page before labeling. Start a new round with `annotation-sample --include-challenge --out <new folder>`; the repository already contains the blank round-one sheets.
-
-- **Positive**. The writer expresses approval, satisfaction, praise, or a favorable outcome.
-- **Negative**. The writer expresses criticism, dissatisfaction, or an unfavorable outcome.
-- **Neutral**. The writer gives a fact, asks a question without implied judgment, or presents equally strong opposing views.
-
-Label the overall stance toward the item under discussion. For mixed views, choose the dominant stance if one is clear. Treat sarcasm according to the intended sentiment when the text gives enough evidence. 
 
 ## Tests
 

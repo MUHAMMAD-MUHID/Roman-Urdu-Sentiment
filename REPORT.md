@@ -10,7 +10,6 @@ Last updated 8 December 2026. Read this section before continuing the work.
 | --- | --- | --- |
 | Find Roman Urdu and mixed Urdu–English text | Done | UCI corpus plus `data/challenge.jsonl` |
 | Clean inconsistent spellings | Done, with a small alias list | `sentiment/text.py`, `sentiment/dataset.py` |
-| Label a sample with at least two annotators and report agreement | **Done with two AI annotation passes, not two people** (94.7% agreement, κ 0.92). Disclosed everywhere it appears. A human pair would be stronger evidence | `artifacts/annotation/completed/`, `artifacts/annotation/agreement.json`, [Annotation agreement](#annotation-agreement) |
 | Extended lexicon | Done | `sentiment/lexicon.py` |
 | TF-IDF with an MLlib classifier | Done, hyperparameters not tuned | `sentiment/modeling.py` |
 | Pre-trained multilingual model | Done: used as is, and fine-tuned on a Kaggle T4 GPU (two versions) | `sentiment/modeling.py`, `kaggle/finetune_xlmr.py`, [Fine-tuning XLM-R on a GPU](#fine-tuning-xlm-r-on-a-gpu) |
@@ -34,7 +33,6 @@ Last updated 8 December 2026. Read this section before continuing the work.
 | Third GPU round: more data (Daraz reviews), more epochs, XLM-R large and MuRIL large, to reach 80% | Done. Neither large model beat the earlier large model on UCI (71.7% each, against 72.3%); averaging the two reached 75.0%, which is not a significant gain (p = 0.29). The 80% target was **not** reached. Daraz reviews score 86–88%. Research result only; the large files are not served | `kaggle/scale/`, `artifacts/gpu/results/scale/`, [Third round](#third-round-more-data-more-epochs-two-large-models) |
 | Fine-tuned model on the Vercel site | Done and checked live: weights are in the `xlmr-finetuned-v1` GitHub release and the function loads them into memory on a cold start (about 5 s). The first attempt wrote them to `/tmp`, which filled Vercel's disk and broke the zero-shot model; the loader no longer writes them to disk. The base model declares no license | `scripts/prepare_vercel.py`, `sentiment/modeling.py` |
 | Bootstrap 95% ranges and exact McNemar tests on every model pair | Done | `sentiment/stats.py`, `artifacts/evaluation/stats.json` |
-| Blind in-browser annotation tool (works on a phone, saves after every click, resumes) | Built and tested through its API and screenshots. Available if people want to add a human pair | `python -m sentiment annotate a` / `b` |
 | Product page (site branded Mizaj): live demo with marked spelling fixes, four ways to use it, engine table and accuracy summary computed from the saved results; Try it (bulk file analysis and CSV export); API reference with a live request console; Performance (benchmarks, glossary); Real-time | Done. Driven end to end in headless Edge (Playwright core) at 1440 px and 390 px: demo, engine switch, example buttons, tabs, copy, bulk run, CSV upload and export, API console, every view; no horizontal overflow at 390 px. Not tried on a real phone | `sentiment/web/` |
 | `docker compose up --build` running the whole stack | Done and verified once on one laptop: all four services started, the topics were created, the API container served four methods, and events published to Kafka reached the Parquet lake scored by all four methods. This run found that the lake schema had no `finetuned` column, so that label was being dropped; fixed and covered by a test | `compose.yaml`, `Dockerfile`, `sentiment/streaming.py` |
 | FastAPI service | **Not built.** The standard-library server was kept because the hosted site and tests depend on it | `sentiment/dashboard.py` |
@@ -56,8 +54,7 @@ Last updated 8 December 2026. Read this section before continuing the work.
 
 ### What was checked later on 8 December 2026
 
-- 33 unit tests passed on Windows, including the statistics, the annotation server (blindness, atomic saves, resume) and the Spark-weights agreement test. `node --check` passed on both front-end scripts.
-- The annotation page rendered in headless Edge (it has its own stylesheet, `annotate.css`, since the dashboard was redesigned). The annotation server was driven through its HTTP API with a throwaway label written to a temporary folder. The real `artifacts/annotation/completed/` was not touched.
+- 33 unit tests passed on Windows, including the statistics and the Spark-weights agreement test. `node --check` passed on both front-end scripts.
 - Not exercised: clicking through the UI by hand, labeling on a real phone, and the browser-to-Kafka demo end to end.
 
 ### What was checked after the GPU run
@@ -72,23 +69,18 @@ Last updated 8 December 2026. Read this section before continuing the work.
 - After the third GPU round: 49 unit tests pass. The new Performance panel (Larger models and more data) was checked in headless Edge at 1440 px and 390 px, locally and on the hosted site, with no console errors and no horizontal overflow, and the full browser flow passed 36 checks on both. Its one scripted failure, the skip-link check, is a test-order artifact: on a fresh load the first tab stop is the skip link.
 - Not done: redeploying the older `roman-urdu-sentiment` project, load testing the hosted site, and a second training seed.
 
-### Next steps, in order
-
-1. **Optional, strengthens the evidence:** have two people label the 75 items with `python -m sentiment annotate a` and `b` (add `--host 0.0.0.0` for a phone on the same Wi-Fi). They must not open the Performance page, `data/` or `artifacts/evaluation/` first. Save to a new folder with `--completed`, then run `python -m sentiment agreement <a.csv> <b.csv> --out <new agreement.json>`. The current files hold the AI labels, so do not overwrite them without keeping a copy.
-2. Have a Roman Urdu reader review the corpus-derived words in `sentiment/lexicon.py`. An AI assistant picked them.
+### Next steps
 
 Optional improvements: tune Spark and the fine-tuning settings on the dev split, run several seeds, try character n-grams for spelling variation, fine-tune on the confusing UCI labels after a review, and add more spelling aliases. New aliases change duplicate grouping and therefore the test split, so every number would need to be regenerated.
 
-Do not describe the AI-made annotation labels as human agreement. Do not choose lexicon words or settings from the test or challenge examples.
+Do not choose lexicon words or settings from the test or challenge examples.
 
 ### Verification on 7 December 2026
 
 - All 10 unit tests passed. A fresh Windows benchmark reproduced the saved evaluation JSON byte for byte. The prediction and error exports matched apart from line endings inside two source comments.
 - The dashboard API returned live lexicon and XLM-R results for both phrase pairs, and served the 30 reviewed UCI rows. Browser visual verification is pending because the browser connection was unavailable.
-- The agreement workflow was checked with temporary test data. The two real sheets still have 75 blank labels each.
 
 ## Data
-
 
 The evaluation used 300 held-out comments from the UCI Roman Urdu Data Set and a separate 30-item challenge set of Urdu–English examples written for this project. Both sets are balanced across three labels. The UCI archive contained 20,229 rows. Cleaning corrected one mistyped label and excluded 167 unusable rows, 532 repeat rows, and 154 rows from groups with contradictory labels. The remaining 19,376 rows yielded 19,076 training records and 300 test records. [UCI Roman Urdu Data Set](https://doi.org/10.24432/C58325)
 
@@ -271,7 +263,7 @@ The benchmark above reports "as served": the quantized files, scored locally one
 
 **Which model is served.** The live demo serves the UCI-only model. It had the higher dev macro-F1 (0.692 against 0.672), and that rule was fixed before the test scores were seen. The UCI + silver model scores higher on the challenge and silver sets, and its dev gap is small enough to be noise, so it is the better choice if its extra training data matters for your use. Both appear on the Performance page.
 
-**What this does not show.** One training seed per run, no hyperparameter search, and the UCI labels themselves are noisy (see [Annotation agreement](#annotation-agreement)), which caps what any model can score on them. The silver gain is partly the model learning the silver labeler's conventions.
+**What this does not show.** One training seed per run, no hyperparameter search, and the UCI labels themselves are noisy (see [Silver corpus](#silver-corpus)), which caps what any model can score on them. The silver gain is partly the model learning the silver labeler's conventions.
 
 Files: `artifacts/gpu/results/results.json` (settings, per-epoch dev scores, unquantized test scores), `training-log.txt`, and the Kaggle-side predictions. The ONNX files are not committed. [Reproduction steps](kaggle/README.md).
 
@@ -346,20 +338,6 @@ Scoring runs on the Spark driver inside each micro-batch, so Spark handles inges
 ## Live stream check
 
 A local Apache Kafka broker received three messages, once for a lexicon worker and once for an XLM-R worker: “Delivery bht fast thi.”, “Picture quality achi nahi hai.” and “Meeting 3 baje hai.” Both workers returned positive, negative and neutral in that order, and each output kept its original event ID. A malformed message in each run went to the invalid-message topic. The recorded events are in `artifacts/kafka-smoke.json`.
-
-## Annotation agreement
-
-**Who labeled.** Both annotators are the AI assistant that built the project (Claude), not people. At the owner's request it labeled the 75 blind items (45 UCI rows and 30 challenge examples, from `artifacts/annotation/round-1/`) in two separate passes: pass A for annotator A, then pass B afresh from the text alone, without opening the reference labels or the model results. Both passes come from the same model with the same guidelines, so they are not independent in the way two people are. Expect the agreement below to be higher than between two humans. The files are `artifacts/annotation/completed/annotator-{a,b}.csv` and the result is `artifacts/annotation/agreement.json`, tagged `"annotators": "ai"`.
-
-| Measure | Result |
-| --- | --- |
-| Items | 75 |
-| Percent agreement | 94.67% (71 of 75) |
-| Cohen's kappa | 0.9185 |
-| Annotator A vs UCI source labels (45 rows) | 66.7% (30 of 45) |
-| Annotator B vs UCI source labels (45 rows) | 64.4% (29 of 45) |
-
-The four disagreements are `uci-16647`, `uci-09223`, `uci-11129` and `uci-00550`. Each is A positive or negative against B neutral, on short or unclear comments (“chal shabash”, “Hahah ri8”, a news headline about a shooting, an unfinished sentence). The 64–67% match with the UCI labels shows the source labels themselves are noisy: they disagree with a careful reader on about a third of these comments, which is a likely reason the models score between 45% and 55% on UCI. That reading rests on 45 items and AI judgment, so treat it as a hint. For a human pair, see next steps.
 
 ## Limitations
 
