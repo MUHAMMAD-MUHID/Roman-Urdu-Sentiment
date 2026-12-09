@@ -27,14 +27,14 @@ Last updated 8 December 2026. Read this section before continuing the work.
 | Spark model served without a JVM, verified against Spark | Done | `sentiment/sparkmodel.py` |
 | Spark Structured Streaming job: Kafka, validation, scoring, Parquet lake, dead-letter topic | Done and verified locally | `sentiment/streaming.py`, [Streaming pipeline](#streaming-pipeline-and-scale-test) |
 | Scale test: 20,000 events replayed through the stream | Done once, on one laptop | `artifacts/load-test.json` |
-| Playground runs every method in parallel, Benchmarks and Live stream show the new data | Done. Checked in headless Edge at desktop width and 390 px, not on a real phone | `sentiment/web/` |
+| The live demo runs every method in parallel; Performance and Real-time show the new data | Done. Checked in headless Edge at desktop width and 390 px, not on a real phone | `sentiment/web/` |
 | Public Vercel site updated with the new build | Done on a separate project in the author's own Vercel account (`roman-urdu-sentiment-lab`). The older `roman-urdu-sentiment` project belongs to another account and has not been redeployed | `scripts/prepare_vercel.py` |
 | XLM-R fine-tuned on Roman Urdu text on a Kaggle GPU, exported to quantized ONNX and served by the dashboard | Done and verified locally (served files match the benchmark exactly) | `kaggle/`, `artifacts/gpu/results/`, `artifacts/models/xlmr-finetuned*/` (not committed, 279 MB each) |
 | Second GPU round: silver-then-UCI training and XLM-R large, to raise the score | Done. UCI accuracy rose from 66.3% to 72.3% with the large model. The 80% target was **not** reached on UCI, and the large model scores lower on silver (75.3%) than the mixed-data model (81.5%). Benchmark only; not served on the hosted site | `kaggle/improve/`, `artifacts/gpu/results/improve/` |
 | Fine-tuned model on the Vercel site | Done and checked live: weights are in the `xlmr-finetuned-v1` GitHub release and the function loads them into memory on a cold start (about 5 s). The first attempt wrote them to `/tmp`, which filled Vercel's disk and broke the zero-shot model; the loader no longer writes them to disk. The base model declares no license | `scripts/prepare_vercel.py`, `sentiment/modeling.py` |
 | Bootstrap 95% ranges and exact McNemar tests on every model pair | Done | `sentiment/stats.py`, `artifacts/evaluation/stats.json` |
 | Blind in-browser annotation tool (works on a phone, saves after every click, resumes) | Built and tested through its API and screenshots. Available if people want to add a human pair | `python -m sentiment annotate a` / `b` |
-| Overview page: plain-language summary, findings computed from the saved results, requirements checklist, glossary | Done. Checked in headless Edge at desktop width; the 390 px layout was not screenshotted | `sentiment/web/` |
+| Product page (site branded Mizaj): live demo with marked spelling fixes, four ways to use it, engine table and accuracy summary computed from the saved results; Try it (bulk file analysis and CSV export); API reference with a live request console; Performance (benchmarks, glossary); Real-time | Done. Driven end to end in headless Edge (Playwright core) at 1440 px and 390 px: demo, engine switch, example buttons, tabs, copy, bulk run, CSV upload and export, API console, every view; no horizontal overflow at 390 px. Not tried on a real phone | `sentiment/web/` |
 | `docker compose up --build` running the whole stack | Done and verified once on one laptop: all four services started, the topics were created, the API container served four methods, and events published to Kafka reached the Parquet lake scored by all four methods. This run found that the lake schema had no `finetuned` column, so that label was being dropped; fixed and covered by a test | `compose.yaml`, `Dockerfile`, `sentiment/streaming.py` |
 | FastAPI service | **Not built.** The standard-library server was kept because the hosted site and tests depend on it | `sentiment/dashboard.py` |
 
@@ -56,7 +56,7 @@ Last updated 8 December 2026. Read this section before continuing the work.
 ### What was checked later on 8 December 2026
 
 - 33 unit tests passed on Windows, including the statistics, the annotation server (blindness, atomic saves, resume) and the Spark-weights agreement test. `node --check` passed on both front-end scripts.
-- The Overview and annotation pages rendered in headless Edge. The annotation server was driven through its HTTP API with a throwaway label written to a temporary folder. The real `artifacts/annotation/completed/` was not touched.
+- The annotation page rendered in headless Edge (it has its own stylesheet, `annotate.css`, since the dashboard was redesigned). The annotation server was driven through its HTTP API with a throwaway label written to a temporary folder. The real `artifacts/annotation/completed/` was not touched.
 - Not exercised: clicking through the UI by hand, labeling on a real phone, and the browser-to-Kafka demo end to end.
 
 ### What was checked after the GPU run
@@ -64,7 +64,7 @@ Last updated 8 December 2026. Read this section before continuing the work.
 - The Kaggle kernel completed on a Tesla T4. Its outputs were downloaded and the training log is kept in `artifacts/gpu/results/`.
 - The exported test IDs matched the evaluation set exactly (1,830 of 1,830) with no overlap with the training IDs.
 - The benchmark was rebuilt from the saved Spark and zero-shot predictions (not rerun), so those columns are unchanged. Only the fine-tuned columns are new, and the lexicon was recomputed.
-- The dashboard returned live labels from all four methods through the API, and the Benchmarks page rendered seven models in headless Edge. After the second GPU round the hosted benchmark API also returned seven models (the large model at 72.3% on UCI) and the hosted Playground still ran all four methods.
+- The dashboard returned live labels from all four methods through the API, and the Performance page rendered seven models in headless Edge. After the second GPU round the hosted benchmark API also returned seven models (the large model at 72.3% on UCI) and the hosted live demo still ran all four methods.
 - The hosted site (`roman-urdu-sentiment-lab`) ran all four methods together in one request. The 30 challenge sentences matched the stored benchmark labels on 30/30 for the lexicon, 30/30 for Spark (the gold+silver model), 28/30 for zero-shot XLM-R and 29/30 for the fine-tuned model. The fine-tuned miss is expected: dynamic INT8 quantization shifts a few borderline labels between Windows and the Linux host.
 - Cold start for the fine-tuned model was about 5 s including the download, and warm requests about 0.8 s.
 - 39 unit tests passed, including one that loads the model through a local file server and checks that nothing is written to the temp directory.
@@ -72,7 +72,7 @@ Last updated 8 December 2026. Read this section before continuing the work.
 
 ### Next steps, in order
 
-1. **Optional, strengthens the evidence:** have two people label the 75 items with `python -m sentiment annotate a` and `b` (add `--host 0.0.0.0` for a phone on the same Wi-Fi). They must not open the Benchmarks page, `data/` or `artifacts/evaluation/` first. Save to a new folder with `--completed`, then run `python -m sentiment agreement <a.csv> <b.csv> --out <new agreement.json>`. The current files hold the AI labels, so do not overwrite them without keeping a copy.
+1. **Optional, strengthens the evidence:** have two people label the 75 items with `python -m sentiment annotate a` and `b` (add `--host 0.0.0.0` for a phone on the same Wi-Fi). They must not open the Performance page, `data/` or `artifacts/evaluation/` first. Save to a new folder with `--completed`, then run `python -m sentiment agreement <a.csv> <b.csv> --out <new agreement.json>`. The current files hold the AI labels, so do not overwrite them without keeping a copy.
 2. Have a Roman Urdu reader review the corpus-derived words in `sentiment/lexicon.py`. An AI assistant picked them.
 
 Optional improvements: tune Spark and the fine-tuning settings on the dev split, run several seeds, try character n-grams for spelling variation, fine-tune on the confusing UCI labels after a review, and add more spelling aliases. New aliases change duplicate grouping and therefore the test split, so every number would need to be regenerated.
@@ -250,9 +250,9 @@ A dev set of 953 rows, 5% of the UCI training rows, picks the best epoch for bot
 | Challenge (30) | 73.3% | 76.7% | 86.7% | 83.3% |
 | Silver (1,500) | 69.5% | 69.1% | 82.5% | 81.5% |
 
-The benchmark above reports "as served": the quantized files, scored locally one text at a time, which is also how the Playground serves them. INT8 dynamic quantization picks activation scales per batch, so the same model gave slightly different labels in the Kaggle run (batches of 32 on Linux) and locally (Windows), differing on 4–9% of items while giving similar accuracy. Expect the hosted site to differ from these figures by a point or two. The existing zero-shot XLM-R column was scored in batches of 16 and has the same sensitivity.
+The benchmark above reports "as served": the quantized files, scored locally one text at a time, which is also how the live demo serves them. INT8 dynamic quantization picks activation scales per batch, so the same model gave slightly different labels in the Kaggle run (batches of 32 on Linux) and locally (Windows), differing on 4–9% of items while giving similar accuracy. Expect the hosted site to differ from these figures by a point or two. The existing zero-shot XLM-R column was scored in batches of 16 and has the same sensitivity.
 
-**Which model is served.** The Playground serves the UCI-only model. It had the higher dev macro-F1 (0.692 against 0.672), and that rule was fixed before the test scores were seen. The UCI + silver model scores higher on the challenge and silver sets, and its dev gap is small enough to be noise, so it is the better choice if its extra training data matters for your use. Both appear in the Benchmarks page.
+**Which model is served.** The live demo serves the UCI-only model. It had the higher dev macro-F1 (0.692 against 0.672), and that rule was fixed before the test scores were seen. The UCI + silver model scores higher on the challenge and silver sets, and its dev gap is small enough to be noise, so it is the better choice if its extra training data matters for your use. Both appear on the Performance page.
 
 **What this does not show.** One training seed per run, no hyperparameter search, and the UCI labels themselves are noisy (see [Annotation agreement](#annotation-agreement)), which caps what any model can score on them. The silver gain is partly the model learning the silver labeler's conventions.
 
@@ -277,7 +277,7 @@ What this shows and does not show:
 - **The larger model did.** It is significantly better than every other model on UCI (p = 0.008 against the UCI-only model and p = 0.036 against the UCI + silver model; see the table above). Its weakest class is neutral (precision 0.68, recall 0.67).
 - **The 80% target on UCI was not reached.** The best 95% range is 67.0–77.3%. UCI has 14 test rows that every model gets wrong, and the source labels disagree with the silver corpus on 22% of shared rows, so a clean 80% is not a realistic expectation here.
 - **Quantization adds noise of a few points.** The same large INT8 file scored 69.7% on UCI in the Kaggle run (batches of 32 on Linux) and 72.3% here (one text at a time on Windows). The benchmark reports the one-text-at-a-time number because the benchmark protocol was fixed earlier, and this is the range to expect, not a precise figure.
-- **It costs more.** The INT8 file is 562 MB, twice the 279 MB of the base size, which is too big to load next to the other model on the hosted site without testing its memory first. It is in the benchmark only: the hosted site and the Playground still serve the 279 MB UCI-only model. The average of the two runs was not better than the large model alone.
+- **It costs more.** The INT8 file is 562 MB, twice the 279 MB of the base size, which is too big to load next to the other model on the hosted site without testing its memory first. It is in the benchmark only: the hosted site and the live demo still serve the 279 MB UCI-only model. The average of the two runs was not better than the large model alone.
 - **Limits.** One seed per run, no hyperparameter search, and the same noisy UCI labels.
 
 Files: `artifacts/gpu/results/improve/` (`results.json`, `training-log.txt`, per-row predictions and class probabilities).

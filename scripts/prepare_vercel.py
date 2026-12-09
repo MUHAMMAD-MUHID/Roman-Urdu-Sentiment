@@ -29,7 +29,7 @@ def prepare(destination, finetuned_url=""):
              ignore=lambda directory, names: {name for name in names if name.startswith("annotate.")})
     index = destination / "public/index.html"
     index.write_text(index.read_text(encoding="utf-8").replace(
-        "Download full errors CSV", "Download challenge errors CSV",
+        "Download all errors as CSV", "Download challenge errors as CSV",
     ), encoding="utf-8")
     evaluation = destination / "artifacts/evaluation"
     evaluation.mkdir(parents=True)

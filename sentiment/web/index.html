@@ -3,171 +3,460 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8fc">
-  <title>Roman Urdu Sentiment Lab</title>
+  <meta name="theme-color" content="#f3f5f7">
+  <meta name="description" content="Sentiment analysis for Roman Urdu and English. Paste text, upload a file, call the API or stream messages through Kafka.">
+  <title>Mizaj · Sentiment analysis for Roman Urdu and English</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%2314213d'/%3E%3Cpath d='M6 14h16' stroke='%237e8bab' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='17' cy='14' r='3.4' fill='%23f2b01e'/%3E%3C/svg%3E">
+  <link rel="preload" href="/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <script defer src="/app.js"></script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="topbar">
     <div class="shell topbar-inner">
-      <a class="brand" href="#overview"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Sentiment Lab<small>Roman Urdu &amp; English</small></span></a>
-      <nav aria-label="Dashboard">
-        <a href="#overview" data-view="overview">Overview</a>
-        <a href="#playground" data-view="playground">Playground</a>
-        <a href="#benchmarks" data-view="benchmarks">Benchmarks</a>
-        <a href="#stream" data-view="stream">Live stream</a>
+      <a class="brand" href="#product" aria-label="Mizaj home">
+        <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7"/><path d="M6 14h16" /><circle cx="17" cy="14" r="3.4"/></svg>
+        <span class="brand-name">Mizaj</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#product" data-view="product">Product</a>
+        <a href="#try" data-view="try">Try it</a>
+        <a href="#api" data-view="api">API</a>
+        <a href="#performance" data-view="performance">Performance</a>
+        <a href="#realtime" data-view="realtime">Real-time</a>
       </nav>
-      <a class="connection" href="#stream"><i aria-hidden="true"></i><span id="top-status">Checking Kafka</span></a>
+      <p class="status" id="engine-status" data-status="checking"><i aria-hidden="true"></i><span id="top-status">Checking engines</span></p>
     </div>
   </header>
-  <main class="shell">
-    <section class="view" id="overview">
-      <header class="overview-hero">
-        <p class="hero-kicker">Roman Urdu &amp; English sentiment</p>
-        <h1>Is this review happy, unhappy, or neutral?</h1>
-        <p>Roman Urdu is Urdu typed in English letters, and people spell it many ways: <b>nahi</b>, <b>nhi</b>, <b>nahin</b>. This project builds several kinds of software to read it, then measures honestly how well each one does and where it fails.</p>
-        <div class="overview-actions"><a class="button primary" href="#playground">Try a sentence</a><a class="button" href="#benchmarks">See the results</a><a class="button" href="#stream">Watch the live stream</a></div>
+
+  <main class="shell" id="main">
+    <!-- Product -->
+    <section class="view" id="view-product">
+      <header class="hero">
+        <div class="hero-copy">
+          <h1>Sentiment analysis that reads Roman Urdu.</h1>
+          <p class="lede">Customers write “quality achi nahi hai” and most tools see noise. Mizaj standardizes the spelling, reads Urdu and English together, and labels each message positive, neutral or negative.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#try">Analyze a file</a>
+            <a class="button" href="#api">Read the API reference</a>
+          </div>
+          <p class="hero-proof" id="hero-proof" hidden></p>
+        </div>
+
+        <section class="console" aria-labelledby="demo-title">
+          <div class="console-head">
+            <h2 id="demo-title">Live demo</h2>
+            <fieldset class="engines" id="engine-choice">
+              <legend>Engine</legend>
+            </fieldset>
+          </div>
+          <form id="analysis-form">
+            <label class="sr-only" for="message">Text to analyze</label>
+            <div class="composer">
+              <textarea id="message" rows="3" maxlength="800" required>Delivery bht fast thi, service bhi achi thi!</textarea>
+              <output id="character-count" for="message"></output>
+            </div>
+            <div class="console-actions">
+              <div class="examples" aria-label="Example messages">
+                <button type="button" data-example="Delivery bht fast thi, service bhi achi thi!">Praise</button>
+                <button type="button" data-example="Picture quality achi nahi hai.">Negation</button>
+                <button type="button" data-example="Product ka quality bilkul bakwas hai, waste of money.">Mixed language</button>
+                <button type="button" data-example="Delivery Friday ko scheduled hai.">Neutral</button>
+              </div>
+              <button class="button primary" id="analyze" type="submit">Analyze</button>
+            </div>
+          </form>
+          <p class="message" id="analysis-error" role="alert" hidden></p>
+
+          <div class="result" id="result" data-state="idle" aria-live="polite">
+            <p class="annotated" id="annotated" lang="ur-Latn">Your text appears here, with standardized spellings marked above each word.</p>
+            <div class="verdict" id="verdict" data-label="">
+              <div class="rail" aria-hidden="true">
+                <span class="stop negative">Negative</span><span class="stop neutral">Neutral</span><span class="stop positive">Positive</span>
+                <i class="marker"></i>
+              </div>
+              <p class="verdict-text"><strong id="verdict-label">Waiting for text</strong><span id="verdict-meta"></span></p>
+            </div>
+            <p id="agreement" class="agreement" hidden></p>
+          </div>
+
+          <details class="console-details">
+            <summary>Compare every engine and see the cleaned text</summary>
+            <div id="method-results" class="method-results" role="status" aria-live="polite"></div>
+            <dl class="cleaned"><dt>Text after cleaning</dt><dd id="normalized">—</dd></dl>
+          </details>
+        </section>
       </header>
 
-      <section aria-labelledby="how-title" class="overview-section">
-        <h2 id="how-title">How it works</h2>
-        <ol class="steps">
-          <li><b>1 · Collect and clean</b><span id="step-data">Public reviews and posts are cleaned: repeats, contradictory labels and spelling variants are fixed.</span></li>
-          <li><b>2 · Ways to read</b><span><u>Lexicon</u>: a word list with rules. <u>Spark MLlib</u>: learns from labeled examples. <u>XLM-R</u>: a model already trained on 100 languages, used as is and then <u>fine-tuned on a GPU</u> with our labeled text.</span></li>
-          <li><b>3 · Measure and inspect</b><span>Each method is tested on comments it has never seen, with confidence ranges, and its mistakes are studied.</span></li>
-          <li><b>4 · Live stream</b><span>New text goes into Kafka, a Spark job scores it, and results appear within seconds.</span></li>
-        </ol>
+      <section class="band" aria-labelledby="understands-title">
+        <div class="band-head">
+          <h2 id="understands-title">Built for the way people actually type</h2>
+          <p>Roman Urdu has no spelling standard, and a single word flips a sentence. Mizaj handles the three things that break general-purpose sentiment tools.</p>
+        </div>
+        <ul class="capabilities">
+          <li>
+            <h3>Spelling that changes every time</h3>
+            <p>“bht”, “bohat” and “bhot” are one word. A curated variant map standardizes common spellings before any engine reads the text, and the demo marks each change.</p>
+            <div class="try-list"><button type="button" data-example="Delivery bht fast thi.">Delivery bht fast thi.</button><button type="button" data-example="Delivery bohat fast thi.">Delivery bohat fast thi.</button></div>
+          </li>
+          <li>
+            <h3>Negation that reverses meaning</h3>
+            <p>“achi hai” and “achi nahi hai” differ by one word and mean the opposite. The engines are scored on exactly these pairs.</p>
+            <div class="try-list"><button type="button" data-example="Picture quality achi hai.">Picture quality achi hai.</button><button type="button" data-example="Picture quality achi nahi hai.">Picture quality achi nahi hai.</button></div>
+          </li>
+          <li>
+            <h3>Urdu and English in one sentence</h3>
+            <p>Reviews switch language mid-sentence. The multilingual engines read both at once, with no language detection step.</p>
+            <div class="try-list"><button type="button" data-example="Packaging bohat achi thi lekin product bilkul fake nikla.">Packaging bohat achi thi lekin product bilkul fake nikla.</button></div>
+          </li>
+        </ul>
       </section>
 
-      <section aria-labelledby="found-title" class="overview-section">
-        <h2 id="found-title">What the numbers say</h2>
-        <p class="overview-note">Computed from the saved benchmark. “Tied” means the difference could easily be chance (p ≥ 0.05).</p>
+      <section class="band" aria-labelledby="use-title" id="how">
+        <div class="band-head">
+          <h2 id="use-title">Four ways to use it</h2>
+          <p>All four run the same engines, so a result in the browser matches what your code gets back.</p>
+        </div>
+        <div class="tabs" data-tabs>
+          <div class="tablist" role="tablist" aria-label="Ways to use Mizaj">
+            <button role="tab" id="tab-browser" aria-controls="panel-browser" aria-selected="true">In the browser</button>
+            <button role="tab" id="tab-bulk" aria-controls="panel-bulk" aria-selected="false" tabindex="-1">Bulk file</button>
+            <button role="tab" id="tab-rest" aria-controls="panel-rest" aria-selected="false" tabindex="-1">REST API</button>
+            <button role="tab" id="tab-stream" aria-controls="panel-stream" aria-selected="false" tabindex="-1">Streaming</button>
+          </div>
+          <div role="tabpanel" id="panel-browser" aria-labelledby="tab-browser" class="tabpanel">
+            <div>
+              <h3>Paste a message, read the verdict</h3>
+              <p>Type or paste a review in the live demo at the top of this page. Pick an engine, then open <b>Compare every engine</b> to see whether they agree and how long each took.</p>
+            </div>
+            <a class="button" href="#main" data-scroll-demo>Back to the demo</a>
+          </div>
+          <div role="tabpanel" id="panel-bulk" aria-labelledby="tab-bulk" class="tabpanel" hidden>
+            <div>
+              <h3>Label a whole file</h3>
+              <p>Upload a .csv or .txt file, or paste one message per line. Mizaj labels every row, shows the split between positive, neutral and negative, and lets you download the results as CSV.</p>
+            </div>
+            <a class="button primary" href="#try">Open bulk analysis</a>
+          </div>
+          <div role="tabpanel" id="panel-rest" aria-labelledby="tab-rest" class="tabpanel" hidden>
+            <div>
+              <h3>Call it from your own code</h3>
+              <p>Send JSON, get a label back. No SDK and no API key on this deployment.</p>
+              <div class="code"><button type="button" class="copy" data-copy="#sample-curl">Copy</button><pre><code id="sample-curl" data-template>curl -X POST {{base}}/api/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Delivery bht fast thi, service bhi achi thi!", "model": "finetuned"}'</code></pre></div>
+            </div>
+            <a class="button" href="#api">Full API reference</a>
+          </div>
+          <div role="tabpanel" id="panel-stream" aria-labelledby="tab-stream" class="tabpanel" hidden>
+            <div>
+              <h3>Score a live feed</h3>
+              <p>Publish messages to a Kafka topic. A Spark Structured Streaming job labels each one and writes the result to an output topic and to a Parquet data lake. Self-hosted with Docker Compose.</p>
+              <div class="code"><button type="button" class="copy" data-copy="#sample-stream">Copy</button><pre><code id="sample-stream">docker compose up --build</code></pre></div>
+            </div>
+            <a class="button" href="#realtime">See real-time processing</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="engines-title">
+        <div class="band-head">
+          <h2 id="engines-title">Pick the engine that fits the job</h2>
+          <p>Faster engines cost accuracy. Accuracy below is measured on 300 held-out comments the engines never saw, 100 per class.</p>
+        </div>
+        <div class="table-wrap"><table class="engine-table">
+          <thead><tr><th scope="col">Engine</th><th scope="col">What it is</th><th scope="col">Accuracy</th><th scope="col">Best for</th></tr></thead>
+          <tbody id="engine-rows"></tbody>
+        </table></div>
+      </section>
+
+      <section class="band" aria-labelledby="accuracy-title">
+        <div class="band-head">
+          <h2 id="accuracy-title">How accurate is it?</h2>
+          <p id="accuracy-lead">Loading the latest benchmark…</p>
+        </div>
+        <div class="accuracy" id="accuracy" hidden>
+          <div>
+            <figure class="errors-split">
+              <div class="split-bar" id="split-bar" role="img"></div>
+              <figcaption id="split-caption"></figcaption>
+            </figure>
+            <p class="band-link"><a class="text-link" href="#performance">See every score, range and failure</a></p>
+          </div>
+          <ul class="limits">
+            <li><b>Neutral is the hard class.</b> Most mistakes happen at the border between neutral and a feeling, which is also where the two public label sources conflict most.</li>
+            <li><b>Reference labels disagree with each other.</b> Where two public corpora label the same comment, they match on 78.1% of 16,975 rows, which caps any score measured against them.</li>
+            <li><b>Sarcasm and very short text</b> still fool every engine. The Performance page lists the failures, one by one.</li>
+          </ul>
+        </div>
+      </section>
+    </section>
+
+    <!-- Try it -->
+    <section class="view" id="view-try" hidden>
+      <header class="page-head">
+        <h1>Analyze text in bulk</h1>
+        <p>Paste one message per line or upload a file. Results stay in your browser until you download them.</p>
+      </header>
+      <div class="bulk">
+        <section class="panel bulk-input" aria-labelledby="bulk-title">
+          <h2 id="bulk-title">Messages</h2>
+          <form id="bulk-form">
+            <label class="field-label" for="bulk-text">One message per line</label>
+            <textarea id="bulk-text" rows="9" placeholder="Delivery bht fast thi&#10;Picture quality achi nahi hai&#10;Delivery Friday ko scheduled hai"></textarea>
+            <div class="bulk-row">
+              <label class="file-pick"><input type="file" id="bulk-file" accept=".csv,.txt,text/csv,text/plain"><span>Upload .csv or .txt</span></label>
+              <label class="select-field">Engine <select id="bulk-engine"></select></label>
+            </div>
+            <p class="hint" id="bulk-hint">Up to 100 messages per run. A .csv uses its “text”, “review” or “comment” column, otherwise its first column.</p>
+            <div class="bulk-actions">
+              <button class="button primary" type="submit" id="bulk-run">Run analysis</button>
+              <button class="button" type="button" id="bulk-stop" hidden>Stop</button>
+              <button class="button" type="button" id="bulk-sample">Load sample</button>
+            </div>
+          </form>
+        </section>
+        <section class="panel bulk-output" aria-labelledby="bulk-results-title">
+          <div class="bulk-output-head">
+            <h2 id="bulk-results-title">Results</h2>
+            <button class="button" type="button" id="bulk-download" disabled>Download CSV</button>
+          </div>
+          <progress id="bulk-progress" max="1" value="0" hidden aria-label="Analysis progress"></progress>
+          <p class="hint" id="bulk-status" role="status">Results appear here.</p>
+          <div id="bulk-summary" class="bulk-summary" hidden></div>
+          <div class="table-wrap bulk-table" id="bulk-table" hidden>
+            <table><thead><tr><th scope="col">#</th><th scope="col">Message</th><th scope="col">Sentiment</th></tr></thead><tbody id="bulk-rows"></tbody></table>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel experiment" aria-labelledby="experiment-title">
+        <div class="panel-heading">
+          <div><h2 id="experiment-title">Wording test</h2><p>Change one word and see which engines change their answer.</p></div>
+          <label class="select-field">Test <select id="phrase-case"><option value="negation">Negation</option><option value="spelling">Spelling variant</option></select></label>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Engine</th><th scope="col" id="phrase-before"></th><th scope="col" id="phrase-after"></th></tr></thead><tbody id="phrase-results"></tbody></table></div>
+        <button type="button" class="button primary" id="compare-phrases">Run test</button>
+        <p id="phrase-status" class="hint" role="status"></p>
+      </section>
+    </section>
+
+    <!-- API -->
+    <section class="view" id="view-api" hidden>
+      <header class="page-head">
+        <h1>API reference</h1>
+        <p>One JSON endpoint labels text. The base URL below is this deployment.</p>
+      </header>
+      <div class="docs">
+        <aside class="docs-nav" aria-label="On this page">
+          <a href="#api" data-jump="doc-start">Overview</a>
+          <a href="#api" data-jump="doc-analyze">Analyze text</a>
+          <a href="#api" data-jump="doc-try">Try a request</a>
+          <a href="#api" data-jump="doc-engines">Engines</a>
+          <a href="#api" data-jump="doc-other">Other endpoints</a>
+          <a href="#api" data-jump="doc-errors">Errors</a>
+        </aside>
+        <div class="docs-body">
+          <section id="doc-start">
+            <h2>Overview</h2>
+            <dl class="facts">
+              <div><dt>Base URL</dt><dd><code id="base-url"></code></dd></div>
+              <div><dt>Format</dt><dd>JSON in, JSON out, UTF-8</dd></div>
+              <div><dt>Authentication</dt><dd>None on this deployment. Put your own gateway in front for production use.</dd></div>
+              <div><dt>Limits</dt><dd>800 characters per text, 12 KB per request body</dd></div>
+            </dl>
+          </section>
+
+          <section id="doc-analyze">
+            <h2>Analyze text</h2>
+            <p><span class="verb">POST</span> <code>/api/analyze</code></p>
+            <table class="fields">
+              <thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Description</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><code>text</code></th><td>string</td><td>Required. The message to label, 1 to 800 characters with at least one word.</td></tr>
+                <tr><th scope="row"><code>model</code></th><td>string</td><td>An engine id, or <code>all</code> to run every available engine. Defaults to <code>lexicon</code>.</td></tr>
+              </tbody>
+            </table>
+            <div class="code-tabs" data-tabs>
+              <div class="tablist" role="tablist" aria-label="Example language">
+                <button role="tab" id="code-tab-curl" aria-controls="code-curl" aria-selected="true">curl</button>
+                <button role="tab" id="code-tab-python" aria-controls="code-python" aria-selected="false" tabindex="-1">Python</button>
+                <button role="tab" id="code-tab-js" aria-controls="code-js" aria-selected="false" tabindex="-1">JavaScript</button>
+              </div>
+              <div role="tabpanel" id="code-curl" aria-labelledby="code-tab-curl"><div class="code"><button type="button" class="copy" data-copy="#code-curl-text">Copy</button><pre><code id="code-curl-text" data-template>curl -X POST {{base}}/api/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Delivery bht fast thi, service bhi achi thi!", "model": "finetuned"}'</code></pre></div></div>
+              <div role="tabpanel" id="code-python" aria-labelledby="code-tab-python" hidden><div class="code"><button type="button" class="copy" data-copy="#code-python-text">Copy</button><pre><code id="code-python-text" data-template>import requests
+
+reply = requests.post(
+    "{{base}}/api/analyze",
+    json={"text": "Delivery bht fast thi, service bhi achi thi!", "model": "finetuned"},
+    timeout=60,
+)
+reply.raise_for_status()
+print(reply.json()["sentiment"])  # positive</code></pre></div></div>
+              <div role="tabpanel" id="code-js" aria-labelledby="code-tab-js" hidden><div class="code"><button type="button" class="copy" data-copy="#code-js-text">Copy</button><pre><code id="code-js-text" data-template>const reply = await fetch("{{base}}/api/analyze", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ text: "Delivery bht fast thi, service bhi achi thi!", model: "finetuned" }),
+});
+const { sentiment } = await reply.json(); // "positive"</code></pre></div></div>
+            </div>
+            <h3>Response</h3>
+            <div class="code"><button type="button" class="copy" data-copy="#response-one">Copy</button><pre><code id="response-one">{
+  "sentiment": "positive",
+  "model": "finetuned",
+  "original": "Delivery bht fast thi, service bhi achi thi!",
+  "normalized": "delivery bohat fast thi , service bhi achhi thi !",
+  "edits": [
+    { "from": "bht", "to": "bohat" },
+    { "from": "achi", "to": "achhi" }
+  ]
+}</code></pre></div>
+            <p><code>sentiment</code> is <code>positive</code>, <code>neutral</code> or <code>negative</code>. <code>normalized</code> is the text after spelling standardization, and <code>edits</code> lists each word that changed.</p>
+            <p>With <code>"model": "all"</code> the reply holds a <code>results</code> object instead, keyed by engine, each with its label and the milliseconds it took.</p>
+            <div class="code"><button type="button" class="copy" data-copy="#response-all">Copy</button><pre><code id="response-all">{
+  "results": {
+    "lexicon": { "sentiment": "positive", "ms": 0 },
+    "spark": { "sentiment": "positive", "ms": 23 },
+    "finetuned": { "sentiment": "positive", "ms": 1992 }
+  },
+  "model": "all",
+  "original": "Delivery bht fast thi, service bhi achi thi!",
+  "normalized": "delivery bohat fast thi , service bhi achhi thi !",
+  "edits": [ … ]
+}</code></pre></div>
+          </section>
+
+          <section id="doc-try">
+            <h2>Try a request</h2>
+            <p>This sends a real request to this deployment and shows the raw reply.</p>
+            <form id="api-form" class="api-form">
+              <label class="field-label" for="api-text">text</label>
+              <textarea id="api-text" rows="2" maxlength="800" required>Picture quality achi nahi hai.</textarea>
+              <div class="bulk-row">
+                <label class="select-field">model <select id="api-engine"></select></label>
+                <button class="button primary" type="submit" id="api-send">Send request</button>
+              </div>
+            </form>
+            <p class="hint" id="api-status" role="status"></p>
+            <div class="code" id="api-output" hidden><pre><code id="api-response"></code></pre></div>
+          </section>
+
+          <section id="doc-engines">
+            <h2>Engines</h2>
+            <table class="fields">
+              <thead><tr><th scope="col"><code>model</code></th><th scope="col">Engine</th><th scope="col">Notes</th></tr></thead>
+              <tbody id="engine-docs"></tbody>
+            </table>
+          </section>
+
+          <section id="doc-other">
+            <h2>Other endpoints</h2>
+            <table class="fields">
+              <thead><tr><th scope="col">Endpoint</th><th scope="col">Returns</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><span class="verb">GET</span> <code>/api/methods</code></th><td>The engine ids available on this deployment, for example <code>{"methods": ["lexicon", "spark"]}</code>.</td></tr>
+                <tr><th scope="row"><span class="verb">GET</span> <code>/api/benchmark</code></th><td>The full evaluation report: scores per engine and test set, confidence ranges, significance tests and error examples.</td></tr>
+                <tr><th scope="row"><span class="verb">POST</span> <code>/api/kafka</code></th><td>Publishes a message to the input topic in a self-hosted deployment. Returns <code>202</code> with the event id.</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="doc-errors">
+            <h2>Errors</h2>
+            <p>Failures return a JSON body with a single <code>error</code> field that says what to fix.</p>
+            <table class="fields">
+              <thead><tr><th scope="col">Status</th><th scope="col">Meaning</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><code>400</code></th><td>The body is not JSON, is over 12 KB, has empty or over-long text, or names an engine that does not exist.</td></tr>
+                <tr><th scope="row"><code>404</code></th><td>The path does not exist.</td></tr>
+                <tr><th scope="row"><code>503</code></th><td>The engine could not run, or Kafka is not connected. Retry, or choose another engine.</td></tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- Performance -->
+    <section class="view" id="view-performance" hidden>
+      <header class="page-head">
+        <h1>Performance and methodology</h1>
+        <p>Every engine is scored on comments it never saw during training. Each score comes with a 95% range, and a gap counts as real only when a significance test says so.</p>
+      </header>
+      <div id="benchmark-error" class="message" role="status" hidden></div>
+
+      <section aria-labelledby="found-title" class="band tight">
+        <h2 id="found-title">Best engine on each test set</h2>
         <div id="findings" class="findings" aria-live="polite"><p class="empty">Loading results…</p></div>
       </section>
 
-      <section aria-labelledby="req-title" class="overview-section">
-        <h2 id="req-title">Project requirements</h2>
-        <ul class="requirements" id="requirements"></ul>
-      </section>
-
-      <section aria-labelledby="gloss-title" class="overview-section">
-        <h2 id="gloss-title">Plain-language glossary</h2>
-        <dl class="glossary">
-          <div><dt>Accuracy</dt><dd>Out of all test messages, the share the method labeled correctly.</dd></div>
-          <div><dt>Macro-F1</dt><dd>A score from 0 to 1 that treats positive, neutral and negative equally, so a method cannot look good by always guessing the biggest class.</dd></div>
-          <div><dt>95% range</dt><dd>The span in which the true score probably lies. Small test sets give wide ranges.</dd></div>
-          <div><dt>p-value</dt><dd>How likely a gap this large is by luck alone. Below 0.05 we call the gap real.</dd></div>
-          <div><dt>Cohen’s kappa</dt><dd>How much two labelers agree beyond what chance would give. 0 means chance, 1 means perfect.</dd></div>
-          <div><dt>Lexicon</dt><dd>A list of words marked good or bad, plus rules for “not”, “very” and “but”.</dd></div>
-          <div><dt>TF-IDF + MLlib</dt><dd>Counts which words matter, then lets Apache Spark learn from labeled examples.</dd></div>
-          <div><dt>Pre-trained model</dt><dd>A language model trained elsewhere on huge amounts of text. We use it as it is, and also continue its training on our labeled examples (fine-tuning).</dd></div>
-          <div><dt>Gold and silver labels</dt><dd>Gold: the UCI labels used for the main test. Silver: a second corpus labeled with AI help, used for extra training data.</dd></div>
-          <div><dt>Kafka</dt><dd>A message pipe. Programs drop text in at one end and other programs read it out at the other.</dd></div>
-        </dl>
-      </section>
-    </section>
-
-    <section class="view" id="playground" hidden>
-      <header class="hero">
-        <div>
-          <p class="hero-kicker">Roman Urdu &amp; English</p>
-          <h1>What’s the<br> sentiment?</h1>
-          <p class="hero-description">Analyze mixed-language text, see how spelling is standardized, and follow predictions as they arrive through Kafka.</p>
-        </div>
-        <div class="hero-visual" aria-hidden="true">
-          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
-          <div class="bubble bubble-one"><span class="visual-dot"></span>Bht achi service!</div>
-          <div class="bubble bubble-two">Quality achi nahi hai.</div>
-          <div class="bubble bubble-three"><span class="visual-dot"></span>Delivery Friday ko hai.</div>
-        </div>
-      </header>
-      <div class="workbench">
-        <section class="panel input-panel" aria-labelledby="input-title">
-          <div class="panel-heading"><div><h2 id="input-title">Try a message</h2><p>Paste a review or start with an example.</p></div><span class="panel-icon" aria-hidden="true">Aa</span></div>
-          <form id="analysis-form">
-            <label class="field-label" for="message">Text to analyze</label>
-            <div class="textarea-wrap"><textarea id="message" rows="3" maxlength="800" required>Delivery bht fast thi, service bhi achi thi!</textarea><output id="character-count" for="message"></output></div>
-            <div class="examples" aria-label="Example messages">
-              <button type="button" data-example="Delivery bht fast thi, service bhi achi thi!"><span class="dot positive"></span> Positive</button>
-              <button type="button" data-example="Picture quality achi nahi hai."><span class="dot negative"></span> Negation</button>
-              <button type="button" data-example="Delivery Friday ko scheduled hai."><span class="dot neutral"></span> Neutral</button>
-            </div>
-            <div class="form-actions">
-              <button class="button primary" id="analyze" type="submit">Analyze text</button>
-            </div>
-            <p class="message" id="analysis-error" role="alert" hidden></p>
-          </form>
-        </section>
-        <section class="panel result-panel" aria-labelledby="result-title">
-          <div class="panel-heading"><div><h2 id="result-title">Compare methods</h2><p>Every method runs at once, so faster ones appear first.</p></div><span class="panel-icon signal" aria-hidden="true">◔</span></div>
-          <div id="method-results" class="method-results" role="status" aria-live="polite"></div>
-          <p id="agreement" class="agreement" hidden></p>
-          <div class="normalization"><h3>Original text</h3><p id="original"></p><h3>Normalized text</h3><p id="normalized"></p><div id="edits" class="edits"></div></div>
-        </section>
-      </div>
-      <section class="panel experiment" aria-labelledby="experiment-title">
-        <div class="panel-heading">
-          <div><h2 id="experiment-title">Flip a phrase</h2><p>Change one word and compare what every live method predicts.</p></div>
-          <label>Experiment <select id="phrase-case"><option value="negation">Negation</option><option value="spelling">Spelling variation</option></select></label>
-        </div>
-        <div class="table-wrap"><table><thead><tr><th scope="col">Model</th><th scope="col" id="phrase-before"></th><th scope="col" id="phrase-after"></th></tr></thead><tbody id="phrase-results"></tbody></table></div>
-        <button type="button" class="button primary" id="compare-phrases">Compare phrases</button>
-        <p id="phrase-status" class="table-note" role="status"></p>
-      </section>
-      <section class="quick-stats" aria-label="Project totals">
-        <div><strong id="corpus-count">—</strong><span>Cleaned corpus records</span></div>
-        <div><strong id="evaluation-count">—</strong><span>Evaluation examples</span></div>
-        <div><strong id="model-count">—</strong><span>Models compared</span></div>
-        <a href="#benchmarks">Explore benchmark results <span aria-hidden="true">›</span></a>
-      </section>
-    </section>
-
-    <section class="view" id="benchmarks" hidden>
-      <header class="section-intro"><h1>Model benchmarks</h1><p>Compare results on held-out UCI comments and authored examples that mix Urdu and English.</p></header>
-      <div id="benchmark-error" class="message" role="status" hidden></div>
       <div class="research-grid" id="research-grid" hidden>
         <section class="panel benchmark-panel">
-          <div class="panel-heading"><div><h2>Model performance</h2><p id="benchmark-size"></p></div><div class="segmented" aria-label="Evaluation set"><button type="button" data-set="uci" aria-pressed="true">UCI corpus</button><button type="button" data-set="challenge" aria-pressed="false">Challenge</button><button type="button" data-set="silver" aria-pressed="false" hidden>Silver labels</button></div></div>
+          <div class="panel-heading"><div><h2>Scores by engine</h2><p id="benchmark-size"></p></div><div class="segmented" aria-label="Test set"><button type="button" data-set="uci" aria-pressed="true">UCI comments</button><button type="button" data-set="challenge" aria-pressed="false">Challenge</button><button type="button" data-set="silver" aria-pressed="false" hidden>Silver labels</button></div></div>
           <div class="chart-key"><span><i></i>Accuracy</span><span><i></i>Macro-F1</span></div>
           <div id="model-chart" class="model-chart"></div>
           <details class="matrix-details">
             <summary>Confusion matrix</summary>
-            <label>Model <select id="matrix-model"></select></label>
+            <label class="select-field">Engine <select id="matrix-model"></select></label>
             <div class="table-wrap" id="confusion-matrix"></div>
           </details>
           <details class="matrix-details">
             <summary>Which differences are real?</summary>
-            <p class="table-note">Each row compares two methods on the same messages. “Only A right” counts messages that A labeled correctly and B did not. A p-value under 0.05 means the gap is unlikely to be luck.</p>
+            <p class="table-note">Each row compares two engines on the same messages. “Only A right” counts messages A labeled correctly and B did not. A p-value under 0.05 means the gap is unlikely to be luck.</p>
             <div class="table-wrap" id="pair-table"></div>
           </details>
         </section>
         <aside class="panel data-panel">
-          <h2>Dataset preparation</h2>
+          <h2>Training data</h2>
           <dl id="cleaning"></dl>
-          <a href="https://doi.org/10.24432/C58325" target="_blank" rel="noreferrer">UCI source and license</a>
-          <a href="https://huggingface.co/datasets/Inferencelab/RomanUrdu-NLP-Sentiment-Corpus" target="_blank" rel="noreferrer">Silver corpus (Apache 2.0)</a>
+          <a href="https://doi.org/10.24432/C58325" target="_blank" rel="noreferrer">UCI Roman Urdu corpus and license</a>
+          <a href="https://huggingface.co/datasets/Inferencelab/RomanUrdu-NLP-Sentiment-Corpus" target="_blank" rel="noreferrer">Silver-label corpus (Apache 2.0)</a>
         </aside>
         <section class="panel errors-panel">
-          <div class="panel-heading"><div><h2>Error analysis</h2><p>See how each model handled difficult test examples.</p></div><a class="text-link" href="/files/errors.csv">Download full errors CSV</a></div>
+          <div class="panel-heading"><div><h2>Where it fails</h2><p>How each engine handled difficult test examples.</p></div><a class="text-link" href="/files/errors.csv">Download all errors as CSV</a></div>
           <div class="error-actions"><label for="error-tag">Pattern or cause</label><select id="error-tag"></select></div>
           <div class="table-wrap"><table><thead><tr id="error-head"></tr></thead><tbody id="error-rows"></tbody></table></div>
           <p class="table-note" id="error-summary" role="status"></p>
         </section>
         <section class="panel annotation-panel">
-          <div><h2>Annotator agreement</h2><p id="agreement-status">Two reviewers label the same sample independently.</p></div>
+          <div><h2>Label quality</h2><p id="agreement-status">Two reviewers label the same sample independently.</p></div>
         </section>
       </div>
+
+      <section class="band tight" aria-labelledby="gloss-title">
+        <h2 id="gloss-title">Reading the numbers</h2>
+        <dl class="glossary">
+          <div><dt>Accuracy</dt><dd>Out of all test messages, the share an engine labeled correctly.</dd></div>
+          <div><dt>Macro-F1</dt><dd>A score from 0 to 1 that treats positive, neutral and negative equally, so an engine cannot look good by always guessing the biggest class.</dd></div>
+          <div><dt>95% range</dt><dd>The span where the true score probably lies. Small test sets give wide ranges.</dd></div>
+          <div><dt>p-value</dt><dd>How likely a gap this large is by luck alone. Below 0.05 we call the gap real.</dd></div>
+          <div><dt>Cohen’s kappa</dt><dd>How much two labelers agree beyond what chance gives. 0 is chance, 1 is perfect agreement.</dd></div>
+          <div><dt>Fine-tuning</dt><dd>Continuing the training of a pre-trained language model on labeled Roman Urdu examples.</dd></div>
+          <div><dt>Gold and silver labels</dt><dd>Gold labels come from the UCI corpus and form the main test. Silver labels come from a second corpus labeled with AI help and are used for extra training and a separate test.</dd></div>
+        </dl>
+      </section>
     </section>
 
-    <section class="view" id="stream" hidden>
-      <header class="section-intro"><h1>Live Kafka stream</h1><p>Publish a message and watch the worker send its prediction to the output topic.</p></header>
-      <div class="pipeline" aria-label="Streaming pipeline"><div><b>1</b><span>Publish<small>roman-urdu-text</small></span></div><div><b>2</b><span>Spark job<small>Validate, score, write Parquet</small></span></div><div><b>3</b><span>Receive<small>roman-urdu-predictions</small></span></div></div>
+    <!-- Real-time -->
+    <section class="view" id="view-realtime" hidden>
+      <header class="page-head">
+        <h1>Real-time processing</h1>
+        <p>Send messages through Kafka and watch each one come back labeled within seconds. A Spark Structured Streaming job scores the feed and keeps every result in a Parquet data lake.</p>
+      </header>
+      <p class="notice" id="stream-notice" hidden>Real-time processing runs in the self-hosted deployment. This hosted page shows the interface only.</p>
+      <ol class="pipeline" aria-label="Streaming pipeline">
+        <li><b>1</b><span>Publish<small>topic roman-urdu-text</small></span></li>
+        <li><b>2</b><span>Score<small>Spark validates, labels, writes Parquet</small></span></li>
+        <li><b>3</b><span>Receive<small>topic roman-urdu-predictions</small></span></li>
+      </ol>
       <section class="panel lake-panel" aria-labelledby="lake-title">
-        <div class="panel-heading"><div><h2 id="lake-title">Spark streaming job</h2><p id="lake-status">Waiting for the job to write its summary.</p></div><span id="lake-badge" class="count-badge">Idle</span></div>
+        <div class="panel-heading"><div><h2 id="lake-title">Streaming job</h2><p id="lake-status">Waiting for the job to write its summary.</p></div><span id="lake-badge" class="count-badge">Idle</span></div>
         <div class="lake-stats" id="lake-stats"></div>
         <div class="minute-bars" id="minute-bars" role="img" aria-label="Events per minute"></div>
-        <div class="table-wrap"><table class="lake-table"><thead><tr><th scope="col">Method</th><th scope="col">Positive</th><th scope="col">Neutral</th><th scope="col">Negative</th></tr></thead><tbody id="lake-methods"></tbody></table></div>
+        <div class="table-wrap"><table class="lake-table"><thead><tr><th scope="col">Engine</th><th scope="col">Positive</th><th scope="col">Neutral</th><th scope="col">Negative</th></tr></thead><tbody id="lake-methods"></tbody></table></div>
       </section>
       <div class="stream-grid">
         <section class="panel publisher">
@@ -178,7 +467,7 @@
             <button type="submit" class="button primary" id="publish" disabled>Publish to Kafka</button>
             <p class="message" id="publish-status" role="status" hidden></p>
           </form>
-          <details id="kafka-setup"><summary>Kafka setup</summary><p>Run these commands from the project folder. Keep the worker running in its terminal.</p><pre>docker compose up -d kafka
+          <details id="kafka-setup"><summary>Run it yourself</summary><p>Run these commands from the project folder and keep the worker running in its terminal.</p><pre>docker compose up -d kafka
 python -m sentiment kafka init
 python -m sentiment kafka worker
 # or the Spark job (needs Java 17 or 21):
@@ -186,11 +475,27 @@ python -m sentiment kafka stream</pre></details>
         </section>
         <section class="panel feed-panel">
           <div class="panel-heading"><div><h2>Prediction feed</h2><p>Newest messages first</p></div><span id="event-count" class="count-badge">0 events</span></div>
-          <div id="feed" aria-label="Kafka predictions"><p class="empty">Predictions will appear here as the worker processes messages.</p></div>
+          <div id="feed" aria-label="Kafka predictions"><p class="empty">Predictions appear here as the worker processes messages.</p></div>
         </section>
       </div>
     </section>
-    <footer><span>Roman Urdu Sentiment Lab</span><span>Local project demo</span></footer>
   </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div>
+        <p class="footer-brand">Mizaj</p>
+        <p>Sentiment analysis for Roman Urdu and English text.</p>
+      </div>
+      <nav aria-label="Footer">
+        <a href="#try">Try it</a>
+        <a href="#api">API</a>
+        <a href="#performance">Performance</a>
+        <a href="#realtime">Real-time</a>
+        <a href="https://github.com/MUHAMMAD-MUHID/Roman-Urdu-Sentiment" target="_blank" rel="noreferrer">Source code</a>
+      </nav>
+      <p class="footer-note">Built with Python, Apache Spark, Apache Kafka and ONNX Runtime. Fonts: Newsreader and IBM Plex Sans, SIL Open Font License.</p>
+    </div>
+  </footer>
 </body>
 </html>

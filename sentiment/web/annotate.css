@@ -1,0 +1,70 @@
+/* Styles for the local labeling page (python -m sentiment annotate). */
+:root {
+  color-scheme: light;
+  --canvas: #f6f7fc;
+  --paper: #fff;
+  --ink: #22223b;
+  --muted: #5d617a;
+  --line: #e3e6f1;
+  --violet: #513bc4;
+  --violet-soft: #efedff;
+  --mint: #dff6e9;
+  --positive: #146548;
+  --rose: #fbe9ed;
+  --negative: #a13350;
+  --sand: #fff0d6;
+  --neutral: #775212;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-synthesis: none;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font-size: 16px; }
+[hidden] { display: none !important; }
+a { color: inherit; text-decoration: none; }
+input, button, select, textarea { font: inherit; }
+button, select { cursor: pointer; }
+button:disabled { cursor: wait; opacity: .58; }
+:focus-visible { outline: 3px solid #7460e7; outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hero-kicker { margin-bottom: 10px; color: #cfc5ff; font-size: 14px; font-weight: 700; }
+.panel { min-width: 0; padding: 23px 25px; background: var(--paper); border: 1px solid var(--line); border-radius: 17px; }
+.panel h2 { font-size: 22px; letter-spacing: -.035em; line-height: 1.2; }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; border: 1px solid transparent; border-radius: 9px; padding: 9px 15px; font-size: 14px; font-weight: 725; text-align: center; }
+.primary { background: var(--violet); color: white; }
+.primary:hover:not(:disabled) { background: #432eab; }
+.mini-label { font-size: 13px; font-weight: 700; }
+summary { cursor: pointer; color: var(--violet); font-size: 14px; font-weight: 700; }
+pre { background: #f2f1fa; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+.message { color: var(--negative); background: #fff1f3; border-radius: 8px; padding: 9px 11px; margin-top: 9px; font-size: 14px; overflow-wrap: anywhere; }
+.message[data-state="info"] { color: var(--violet); background: var(--violet-soft); }
+@media (max-width: 850px) {
+  .panel { padding: 18px; }
+}
+.annotate-body { min-height: 100vh; }
+.annotate { width: min(100% - 32px, 720px); margin: 0 auto; padding: 24px 0 48px; }
+.annotate-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.annotate-head h1 { font-size: clamp(22px, 5vw, 30px); letter-spacing: -.03em; line-height: 1.2; }
+.annotate-kicker { color: var(--violet); margin-bottom: 6px; }
+.annotate-count { color: var(--muted); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.annotate-track { height: 8px; margin: 16px 0 20px; border-radius: 99px; background: #e3e6f1; overflow: hidden; }
+.annotate-track span { display: block; height: 100%; width: 0; background: var(--violet); border-radius: 99px; transition: width .25s; }
+.annotate-card { padding: 24px; }
+.annotate-text { margin: 12px 0 24px; min-height: 96px; font-size: clamp(20px, 4.6vw, 26px); line-height: 1.5; overflow-wrap: anywhere; }
+.annotate-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.choice { display: grid; place-items: center; gap: 4px; min-height: 76px; padding: 12px 8px; border: 2px solid transparent; border-radius: 14px; font-weight: 750; font-size: 16px; }
+.choice kbd { font: 600 12px/1 inherit; opacity: .7; }
+.choice.positive { background: var(--mint); color: var(--positive); }
+.choice.neutral { background: var(--sand); color: var(--neutral); }
+.choice.negative { background: var(--rose); color: var(--negative); }
+.choice[aria-pressed="true"] { border-color: currentColor; box-shadow: 0 0 0 3px #ffffffcc inset; }
+.annotate-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; }
+.annotate-saved { color: var(--positive); font-weight: 650; font-size: 14px; }
+.annotate-help { color: var(--muted); line-height: 1.55; margin: 10px 0 16px; }
+.annotate-guide { margin-top: 22px; color: var(--muted); }
+.annotate-guide summary { cursor: pointer; font-weight: 700; color: var(--violet); }
+.annotate-guide ul { padding-left: 20px; line-height: 1.6; }
+.annotate-card .button { display: inline-block; }
+@media (max-width: 420px) {
+  .annotate-card { padding: 18px; }
+  .choice { min-height: 68px; font-size: 15px; }
+}

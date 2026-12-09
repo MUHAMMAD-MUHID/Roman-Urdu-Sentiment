@@ -13,14 +13,14 @@ The dataset cleaning, model comparison (with confidence ranges and significance 
 | Requirement | Where to look |
 | --- | --- |
 | Collect Roman Urdu and mixed text | UCI corpus, second corpus (`sentiment/silver.py`), `data/challenge.jsonl` |
-| Clean inconsistent spellings | `sentiment/text.py`; Overview page, "How it works" |
+| Clean inconsistent spellings | `sentiment/text.py`; the live demo marks each standardized word |
 | Two annotators and agreement | [Independent annotation](#independent-annotation) (94.7%, κ 0.92, **AI annotators**) |
-| Lexicon, Spark MLlib TF-IDF classifier, pretrained multilingual model | Playground page runs them side by side; code in `sentiment/lexicon.py`, `modeling.py`; GPU fine-tuning in `kaggle/` |
-| Accuracy and F1, with proof the gaps are real | Benchmarks page, `artifacts/evaluation/stats.json`, [REPORT.md](REPORT.md#which-differences-are-real) |
-| Error analysis | Benchmarks page and [REPORT.md](REPORT.md#where-the-models-struggled) |
-| Live stream through Kafka and Spark | Live stream page, [Spark streaming job](#spark-streaming-job-and-scale-test) |
+| Lexicon, Spark MLlib TF-IDF classifier, pretrained multilingual model | The live demo on the Product page runs them side by side; code in `sentiment/lexicon.py`, `modeling.py`; GPU fine-tuning in `kaggle/` |
+| Accuracy and F1, with proof the gaps are real | Performance page, `artifacts/evaluation/stats.json`, [REPORT.md](REPORT.md#which-differences-are-real) |
+| Error analysis | Performance page and [REPORT.md](REPORT.md#where-the-models-struggled) |
+| Live stream through Kafka and Spark | Real-time page, [Spark streaming job](#spark-streaming-job-and-scale-test) |
 
-The **Overview** page of the dashboard is the best first stop: it explains the project in plain language and builds its findings from the saved results.
+The **Product** page, the dashboard's home, is the best first stop: it shows what the system does and how to use it, and builds its accuracy summary from the saved results. The site is branded **Mizaj**.
 
 ## Architecture
 
@@ -44,13 +44,13 @@ From the project folder, start the local UI with the installed virtual environme
 .\.venv\Scripts\python.exe -m sentiment serve
 ```
 
-Open [the local dashboard](http://127.0.0.1:8000). It opens on **Overview**, a plain-language summary. Use **Flip a phrase** in the Playground to compare spelling variants and negation with the lexicon and XLM-R. Benchmarks shows accuracy, macro-F1 with 95% ranges, which model differences are real, confusion matrices, reviewed UCI errors, challenge examples, and annotation agreement when available. Live Stream publishes real messages to Kafka and highlights the prediction with the matching event ID.
+Open [the local dashboard](http://127.0.0.1:8000). It opens on **Product**, with a live demo that marks each standardized spelling and shows the verdict of the engine you pick. **Try it** labels a pasted list or an uploaded .csv/.txt file (up to 100 messages a run) and exports the results, and its wording test compares spelling variants and negation across every engine. **API** documents the JSON endpoints and sends real requests. **Performance** shows accuracy, macro-F1 with 95% ranges, which model differences are real, confusion matrices, reviewed UCI errors, challenge examples, and annotation agreement when available. **Real-time** publishes real messages to Kafka and highlights the prediction with the matching event ID.
 
-Complete [Get started](#get-started) once first. Run the setup and worker commands in [Live Kafka demo](#live-kafka-demo) before publishing from the browser. The Playground and Benchmarks views work with Kafka offline. Use `--port 8080` to select a different local port. If the benchmark or annotation exports are missing, generate them using the corresponding commands below.
+Complete [Get started](#get-started) once first. Run the setup and worker commands in [Live Kafka demo](#live-kafka-demo) before publishing from the browser. Every page except Real-time works with Kafka offline. Use `--port 8080` to select a different local port. If the benchmark or annotation exports are missing, generate them using the corresponding commands below.
 
 ## Vercel deployment
 
-The [public dashboard](https://roman-urdu-sentiment.vercel.app) includes the Playground and the saved benchmarks. XLM-R downloads its checkpoint when first requested in a new runtime. Use the local dashboard for the live Kafka demonstration.
+The [public dashboard](https://roman-urdu-sentiment.vercel.app) includes the live demo, bulk analysis, the API reference and the saved benchmarks. XLM-R downloads its checkpoint when first requested in a new runtime. Use the local dashboard for the live Kafka demonstration.
 
 From the project root, build a fresh deployment folder, then deploy it with a signed-in Vercel CLI.
 
@@ -60,7 +60,7 @@ $Preview = Join-Path $env:TEMP ("sentiment-vercel-" + [guid]::NewGuid())
 npx vercel --cwd $Preview
 ```
 
-To let the hosted Playground also run the fine-tuned model, pass the URL of a folder that serves its three model files over HTTPS: `scripts/prepare_vercel.py $Preview --finetuned-url https://HOST/PATH`. The files are published as the [`xlmr-finetuned-v1` release](https://github.com/MUHAMMAD-MUHID/Roman-Urdu-Sentiment/releases/tag/xlmr-finetuned-v1), so the URL is `https://github.com/MUHAMMAD-MUHID/Roman-Urdu-Sentiment/releases/download/xlmr-finetuned-v1`. The function downloads the files once per cold start (about 5 s) and keeps them in memory, not on disk, because Vercel's `/tmp` holds only about 500 MB and the zero-shot model's own download already fills most of it. Without the option the hosted site shows the fine-tuned scores in Benchmarks and skips that method live. The base model declares no license, so reuse the released weights only as it allows.
+To let the hosted site also run the fine-tuned model, pass the URL of a folder that serves its three model files over HTTPS: `scripts/prepare_vercel.py $Preview --finetuned-url https://HOST/PATH`. The files are published as the [`xlmr-finetuned-v1` release](https://github.com/MUHAMMAD-MUHID/Roman-Urdu-Sentiment/releases/tag/xlmr-finetuned-v1), so the URL is `https://github.com/MUHAMMAD-MUHID/Roman-Urdu-Sentiment/releases/download/xlmr-finetuned-v1`. The function downloads the files once per cold start (about 5 s) and keeps them in memory, not on disk, because Vercel's `/tmp` holds only about 500 MB and the zero-shot model's own download already fills most of it. Without the option the hosted site shows the fine-tuned scores in Benchmarks and skips that method live. The base model declares no license, so reuse the released weights only as it allows.
 
 The staging script includes the dashboard, aggregate benchmark metrics, project-authored challenge examples, and inference code. Individual UCI comments, human annotation sheets, model caches, and local Git files stay local.
 
@@ -77,7 +77,7 @@ $Python = ".\.venv\Scripts\python.exe"
 & $Python -m sentiment evaluate
 ```
 
-To also use the second corpus and save the fitted Spark pipelines, run these instead of the plain `evaluate` command. The saved weights in `artifacts/models/` are what the Playground, the streaming job and the Vercel site load.
+To also use the second corpus and save the fitted Spark pipelines, run these instead of the plain `evaluate` command. The saved weights in `artifacts/models/` are what the live demo, the streaming job and the Vercel site load.
 
 ```powershell
 & $Python -m sentiment download --silver
@@ -88,7 +88,7 @@ After an evaluation, `& $Python -m sentiment stats` writes the confidence ranges
 
 ## Fine-tuned XLM-R (GPU)
 
-The most accurate methods are copies of XLM-R fine-tuned on a free Kaggle T4. Two base-size models (about 40 minutes for both) reach 64.7% and 66.3% accuracy on the UCI test set, and a second round with XLM-R large (silver data first, then UCI, about 1.5 hours with the base-size comparison run) reaches 72.3%. The same base model used as is reaches 47.7% and Spark MLlib 53.7–55.0%. No model reaches 80% on UCI; the labels themselves are noisy, see [REPORT.md](REPORT.md#second-round-silver-then-uci-and-xlm-r-large). The large model (562 MB) is in the benchmark only; the Playground serves the 279 MB UCI-only model. Training code and steps are in [kaggle/](kaggle/README.md). The 279 MB model files are not committed. To use them locally, place `config.json`, `tokenizer.json` and `model_quantized.onnx` in `artifacts/models/xlmr-finetuned/`; the Playground then shows a "fine-tuned" card. Without those files that method is simply hidden and the benchmark numbers remain.
+The most accurate methods are copies of XLM-R fine-tuned on a free Kaggle T4. Two base-size models (about 40 minutes for both) reach 64.7% and 66.3% accuracy on the UCI test set, and a second round with XLM-R large (silver data first, then UCI, about 1.5 hours with the base-size comparison run) reaches 72.3%. The same base model used as is reaches 47.7% and Spark MLlib 53.7–55.0%. No model reaches 80% on UCI; the labels themselves are noisy, see [REPORT.md](REPORT.md#second-round-silver-then-uci-and-xlm-r-large). The large model (562 MB) is in the benchmark only; the live demo serves the 279 MB UCI-only model. Training code and steps are in [kaggle/](kaggle/README.md). The 279 MB model files are not committed. To use them locally, place `config.json`, `tokenizer.json` and `model_quantized.onnx` in `artifacts/models/xlmr-finetuned/`; the live demo then lists an "XLM-R tuned" engine. Without those files that method is simply hidden and the benchmark numbers remain.
 
 ## Dataset and models
 
@@ -119,7 +119,7 @@ The 75 items (45 UCI rows and 30 challenge examples) were labeled blind by two s
 
 Each command opens a small local page (default port 8001, use `--port` to change it) that shows one message at a time with Positive, Neutral and Negative buttons (keys 1, 2, 3), plus Back and Skip. It saves after every click, resumes at the first unlabeled item, and sends only the item IDs and text, never the reference labels. Add `--host 0.0.0.0` to open it from a phone on the same Wi-Fi. Labeling in a spreadsheet also works: fill the `label` column of the sheets in `artifacts/annotation/round-1/`.
 
-With no arguments, `agreement` reads the default files in `artifacts/annotation/completed/` (add `--annotators ai` to tag AI labels). It reports percent agreement, Cohen's kappa, label-pair counts, disagreement IDs, and each person's agreement with the UCI source labels, and writes `artifacts/annotation/agreement.json`. The dashboard then shows the aggregate result. Discuss disagreements only after computing agreement, and do not open the Benchmarks page before labeling. Start a new round with `annotation-sample --include-challenge --out <new folder>`; the repository already contains the blank round-one sheets.
+With no arguments, `agreement` reads the default files in `artifacts/annotation/completed/` (add `--annotators ai` to tag AI labels). It reports percent agreement, Cohen's kappa, label-pair counts, disagreement IDs, and each person's agreement with the UCI source labels, and writes `artifacts/annotation/agreement.json`. The dashboard then shows the aggregate result. Discuss disagreements only after computing agreement, and do not open the Performance page before labeling. Start a new round with `annotation-sample --include-challenge --out <new folder>`; the repository already contains the blank round-one sheets.
 
 - **Positive**. The writer expresses approval, satisfaction, praise, or a favorable outcome.
 - **Negative**. The writer expresses criticism, dissatisfaction, or an unfavorable outcome.
@@ -153,7 +153,7 @@ With the broker and topics from [Live Kafka demo](#live-kafka-demo) running and 
 & $Python -m sentiment kafka stream --methods lexicon spark
 ```
 
-It writes `artifacts/lake/` (Parquet tables and `summary.json`), sends predictions to `roman-urdu-predictions`, and the dashboard's Live stream view shows its throughput. Add `transformer` to `--methods` to include XLM-R, which is much slower on a CPU. In another terminal, replay real comments at full speed:
+It writes `artifacts/lake/` (Parquet tables and `summary.json`), sends predictions to `roman-urdu-predictions`, and the dashboard's Real-time page shows its throughput. Add `transformer` to `--methods` to include XLM-R, which is much slower on a CPU. In another terminal, replay real comments at full speed:
 
 ```powershell
 & $Python -m sentiment kafka load --count 20000

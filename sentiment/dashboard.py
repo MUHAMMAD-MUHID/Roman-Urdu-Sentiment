@@ -28,6 +28,7 @@ FILES = {
     "/style.css": (ASSETS / "style.css", "text/css; charset=utf-8", False),
     "/app.js": (ASSETS / "app.js", "text/javascript; charset=utf-8", False),
     "/files/errors.csv": (EVALUATION / "errors.csv", "text/csv; charset=utf-8", True),
+    **{f"/fonts/{font.name}": (font, "font/woff2", False) for font in (ASSETS / "fonts").glob("*.woff2")},
 }
 
 

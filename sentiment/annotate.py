@@ -19,7 +19,7 @@ ASSETS = ROOT / "sentiment/web"
 PAGES = {
     "/": ("annotate.html", "text/html; charset=utf-8"),
     "/annotate.js": ("annotate.js", "text/javascript; charset=utf-8"),
-    "/style.css": ("style.css", "text/css; charset=utf-8"),
+    "/style.css": ("annotate.css", "text/css; charset=utf-8"),
 }
 
 
