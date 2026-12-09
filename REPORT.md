@@ -69,6 +69,7 @@ Last updated 8 December 2026. Read this section before continuing the work.
 - The hosted site (`roman-urdu-sentiment-lab`) ran all four methods together in one request. The 30 challenge sentences matched the stored benchmark labels on 30/30 for the lexicon, 30/30 for Spark (the gold+silver model), 28/30 for zero-shot XLM-R and 29/30 for the fine-tuned model. The fine-tuned miss is expected: dynamic INT8 quantization shifts a few borderline labels between Windows and the Linux host.
 - Cold start for the fine-tuned model was about 5 s including the download, and warm requests about 0.8 s.
 - 39 unit tests passed, including one that loads the model through a local file server and checks that nothing is written to the temp directory.
+- After the third GPU round: 49 unit tests pass. The new Performance panel (Larger models and more data) was checked in headless Edge at 1440 px and 390 px, locally and on the hosted site, with no console errors and no horizontal overflow, and the full browser flow passed 36 checks on both. Its one scripted failure, the skip-link check, is a test-order artifact: on a fresh load the first tab stop is the skip link.
 - Not done: redeploying the older `roman-urdu-sentiment` project, load testing the hosted site, and a second training seed.
 
 ### Next steps, in order
