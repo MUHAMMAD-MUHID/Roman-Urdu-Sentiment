@@ -109,7 +109,22 @@ def gpu_summary(folder):
                    "test_before_quantization": {
                        s: {key: score[key] for key in ("n", "accuracy", "macro_f1")} for s, score in run["test"].items()}}
             for name, run in results["runs"].items()}
-    return {**{key: results[key] for key in keep}, "runs": runs}
+    summary = {**{key: results[key] for key in keep}, "runs": runs}
+    follow_up = folder / "improve" / "results.json"
+    if follow_up.is_file():  # kaggle/improve: silver then UCI, base and large
+        more = json.loads(follow_up.read_text(encoding="utf-8"))
+        summary["improve"] = {
+            "gpu": more["gpu"], "seed": more["seed"], "dev_rows": more["dev_rows"],
+            "runs": {name: {"checkpoint": run["checkpoint"], "batch_size": run["batch_size"],
+                            "stages": run["stages"], "history": run["history"],
+                            "train_seconds": run["train_seconds"], "onnx_bytes": run.get("onnx_bytes"),
+                            "test_before_quantization": {s: {key: score[key] for key in ("n", "accuracy", "macro_f1")}
+                                                         for s, score in run["test"].items()}}
+                     for name, run in more["runs"].items()},
+            "ensemble_test_before_quantization": {
+                s: {key: score[key] for key in ("n", "accuracy", "macro_f1")}
+                for s, score in more.get("ensemble", {}).get("test", {}).items()}}
+    return summary
 
 
 def evaluate(args):

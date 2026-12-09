@@ -30,6 +30,7 @@ Last updated 8 December 2026. Read this section before continuing the work.
 | Playground runs every method in parallel, Benchmarks and Live stream show the new data | Done. Checked in headless Edge at desktop width and 390 px, not on a real phone | `sentiment/web/` |
 | Public Vercel site updated with the new build | Done on a separate project in the author's own Vercel account (`roman-urdu-sentiment-lab`). The older `roman-urdu-sentiment` project belongs to another account and has not been redeployed | `scripts/prepare_vercel.py` |
 | XLM-R fine-tuned on Roman Urdu text on a Kaggle GPU, exported to quantized ONNX and served by the dashboard | Done and verified locally (served files match the benchmark exactly) | `kaggle/`, `artifacts/gpu/results/`, `artifacts/models/xlmr-finetuned*/` (not committed, 279 MB each) |
+| Second GPU round: silver-then-UCI training and XLM-R large, to raise the score | Done. UCI accuracy rose from 66.3% to 72.3% with the large model. The 80% target was **not** reached on UCI, and the large model scores lower on silver (75.3%) than the mixed-data model (81.5%). Benchmark only; not served on the hosted site | `kaggle/improve/`, `artifacts/gpu/results/improve/` |
 | Fine-tuned model on the Vercel site | Done and checked live: weights are in the `xlmr-finetuned-v1` GitHub release and the function loads them into memory on a cold start (about 5 s). The first attempt wrote them to `/tmp`, which filled Vercel's disk and broke the zero-shot model; the loader no longer writes them to disk. The base model declares no license | `scripts/prepare_vercel.py`, `sentiment/modeling.py` |
 | Bootstrap 95% ranges and exact McNemar tests on every model pair | Done | `sentiment/stats.py`, `artifacts/evaluation/stats.json` |
 | Blind in-browser annotation tool (works on a phone, saves after every click, resumes) | Built and tested through its API and screenshots. Available if people want to add a human pair | `python -m sentiment annotate a` / `b` |
@@ -106,9 +107,10 @@ A second public corpus, [Inferencelab RomanUrdu-NLP-Sentiment-Corpus](https://hu
 | Spark MLlib trained on gold + silver data | 55.0% | 0.550 | 46.7% | 0.466 |
 | Multilingual XLM-R as is (zero-shot), quantized ONNX | 47.7% | 0.463 | 80.0% | 0.801 |
 | **XLM-R fine-tuned on UCI** (GPU) | 64.7% | 0.645 | 76.7% | 0.767 |
-| **XLM-R fine-tuned on UCI + silver** (GPU) | **66.3%** | **0.662** | **83.3%** | **0.836** |
+| **XLM-R fine-tuned on UCI + silver** (GPU) | 66.3% | 0.662 | **83.3%** | **0.836** |
+| **XLM-R large fine-tuned, silver then UCI** (GPU, 562 MB) | **72.3%** | **0.723** | 76.7% | 0.766 |
 
-Macro-F1 gives each label equal weight. A classifier that predicts neutral on every item would reach 33.3% accuracy and 0.167 macro-F1 on either split. Fine-tuning XLM-R on our own labeled text is the largest gain in the project: about 17–19 points on UCI over the same model used as is. The next section shows which differences are statistically established; the 30-item challenge set is too small to separate the top methods.
+Macro-F1 gives each label equal weight. A classifier that predicts neutral on every item would reach 33.3% accuracy and 0.167 macro-F1 on either split. Fine-tuning XLM-R on our own labeled text is the largest gain in the project: about 17–19 points on UCI over the same model used as is for the base-size models, and 24.6 points for the large model (72.3% against 47.7%). No model reaches 80% on the UCI test set; the large model's 95% range is 67.0–77.3%. The next section shows which differences are statistically established; the 30-item challenge set is too small to separate the top methods.
 
 ### Which differences are real
 
@@ -123,6 +125,8 @@ Macro-F1 gives each label equal weight. A classifier that predicts neutral on ev
 | XLM-R as is vs fine-tuned (UCI) | **Fine-tuned better, p < 0.001** | Tied, p = 1.0 | Fine-tuned better, p < 0.001 |
 | XLM-R as is vs fine-tuned (UCI + silver) | **Fine-tuned better, p < 0.001** | Tied, p = 1.0 | Fine-tuned better, p < 0.001 |
 | Best Spark (+ silver) vs fine-tuned (UCI) | **Fine-tuned better, p = 0.007** | Fine-tuned better, p = 0.004 | Tied, p = 0.92 |
+| Fine-tuned (UCI) vs large fine-tuned | **Large better, p = 0.008** | Tied, p = 1.0 | Large better, p < 0.001 |
+| Fine-tuned (UCI + silver) vs large fine-tuned | **Large better, p = 0.036** | Tied, p = 0.63 | **Fine-tuned (UCI + silver) better, p < 0.001** |
 | Best Spark (+ silver) vs fine-tuned (UCI + silver) | **Fine-tuned better, p < 0.001** | Fine-tuned better, p = 0.003 | Fine-tuned better, p < 0.001 |
 | Fine-tuned (UCI) vs fine-tuned (UCI + silver) | Tied, p = 0.59 | Tied, p = 0.63 | UCI + silver better, p < 0.001 |
 
@@ -253,6 +257,30 @@ The benchmark above reports "as served": the quantized files, scored locally one
 **What this does not show.** One training seed per run, no hyperparameter search, and the UCI labels themselves are noisy (see [Annotation agreement](#annotation-agreement)), which caps what any model can score on them. The silver gain is partly the model learning the silver labeler's conventions.
 
 Files: `artifacts/gpu/results/results.json` (settings, per-epoch dev scores, unquantized test scores), `training-log.txt`, and the Kaggle-side predictions. The ONNX files are not committed. [Reproduction steps](kaggle/README.md).
+
+### Second round: silver then UCI, and XLM-R large
+
+The first mixed run is 82% silver text, and the silver corpus labels neutral differently from UCI. `kaggle/improve/improve_xlmr.py` tests two ideas on the same splits and the same 953-row dev set: train on silver first and finish on UCI alone, and use the larger `xlm-roberta-large` model. Each run was trained once (seed 42), and the winner was chosen by dev macro-F1, not by test scores.
+
+| Run | Dev macro-F1 | UCI | Silver | Challenge |
+| --- | ---: | ---: | ---: | ---: |
+| First round, UCI only (unquantized) | 0.692 | 65.3% | 69.5% | 73.3% |
+| First round, UCI + silver (unquantized) | 0.672 | 66.7% | 82.5% | 86.7% |
+| Base model, silver then UCI (unquantized) | 0.690 | 65.3% | 75.8% | 76.7% |
+| **Large model, silver then UCI (unquantized)** | **0.719** | **72.3%** | 75.7% | 80.0% |
+| Large model as served (INT8, one text at a time) | | 72.3% | 75.3% | 76.7% |
+| Average of the base and large runs (unquantized) | 0.722 | 71.7% | 77.1% | 80.0% |
+
+What this shows and does not show:
+
+- **Staging did not help the base model.** It scored the same on UCI as before (65.3%) and lost accuracy on silver. The mismatch between the two labeling styles is not fixed by training order.
+- **The larger model did.** It is significantly better than every other model on UCI (p = 0.008 against the UCI-only model and p = 0.036 against the UCI + silver model; see the table above). Its weakest class is neutral (precision 0.68, recall 0.67).
+- **The 80% target on UCI was not reached.** The best 95% range is 67.0–77.3%. UCI has 14 test rows that every model gets wrong, and the source labels disagree with the silver corpus on 22% of shared rows, so a clean 80% is not a realistic expectation here.
+- **Quantization adds noise of a few points.** The same large INT8 file scored 69.7% on UCI in the Kaggle run (batches of 32 on Linux) and 72.3% here (one text at a time on Windows). The benchmark reports the one-text-at-a-time number because the benchmark protocol was fixed earlier, and this is the range to expect, not a precise figure.
+- **It costs more.** The INT8 file is 562 MB, twice the 279 MB of the base size, which is too big to load next to the other model on the hosted site without testing its memory first. It is in the benchmark only: the hosted site and the Playground still serve the 279 MB UCI-only model. The average of the two runs was not better than the large model alone.
+- **Limits.** One seed per run, no hyperparameter search, and the same noisy UCI labels.
+
+Files: `artifacts/gpu/results/improve/` (`results.json`, `training-log.txt`, per-row predictions and class probabilities).
 
 ## Streaming pipeline and scale test
 

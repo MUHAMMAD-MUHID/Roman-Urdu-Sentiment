@@ -77,6 +77,18 @@
       "low": 0.6077468276589556,
       "high": 0.7129217029907805
      }
+    },
+    "transformer_ft_large": {
+     "accuracy": {
+      "value": 0.7233333333333334,
+      "low": 0.67,
+      "high": 0.7733333333333333
+     },
+     "macro_f1": {
+      "value": 0.723097716552857,
+      "low": 0.6704892407124428,
+      "high": 0.770641194554238
+     }
     }
    },
    "pairs": [
@@ -116,6 +128,13 @@
      "p": 1.001289409362925e-07
     },
     {
+     "first": "lexicon",
+     "second": "transformer_ft_large",
+     "first_only": 33,
+     "second_only": 116,
+     "p": 5.017947665978673e-12
+    },
+    {
      "first": "spark",
      "second": "spark_silver",
      "first_only": 36,
@@ -144,6 +163,13 @@
      "p": 0.0008202604148752646
     },
     {
+     "first": "spark",
+     "second": "transformer_ft_large",
+     "first_only": 26,
+     "second_only": 82,
+     "p": 6.141302934773195e-08
+    },
+    {
      "first": "spark_silver",
      "second": "transformer",
      "first_only": 70,
@@ -165,6 +191,13 @@
      "p": 0.0006747185703333388
     },
     {
+     "first": "spark_silver",
+     "second": "transformer_ft_large",
+     "first_only": 25,
+     "second_only": 77,
+     "p": 2.451911338599065e-07
+    },
+    {
      "first": "transformer",
      "second": "transformer_ft",
      "first_only": 35,
@@ -179,11 +212,32 @@
      "p": 3.181060317037078e-07
     },
     {
+     "first": "transformer",
+     "second": "transformer_ft_large",
+     "first_only": 29,
+     "second_only": 103,
+     "p": 6.465338130990342e-11
+    },
+    {
      "first": "transformer_ft",
      "second": "transformer_ft_silver",
      "first_only": 25,
      "second_only": 30,
      "p": 0.5900533317766357
+    },
+    {
+     "first": "transformer_ft",
+     "second": "transformer_ft_large",
+     "first_only": 23,
+     "second_only": 46,
+     "p": 0.007620521855025697
+    },
+    {
+     "first": "transformer_ft_silver",
+     "second": "transformer_ft_large",
+     "first_only": 24,
+     "second_only": 42,
+     "p": 0.03558272445223169
     }
    ]
   },
@@ -261,6 +315,18 @@
       "low": 0.6868686868686869,
       "high": 0.9538239538239538
      }
+    },
+    "transformer_ft_large": {
+     "accuracy": {
+      "value": 0.7666666666666667,
+      "low": 0.6,
+      "high": 0.9
+     },
+     "macro_f1": {
+      "value": 0.7662489557226398,
+      "low": 0.5845454545454546,
+      "high": 0.9
+     }
     }
    },
    "pairs": [
@@ -300,6 +366,13 @@
      "p": 0.1796875
     },
     {
+     "first": "lexicon",
+     "second": "transformer_ft_large",
+     "first_only": 3,
+     "second_only": 6,
+     "p": 0.5078125
+    },
+    {
      "first": "spark",
      "second": "spark_silver",
      "first_only": 2,
@@ -328,6 +401,13 @@
      "p": 3.0517578125e-05
     },
     {
+     "first": "spark",
+     "second": "transformer_ft_large",
+     "first_only": 0,
+     "second_only": 14,
+     "p": 0.0001220703125
+    },
+    {
      "first": "spark_silver",
      "second": "transformer",
      "first_only": 0,
@@ -349,6 +429,13 @@
      "p": 0.00341796875
     },
     {
+     "first": "spark_silver",
+     "second": "transformer_ft_large",
+     "first_only": 1,
+     "second_only": 10,
+     "p": 0.01171875
+    },
+    {
      "first": "transformer",
      "second": "transformer_ft",
      "first_only": 1,
@@ -363,10 +450,31 @@
      "p": 1.0
     },
     {
+     "first": "transformer",
+     "second": "transformer_ft_large",
+     "first_only": 1,
+     "second_only": 0,
+     "p": 1.0
+    },
+    {
      "first": "transformer_ft",
      "second": "transformer_ft_silver",
      "first_only": 1,
      "second_only": 3,
+     "p": 0.625
+    },
+    {
+     "first": "transformer_ft",
+     "second": "transformer_ft_large",
+     "first_only": 1,
+     "second_only": 1,
+     "p": 1.0
+    },
+    {
+     "first": "transformer_ft_silver",
+     "second": "transformer_ft_large",
+     "first_only": 3,
+     "second_only": 1,
      "p": 0.625
     }
    ]
@@ -445,6 +553,18 @@
       "low": 0.7946781221663142,
       "high": 0.8342124417488694
      }
+    },
+    "transformer_ft_large": {
+     "accuracy": {
+      "value": 0.7533333333333333,
+      "low": 0.7313333333333333,
+      "high": 0.7753333333333333
+     },
+     "macro_f1": {
+      "value": 0.7537396556131681,
+      "low": 0.7317795792274527,
+      "high": 0.7753055179605788
+     }
     }
    },
    "pairs": [
@@ -484,6 +604,13 @@
      "p": 3.429635751683397e-74
     },
     {
+     "first": "lexicon",
+     "second": "transformer_ft_large",
+     "first_only": 82,
+     "second_only": 448,
+     "p": 4.823656112795717e-62
+    },
+    {
      "first": "spark",
      "second": "spark_silver",
      "first_only": 128,
@@ -512,6 +639,13 @@
      "p": 2.2128197411654256e-74
     },
     {
+     "first": "spark",
+     "second": "transformer_ft_large",
+     "first_only": 93,
+     "second_only": 461,
+     "p": 1.4230341427224073e-59
+    },
+    {
      "first": "spark_silver",
      "second": "transformer",
      "first_only": 343,
@@ -533,6 +667,13 @@
      "p": 2.1796935928961355e-22
     },
     {
+     "first": "spark_silver",
+     "second": "transformer_ft_large",
+     "first_only": 161,
+     "second_only": 257,
+     "p": 3.0705701022147322e-06
+    },
+    {
      "first": "transformer",
      "second": "transformer_ft",
      "first_only": 203,
@@ -547,11 +688,32 @@
      "p": 5.48605836622084e-46
     },
     {
+     "first": "transformer",
+     "second": "transformer_ft_large",
+     "first_only": 158,
+     "second_only": 363,
+     "p": 1.3418672811944256e-19
+    },
+    {
      "first": "transformer_ft",
      "second": "transformer_ft_silver",
      "first_only": 85,
      "second_only": 271,
      "p": 9.367587262672576e-24
+    },
+    {
+     "first": "transformer_ft",
+     "second": "transformer_ft_large",
+     "first_only": 102,
+     "second_only": 195,
+     "p": 7.40436808319145e-08
+    },
+    {
+     "first": "transformer_ft_silver",
+     "second": "transformer_ft_large",
+     "first_only": 204,
+     "second_only": 111,
+     "p": 1.7869918879698052e-07
     }
    ]
   }

@@ -91,5 +91,19 @@ class FinetunedTests(unittest.TestCase):
         self.assertLessEqual(set(scoring.METHODS), columns)
 
 
+    def test_every_fine_tuned_benchmark_model_is_listed_everywhere(self):
+        # A model missing from one of these lists is scored but not shown, or shown without statistics.
+        import re
+
+        from sentiment import stats
+
+        web = Path(modeling.__file__).parent / "web" / "app.js"
+        order = re.search(r"const modelOrder = \[(.*?)\];", web.read_text(encoding="utf-8"), re.S).group(1)
+        listed = set(re.findall(r'"(\w+)"', order))
+        for name in modeling.FINETUNED_DIRS:
+            self.assertIn(name, stats.MODELS)
+            self.assertIn(name, listed)
+
+
 if __name__ == "__main__":
     unittest.main()

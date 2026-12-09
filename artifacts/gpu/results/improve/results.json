@@ -1,0 +1,553 @@
+{
+  "seed": 42,
+  "max_length": 128,
+  "torch": "2.11.0+cu130",
+  "gpu": "Tesla T4",
+  "dev_rows": 953,
+  "specs": {
+    "base_staged": {
+      "checkpoint": "cardiffnlp/twitter-xlm-roberta-base-sentiment",
+      "batch": 32,
+      "stages": [
+        [
+          "silver",
+          1,
+          2e-05
+        ],
+        [
+          "gold",
+          3,
+          1e-05
+        ]
+      ]
+    },
+    "large_staged": {
+      "checkpoint": "xlm-roberta-large",
+      "batch": 16,
+      "stages": [
+        [
+          "silver",
+          1,
+          1e-05
+        ],
+        [
+          "gold",
+          3,
+          1e-05
+        ]
+      ]
+    }
+  },
+  "runs": {
+    "base_staged": {
+      "checkpoint": "cardiffnlp/twitter-xlm-roberta-base-sentiment",
+      "batch_size": 32,
+      "stages": [
+        [
+          "silver",
+          1,
+          2e-05
+        ],
+        [
+          "gold",
+          3,
+          1e-05
+        ]
+      ],
+      "history": [
+        {
+          "stage": "silver",
+          "epoch": 1,
+          "train_loss": 0.5651277627755252,
+          "dev_accuracy": 0.6012591815320042,
+          "dev_macro_f1": 0.6005951025986308
+        },
+        {
+          "stage": "gold",
+          "epoch": 1,
+          "train_loss": 0.8019171657806141,
+          "dev_accuracy": 0.6967471143756558,
+          "dev_macro_f1": 0.6871251634572211
+        },
+        {
+          "stage": "gold",
+          "epoch": 2,
+          "train_loss": 0.7013296088634134,
+          "dev_accuracy": 0.6988457502623295,
+          "dev_macro_f1": 0.6883988674914349
+        },
+        {
+          "stage": "gold",
+          "epoch": 3,
+          "train_loss": 0.6429718165170579,
+          "dev_accuracy": 0.6977964323189927,
+          "dev_macro_f1": 0.6904094771964223,
+          "selected": true
+        }
+      ],
+      "train_seconds": 978,
+      "test": {
+        "uci": {
+          "n": 300,
+          "accuracy": 0.6533333333333333,
+          "macro_f1": 0.6538221524919722,
+          "confusion": {
+            "negative": {
+              "negative": 64,
+              "neutral": 27,
+              "positive": 9
+            },
+            "neutral": {
+              "negative": 17,
+              "neutral": 72,
+              "positive": 11
+            },
+            "positive": {
+              "negative": 18,
+              "neutral": 22,
+              "positive": 60
+            }
+          }
+        },
+        "challenge": {
+          "n": 30,
+          "accuracy": 0.7666666666666667,
+          "macro_f1": 0.7666666666666666,
+          "confusion": {
+            "negative": {
+              "negative": 7,
+              "neutral": 1,
+              "positive": 2
+            },
+            "neutral": {
+              "negative": 2,
+              "neutral": 8,
+              "positive": 0
+            },
+            "positive": {
+              "negative": 1,
+              "neutral": 1,
+              "positive": 8
+            }
+          }
+        },
+        "silver": {
+          "n": 1500,
+          "accuracy": 0.758,
+          "macro_f1": 0.7590339287476269,
+          "confusion": {
+            "negative": {
+              "negative": 383,
+              "neutral": 103,
+              "positive": 14
+            },
+            "neutral": {
+              "negative": 44,
+              "neutral": 439,
+              "positive": 17
+            },
+            "positive": {
+              "negative": 37,
+              "neutral": 148,
+              "positive": 315
+            }
+          }
+        }
+      },
+      "dev": {
+        "n": 953,
+        "accuracy": 0.6977964323189927,
+        "macro_f1": 0.6904094771964223,
+        "confusion": {
+          "negative": {
+            "negative": 164,
+            "neutral": 45,
+            "positive": 24
+          },
+          "neutral": {
+            "negative": 58,
+            "neutral": 314,
+            "positive": 75
+          },
+          "positive": {
+            "negative": 35,
+            "neutral": 51,
+            "positive": 187
+          }
+        }
+      },
+      "onnx_bytes": 278830344,
+      "onnx_test": {
+        "uci": {
+          "n": 300,
+          "accuracy": 0.6633333333333333,
+          "macro_f1": 0.6638962627622321,
+          "confusion": {
+            "negative": {
+              "negative": 62,
+              "neutral": 26,
+              "positive": 12
+            },
+            "neutral": {
+              "negative": 18,
+              "neutral": 68,
+              "positive": 14
+            },
+            "positive": {
+              "negative": 13,
+              "neutral": 18,
+              "positive": 69
+            }
+          }
+        },
+        "challenge": {
+          "n": 30,
+          "accuracy": 0.8,
+          "macro_f1": 0.8013366750208855,
+          "confusion": {
+            "negative": {
+              "negative": 8,
+              "neutral": 0,
+              "positive": 2
+            },
+            "neutral": {
+              "negative": 2,
+              "neutral": 8,
+              "positive": 0
+            },
+            "positive": {
+              "negative": 1,
+              "neutral": 1,
+              "positive": 8
+            }
+          }
+        },
+        "silver": {
+          "n": 1500,
+          "accuracy": 0.7466666666666667,
+          "macro_f1": 0.747525993451139,
+          "confusion": {
+            "negative": {
+              "negative": 370,
+              "neutral": 109,
+              "positive": 21
+            },
+            "neutral": {
+              "negative": 39,
+              "neutral": 436,
+              "positive": 25
+            },
+            "positive": {
+              "negative": 38,
+              "neutral": 148,
+              "positive": 314
+            }
+          }
+        }
+      }
+    },
+    "large_staged": {
+      "checkpoint": "xlm-roberta-large",
+      "batch_size": 16,
+      "stages": [
+        [
+          "silver",
+          1,
+          1e-05
+        ],
+        [
+          "gold",
+          3,
+          1e-05
+        ]
+      ],
+      "history": [
+        {
+          "stage": "silver",
+          "epoch": 1,
+          "train_loss": 0.5959662624576856,
+          "dev_accuracy": 0.6285414480587618,
+          "dev_macro_f1": 0.6304482391016318
+        },
+        {
+          "stage": "gold",
+          "epoch": 1,
+          "train_loss": 0.7737083426641345,
+          "dev_accuracy": 0.7040923399790137,
+          "dev_macro_f1": 0.6959893078919016
+        },
+        {
+          "stage": "gold",
+          "epoch": 2,
+          "train_loss": 0.635969097174487,
+          "dev_accuracy": 0.7229800629590766,
+          "dev_macro_f1": 0.7140144844663133
+        },
+        {
+          "stage": "gold",
+          "epoch": 3,
+          "train_loss": 0.5203246381676313,
+          "dev_accuracy": 0.7261280167890871,
+          "dev_macro_f1": 0.7185659411011525,
+          "selected": true
+        }
+      ],
+      "train_seconds": 3346,
+      "test": {
+        "uci": {
+          "n": 300,
+          "accuracy": 0.7233333333333334,
+          "macro_f1": 0.7234040937138303,
+          "confusion": {
+            "negative": {
+              "negative": 77,
+              "neutral": 16,
+              "positive": 7
+            },
+            "neutral": {
+              "negative": 16,
+              "neutral": 70,
+              "positive": 14
+            },
+            "positive": {
+              "negative": 13,
+              "neutral": 17,
+              "positive": 70
+            }
+          }
+        },
+        "challenge": {
+          "n": 30,
+          "accuracy": 0.8,
+          "macro_f1": 0.8013366750208855,
+          "confusion": {
+            "negative": {
+              "negative": 8,
+              "neutral": 0,
+              "positive": 2
+            },
+            "neutral": {
+              "negative": 2,
+              "neutral": 8,
+              "positive": 0
+            },
+            "positive": {
+              "negative": 1,
+              "neutral": 1,
+              "positive": 8
+            }
+          }
+        },
+        "silver": {
+          "n": 1500,
+          "accuracy": 0.7566666666666667,
+          "macro_f1": 0.7570001056559729,
+          "confusion": {
+            "negative": {
+              "negative": 383,
+              "neutral": 88,
+              "positive": 29
+            },
+            "neutral": {
+              "negative": 50,
+              "neutral": 419,
+              "positive": 31
+            },
+            "positive": {
+              "negative": 47,
+              "neutral": 120,
+              "positive": 333
+            }
+          }
+        }
+      },
+      "dev": {
+        "n": 953,
+        "accuracy": 0.7261280167890871,
+        "macro_f1": 0.7185659411011525,
+        "confusion": {
+          "negative": {
+            "negative": 164,
+            "neutral": 40,
+            "positive": 29
+          },
+          "neutral": {
+            "negative": 59,
+            "neutral": 325,
+            "positive": 63
+          },
+          "positive": {
+            "negative": 24,
+            "neutral": 46,
+            "positive": 203
+          }
+        }
+      },
+      "onnx_bytes": 561706158,
+      "onnx_test": {
+        "uci": {
+          "n": 300,
+          "accuracy": 0.6966666666666667,
+          "macro_f1": 0.696955153842052,
+          "confusion": {
+            "negative": {
+              "negative": 68,
+              "neutral": 26,
+              "positive": 6
+            },
+            "neutral": {
+              "negative": 10,
+              "neutral": 81,
+              "positive": 9
+            },
+            "positive": {
+              "negative": 12,
+              "neutral": 28,
+              "positive": 60
+            }
+          }
+        },
+        "challenge": {
+          "n": 30,
+          "accuracy": 0.8,
+          "macro_f1": 0.8013366750208855,
+          "confusion": {
+            "negative": {
+              "negative": 8,
+              "neutral": 1,
+              "positive": 1
+            },
+            "neutral": {
+              "negative": 2,
+              "neutral": 8,
+              "positive": 0
+            },
+            "positive": {
+              "negative": 0,
+              "neutral": 2,
+              "positive": 8
+            }
+          }
+        },
+        "silver": {
+          "n": 1500,
+          "accuracy": 0.732,
+          "macro_f1": 0.7327214900564741,
+          "confusion": {
+            "negative": {
+              "negative": 342,
+              "neutral": 130,
+              "positive": 28
+            },
+            "neutral": {
+              "negative": 28,
+              "neutral": 450,
+              "positive": 22
+            },
+            "positive": {
+              "negative": 31,
+              "neutral": 163,
+              "positive": 306
+            }
+          }
+        }
+      }
+    }
+  },
+  "ensemble": {
+    "members": [
+      "base_staged",
+      "large_staged"
+    ],
+    "dev": {
+      "n": 953,
+      "accuracy": 0.7292759706190975,
+      "macro_f1": 0.7223388311998482,
+      "confusion": {
+        "negative": {
+          "negative": 165,
+          "neutral": 43,
+          "positive": 25
+        },
+        "neutral": {
+          "negative": 58,
+          "neutral": 327,
+          "positive": 62
+        },
+        "positive": {
+          "negative": 23,
+          "neutral": 47,
+          "positive": 203
+        }
+      }
+    },
+    "test": {
+      "uci": {
+        "n": 300,
+        "accuracy": 0.7166666666666667,
+        "macro_f1": 0.7172743032716196,
+        "confusion": {
+          "negative": {
+            "negative": 75,
+            "neutral": 19,
+            "positive": 6
+          },
+          "neutral": {
+            "negative": 17,
+            "neutral": 70,
+            "positive": 13
+          },
+          "positive": {
+            "negative": 14,
+            "neutral": 16,
+            "positive": 70
+          }
+        }
+      },
+      "challenge": {
+        "n": 30,
+        "accuracy": 0.8,
+        "macro_f1": 0.8013366750208855,
+        "confusion": {
+          "negative": {
+            "negative": 8,
+            "neutral": 0,
+            "positive": 2
+          },
+          "neutral": {
+            "negative": 2,
+            "neutral": 8,
+            "positive": 0
+          },
+          "positive": {
+            "negative": 1,
+            "neutral": 1,
+            "positive": 8
+          }
+        }
+      },
+      "silver": {
+        "n": 1500,
+        "accuracy": 0.7706666666666667,
+        "macro_f1": 0.7713064365013667,
+        "confusion": {
+          "negative": {
+            "negative": 395,
+            "neutral": 87,
+            "positive": 18
+          },
+          "neutral": {
+            "negative": 45,
+            "neutral": 432,
+            "positive": 23
+          },
+          "positive": {
+            "negative": 39,
+            "neutral": 132,
+            "positive": 329
+          }
+        }
+      }
+    }
+  }
+}

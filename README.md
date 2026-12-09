@@ -33,7 +33,7 @@ UCI + silver corpus ──► Kafka ──► Spark Structured Streaming ──�
 ```
 
 - **Backend:** Python 3.10, the standard-library HTTP server in `sentiment/dashboard.py`, Spark 4 for training and streaming, Kafka for messages, ONNX Runtime for XLM-R.
-- **Models:** an extended lexicon (rules), Spark MLlib TF-IDF logistic regression (trained here, on gold or gold plus silver data), a pretrained XLM-R used as is, and two copies of that XLM-R **fine-tuned on a Kaggle GPU** with our labeled text (the strongest models, see [REPORT.md](REPORT.md#fine-tuning-xlm-r-on-a-gpu)).
+- **Models:** an extended lexicon (rules), Spark MLlib TF-IDF logistic regression (trained here, on gold or gold plus silver data), a pretrained XLM-R used as is, and three copies of XLM-R **fine-tuned on a Kaggle GPU** with our labeled text, two base-size and one large (the strongest models, see [REPORT.md](REPORT.md#fine-tuning-xlm-r-on-a-gpu)).
 - **Frontend:** plain HTML, CSS and JavaScript in `sentiment/web/`.
 
 ## Demo dashboard
@@ -88,7 +88,7 @@ After an evaluation, `& $Python -m sentiment stats` writes the confidence ranges
 
 ## Fine-tuned XLM-R (GPU)
 
-The most accurate methods are two copies of XLM-R fine-tuned on a free Kaggle T4 (about 40 minutes for both): 64.7% and 66.3% accuracy on the UCI test set, against 47.7% for the same model used as is and 53.7–55.0% for Spark MLlib. Training code and steps are in [kaggle/](kaggle/README.md). The 279 MB model files are not committed. To use them locally, place `config.json`, `tokenizer.json` and `model_quantized.onnx` in `artifacts/models/xlmr-finetuned/`; the Playground then shows a "fine-tuned" card. Without those files that method is simply hidden and the benchmark numbers remain.
+The most accurate methods are copies of XLM-R fine-tuned on a free Kaggle T4. Two base-size models (about 40 minutes for both) reach 64.7% and 66.3% accuracy on the UCI test set, and a second round with XLM-R large (silver data first, then UCI, about 1.5 hours with the base-size comparison run) reaches 72.3%. The same base model used as is reaches 47.7% and Spark MLlib 53.7–55.0%. No model reaches 80% on UCI; the labels themselves are noisy, see [REPORT.md](REPORT.md#second-round-silver-then-uci-and-xlm-r-large). The large model (562 MB) is in the benchmark only; the Playground serves the 279 MB UCI-only model. Training code and steps are in [kaggle/](kaggle/README.md). The 279 MB model files are not committed. To use them locally, place `config.json`, `tokenizer.json` and `model_quantized.onnx` in `artifacts/models/xlmr-finetuned/`; the Playground then shows a "fine-tuned" card. Without those files that method is simply hidden and the benchmark numbers remain.
 
 ## Dataset and models
 

@@ -1,0 +1,92 @@
+[{"stream_name":"stdout","time":34.388162753,"data":"gold train 18,123  dev 953  silver 82,021\n"}
+,{"stream_name":"stderr","time":34.635104019,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":44.273918083,"data":"\rLoading weights:   0%|          | 0/201 [00:00\u003c?, ?it/s]\rLoading weights: 100%|██████████| 201/201 [00:00\u003c00:00, 10653.24it/s]\n"}
+,{"stream_name":"stdout","time":141.997501015,"data":"[base_staged] silver epoch 1 step 400/2564 loss 0.7068 elapsed 97s\n"}
+,{"stream_name":"stdout","time":232.259296286,"data":"[base_staged] silver epoch 1 step 800/2564 loss 0.6469 elapsed 187s\n"}
+,{"stream_name":"stdout","time":323.639805708,"data":"[base_staged] silver epoch 1 step 1200/2564 loss 0.6191 elapsed 279s\n"}
+,{"stream_name":"stdout","time":413.890570961,"data":"[base_staged] silver epoch 1 step 1600/2564 loss 0.6015 elapsed 369s\n"}
+,{"stream_name":"stdout","time":504.840875822,"data":"[base_staged] silver epoch 1 step 2000/2564 loss 0.5843 elapsed 460s\n"}
+,{"stream_name":"stdout","time":595.490090974,"data":"[base_staged] silver epoch 1 step 2400/2564 loss 0.5703 elapsed 551s\n"}
+,{"stream_name":"stdout","time":633.660172694,"data":"[base_staged] silver epoch 1: dev accuracy 0.6013 macro-F1 0.6006\n"}
+,{"stream_name":"stdout","time":724.404811335,"data":"[base_staged] gold epoch 1 step 400/567 loss 0.8163 elapsed 679s\n"}
+,{"stream_name":"stdout","time":761.990186551,"data":"[base_staged] gold epoch 1: dev accuracy 0.6967 macro-F1 0.6871\n"}
+,{"stream_name":"stdout","time":853.60459328,"data":"[base_staged] gold epoch 2 step 400/567 loss 0.6996 elapsed 809s\n"}
+,{"stream_name":"stdout","time":892.018265878,"data":"[base_staged] gold epoch 2: dev accuracy 0.6988 macro-F1 0.6884\n"}
+,{"stream_name":"stdout","time":982.998053464,"data":"[base_staged] gold epoch 3 step 400/567 loss 0.6408 elapsed 938s\n"}
+,{"stream_name":"stdout","time":1021.375298237,"data":"[base_staged] gold epoch 3: dev accuracy 0.6978 macro-F1 0.6904\n"}
+,{"stream_name":"stdout","time":1023.431237581,"data":"[base_staged] uci: accuracy 0.6533 macro-F1 0.6538\n"}
+,{"stream_name":"stdout","time":1023.448968845,"data":"[base_staged] challenge: accuracy 0.7667 macro-F1 0.7667\n"}
+,{"stream_name":"stdout","time":1024.078911859,"data":"[base_staged] silver: accuracy 0.7580 macro-F1 0.7590\n"}
+,{"stream_name":"stderr","time":1025.956445065,"data":"/kaggle/src/script.py:180: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html\n"}
+,{"stream_name":"stderr","time":1025.9564868,"data":"  torch.onnx.export(\n"}
+,{"stream_name":"stderr","time":1026.052645706,"data":"/usr/local/lib/python3.13/dist-packages/transformers/masking_utils.py:208: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!\n"}
+,{"stream_name":"stderr","time":1026.052681791,"data":"  if (padding_length := kv_length + kv_offset - attention_mask.shape[-1]) \u003e 0:\n"}
+,{"stream_name":"stderr","time":1026.08067404,"data":"/usr/local/lib/python3.13/dist-packages/transformers/integrations/sdpa_attention.py:136: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!\n"}
+,{"stream_name":"stderr","time":1026.080709027,"data":"  is_causal = q_length \u003e 1 and attention_mask is None and is_causal\n"}
+,{"stream_name":"stderr","time":1026.616003314,"data":"/usr/local/lib/python3.13/dist-packages/torch/onnx/_internal/torchscript_exporter/symbolic_opset11.py:954: UserWarning: Exporting aten::index operator of advanced indexing in opset 17 is achieved by combination of multiple ONNX operators, including Reshape, Transpose, Concat, and Gather. If indices include negative values, the exported graph will produce incorrect results.\n"}
+,{"stream_name":"stderr","time":1026.616036826,"data":"  return opset9.index(g, self, index)\n"}
+,{"stream_name":"stderr","time":1043.174009598,"data":"WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md \n"}
+,{"stream_name":"stdout","time":1069.155727909,"data":"[base_staged] ONNX uci: accuracy 0.6633\n"}
+,{"stream_name":"stdout","time":1070.282001199,"data":"[base_staged] ONNX challenge: accuracy 0.8000\n"}
+,{"stream_name":"stdout","time":1156.338586363,"data":"[base_staged] ONNX silver: accuracy 0.7467\n"}
+,{"stream_name":"stderr","time":1173.157581543,"data":"\rLoading weights:   0%|          | 0/389 [00:00\u003c?, ?it/s]\rLoading weights:  68%|██████▊   | 265/389 [00:00\u003c00:00, 2644.26it/s]\rLoading weights: 100%|██████████| 389/389 [00:00\u003c00:00, 2660.00it/s]\n"}
+,{"stream_name":"stderr","time":1173.176683458,"data":"[transformers] \u001b[1mXLMRobertaForSequenceClassification LOAD REPORT\u001b[0m from: xlm-roberta-large\n"}
+,{"stream_name":"stderr","time":1173.176727704,"data":"Key                         | Status     | \n"}
+,{"stream_name":"stderr","time":1173.176734266,"data":"----------------------------+------------+-\n"}
+,{"stream_name":"stderr","time":1173.176738945,"data":"roberta.pooler.dense.bias   | UNEXPECTED | \n"}
+,{"stream_name":"stderr","time":1173.17674336,"data":"lm_head.layer_norm.bias     | UNEXPECTED | \n"}
+,{"stream_name":"stderr","time":1173.176748074,"data":"roberta.pooler.dense.weight | UNEXPECTED | \n"}
+,{"stream_name":"stderr","time":1173.176752546,"data":"lm_head.bias                | UNEXPECTED | \n"}
+,{"stream_name":"stderr","time":1173.176760678,"data":"lm_head.layer_norm.weight   | UNEXPECTED | \n"}
+,{"stream_name":"stderr","time":1173.176763719,"data":"lm_head.dense.weight        | UNEXPECTED | \n"}
+,{"stream_name":"stderr","time":1173.176766566,"data":"lm_head.dense.bias          | UNEXPECTED | \n"}
+,{"stream_name":"stderr","time":1173.1767694,"data":"classifier.dense.weight     | MISSING    | \n"}
+,{"stream_name":"stderr","time":1173.176772232,"data":"classifier.dense.bias       | MISSING    | \n"}
+,{"stream_name":"stderr","time":1173.176775136,"data":"classifier.out_proj.weight  | MISSING    | \n"}
+,{"stream_name":"stderr","time":1173.176777963,"data":"classifier.out_proj.bias    | MISSING    | \n"}
+,{"stream_name":"stderr","time":1173.176780814,"data":"\n"}
+,{"stream_name":"stderr","time":1173.176801363,"data":"Notes:\n"}
+,{"stream_name":"stderr","time":1173.176804576,"data":"- UNEXPECTED:\tcan be ignored when loading from different task/architecture; not ok if you expect identical arch.\n"}
+,{"stream_name":"stderr","time":1173.176807975,"data":"- MISSING:\tthose params were newly initialized because missing from the checkpoint. Consider training on your downstream task.\n"}
+,{"stream_name":"stdout","time":1329.999105575,"data":"[large_staged] silver epoch 1 step 400/5127 loss 0.9611 elapsed 156s\n"}
+,{"stream_name":"stdout","time":1485.649386639,"data":"[large_staged] silver epoch 1 step 800/5127 loss 0.8551 elapsed 312s\n"}
+,{"stream_name":"stdout","time":1642.579338246,"data":"[large_staged] silver epoch 1 step 1200/5127 loss 0.7897 elapsed 469s\n"}
+,{"stream_name":"stdout","time":1797.830355388,"data":"[large_staged] silver epoch 1 step 1600/5127 loss 0.7427 elapsed 624s\n"}
+,{"stream_name":"stdout","time":1954.640285205,"data":"[large_staged] silver epoch 1 step 2000/5127 loss 0.7117 elapsed 781s\n"}
+,{"stream_name":"stdout","time":2111.326935954,"data":"[large_staged] silver epoch 1 step 2400/5127 loss 0.6880 elapsed 938s\n"}
+,{"stream_name":"stdout","time":2266.478082473,"data":"[large_staged] silver epoch 1 step 2800/5127 loss 0.6701 elapsed 1093s\n"}
+,{"stream_name":"stdout","time":2423.368382419,"data":"[large_staged] silver epoch 1 step 3200/5127 loss 0.6539 elapsed 1250s\n"}
+,{"stream_name":"stdout","time":2580.591586347,"data":"[large_staged] silver epoch 1 step 3600/5127 loss 0.6401 elapsed 1407s\n"}
+,{"stream_name":"stdout","time":2736.871347788,"data":"[large_staged] silver epoch 1 step 4000/5127 loss 0.6270 elapsed 1563s\n"}
+,{"stream_name":"stdout","time":2892.641406803,"data":"[large_staged] silver epoch 1 step 4400/5127 loss 0.6148 elapsed 1719s\n"}
+,{"stream_name":"stdout","time":3050.24451957,"data":"[large_staged] silver epoch 1 step 4800/5127 loss 0.6036 elapsed 1876s\n"}
+,{"stream_name":"stdout","time":3180.917662525,"data":"[large_staged] silver epoch 1: dev accuracy 0.6285 macro-F1 0.6304\n"}
+,{"stream_name":"stderr","time":3181.237273875,"data":"/kaggle/src/script.py:150: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate\n"}
+,{"stream_name":"stderr","time":3181.237306046,"data":"  scheduler.step()\n"}
+,{"stream_name":"stdout","time":3337.774885683,"data":"[large_staged] gold epoch 1 step 400/1133 loss 0.7976 elapsed 2164s\n"}
+,{"stream_name":"stdout","time":3494.281591874,"data":"[large_staged] gold epoch 1 step 800/1133 loss 0.7853 elapsed 2320s\n"}
+,{"stream_name":"stdout","time":3623.935220598,"data":"[large_staged] gold epoch 1: dev accuracy 0.7041 macro-F1 0.6960\n"}
+,{"stream_name":"stdout","time":3783.463426589,"data":"[large_staged] gold epoch 2 step 400/1133 loss 0.6463 elapsed 2610s\n"}
+,{"stream_name":"stdout","time":3939.049793016,"data":"[large_staged] gold epoch 2 step 800/1133 loss 0.6352 elapsed 2765s\n"}
+,{"stream_name":"stdout","time":4070.954618728,"data":"[large_staged] gold epoch 2: dev accuracy 0.7230 macro-F1 0.7140\n"}
+,{"stream_name":"stdout","time":4230.118171418,"data":"[large_staged] gold epoch 3 step 400/1133 loss 0.5260 elapsed 3056s\n"}
+,{"stream_name":"stdout","time":4385.320372917,"data":"[large_staged] gold epoch 3 step 800/1133 loss 0.5262 elapsed 3212s\n"}
+,{"stream_name":"stdout","time":4517.575329389,"data":"[large_staged] gold epoch 3: dev accuracy 0.7261 macro-F1 0.7186\n"}
+,{"stream_name":"stdout","time":4521.699062249,"data":"[large_staged] uci: accuracy 0.7233 macro-F1 0.7234\n"}
+,{"stream_name":"stdout","time":4521.744746708,"data":"[large_staged] challenge: accuracy 0.8000 macro-F1 0.8013\n"}
+,{"stream_name":"stdout","time":4523.486057018,"data":"[large_staged] silver: accuracy 0.7567 macro-F1 0.7570\n"}
+,{"stream_name":"stderr","time":4543.718406929,"data":"WARNING:root:Please consider to run pre-processing before quantization. Refer to example: https://github.com/microsoft/onnxruntime-inference-examples/blob/main/quantization/image_classification/cpu/ReadMe.md \n"}
+,{"stream_name":"stdout","time":4627.731145673,"data":"[large_staged] ONNX uci: accuracy 0.6967\n"}
+,{"stream_name":"stdout","time":4630.809967031,"data":"[large_staged] ONNX challenge: accuracy 0.8000\n"}
+,{"stream_name":"stdout","time":4918.215827995,"data":"[large_staged] ONNX silver: accuracy 0.7320\n"}
+,{"stream_name":"stdout","time":4918.780032765,"data":"[ensemble] uci: accuracy 0.7167 macro-F1 0.7173\n"}
+,{"stream_name":"stdout","time":4918.780060092,"data":"[ensemble] challenge: accuracy 0.8000 macro-F1 0.8013\n"}
+,{"stream_name":"stdout","time":4918.780065271,"data":"[ensemble] silver: accuracy 0.7707 macro-F1 0.7713\n"}
+,{"stream_name":"stdout","time":4918.780472195,"data":"done\n"}
+,{"stream_name":"stderr","time":4924.594788142,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":4924.594818361,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":4924.795359695,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":4924.795400112,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":4925.575526427,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":4926.544557132,"data":"[NbConvertApp] Writing 352736 bytes to __results__.html\n"}
+]

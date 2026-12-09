@@ -6,9 +6,10 @@ const modelNames = {
   transformer: "Multilingual XLM-R",
   transformer_ft: "XLM-R fine-tuned (UCI)",
   transformer_ft_silver: "XLM-R fine-tuned (UCI + silver)",
+  transformer_ft_large: "XLM-R large fine-tuned (silver, then UCI)",
   finetuned: "XLM-R fine-tuned on GPU",
 };
-const modelOrder = ["lexicon", "spark", "spark_silver", "transformer", "transformer_ft", "transformer_ft_silver"];
+const modelOrder = ["lexicon", "spark", "spark_silver", "transformer", "transformer_ft", "transformer_ft_silver", "transformer_ft_large"];
 const labels = ["negative", "neutral", "positive"];
 const symbols = { positive: "+", negative: "−", neutral: "≈" };
 const formatNumber = new Intl.NumberFormat("en");

@@ -127,7 +127,9 @@ FINETUNED_DIR = Path(os.environ.get("FINETUNED_MODEL", ROOT / "artifacts/models/
 FINETUNED_URL = os.environ.get("FINETUNED_URL", "").rstrip("/")
 # The second fine-tuned model (UCI plus silver data) sits next to the first, for benchmarking.
 FINETUNED_DIRS = {"transformer_ft": FINETUNED_DIR,
-                  "transformer_ft_silver": FINETUNED_DIR.with_name(FINETUNED_DIR.name + "-silver")}
+                  "transformer_ft_silver": FINETUNED_DIR.with_name(FINETUNED_DIR.name + "-silver"),
+                  # XLM-R large, trained on silver then UCI (kaggle/improve). 562 MB, so benchmark only on Vercel.
+                  "transformer_ft_large": FINETUNED_DIR.with_name(FINETUNED_DIR.name + "-large")}
 # Dynamic INT8 quantization picks activation scales per batch, so labels shift slightly with batch
 # size. Scoring one text at a time makes the benchmark match what the Playground returns.
 FINETUNED_BATCH = 1
