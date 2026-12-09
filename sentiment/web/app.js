@@ -802,6 +802,57 @@ function renderProduct() {
   renderAccuracy();
 }
 
+/* Larger models tried on more data (PyTorch scores from the GPU runs, not served). */
+function renderScale() {
+  const tuning = benchmarkData.report.finetuning;
+  const later = tuning?.scale;
+  if (!later) return;
+  const earlier = tuning.improve?.runs?.large_staged?.test_before_quantization;
+  const rows = [
+    ...(earlier ? [{ name: "XLM-R large, UCI and silver data", scores: earlier }] : []),
+    { name: "XLM-R large, adds Daraz reviews", scores: later.runs.xlmr_large?.test_before_quantization },
+    { name: "MuRIL large, adds Daraz reviews", scores: later.runs.muril_large?.test_before_quantization },
+    { name: "Both models averaged", scores: later.ensemble_test_before_quantization },
+  ].filter((row) => row.scores);
+  const sets = [["uci", "UCI"], ["silver", "Silver"], ["daraz", "Daraz reviews"], ["challenge", "Challenge"]]
+    .filter(([set]) => rows.some((row) => row.scores[set]));
+  if (!rows.length || !sets.length) return;
+  const size = (set) => rows.find((row) => row.scores[set])?.scores[set].n;
+  const head = [element("th", "Model")];
+  head[0].scope = "col";
+  for (const [set, title] of sets) {
+    const cell = element("th", `${title} (${formatNumber.format(size(set))})`);
+    cell.scope = "col";
+    head.push(cell);
+  }
+  byId("scale-head").replaceChildren(...head);
+  const best = Object.fromEntries(sets.map(([set]) => [set, Math.max(...rows.map((row) => row.scores[set]?.accuracy ?? 0))]));
+  byId("scale-rows").replaceChildren(...rows.map((entry) => {
+    const row = element("tr");
+    const name = element("th", entry.name);
+    name.scope = "row";
+    row.append(name);
+    for (const [set] of sets) {
+      const score = entry.scores[set];
+      const cell = row.insertCell();
+      if (!score) {
+        cell.textContent = "—";
+        cell.setAttribute("aria-label", "Not measured");
+        continue;
+      }
+      cell.textContent = `${(score.accuracy * 100).toFixed(1)}%`;
+      if (score.accuracy === best[set]) cell.className = "best";
+    }
+    return row;
+  }));
+  const top = rows.reduce((leader, row) => ((row.scores.uci?.accuracy ?? 0) > (leader.scores.uci?.accuracy ?? 0) ? row : leader));
+  const { accuracy, n } = top.scores.uci;
+  const spread = Math.round(196 * Math.sqrt((accuracy * (1 - accuracy)) / n));
+  byId("scale-lead").textContent = `Best on UCI: ${top.name}, ${(accuracy * 100).toFixed(1)}%. With ${n} comments the 95% range is about ±${spread} points, so a gap of a few points is not a clear win.`;
+  byId("scale-note").textContent = "Accuracy measured before compression, on test comments held out from training. Each model was trained once. Daraz reviews are mostly English and code-mixed product reviews. These models are about 560 MB each and are not served in the demo. Best score in each column in green.";
+  byId("scale-panel").hidden = false;
+}
+
 function annotatorNote(agreement) {
   return agreement.annotators === "ai"
     ? ". Labeled by two AI passes, not people, so agreement is likely higher than between humans"
@@ -882,6 +933,7 @@ async function loadBenchmarks() {
     renderErrors();
     renderFindings();
     renderProduct();
+    renderScale();
     byId("research-grid").hidden = false;
   } catch (error) {
     byId("accuracy-lead").textContent = "The benchmark report is not available on this deployment.";

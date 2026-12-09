@@ -33,6 +33,33 @@ class FinetunedTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 evaluate.reused_predictions(path, [{"id": "a"}, {"id": "missing"}])
 
+    def test_gpu_summary_reads_every_later_round_and_keeps_the_scores_compact(self):
+        import json
+
+        score = {"n": 300, "accuracy": 0.75, "macro_f1": 0.74, "confusion": {"negative": {}}}
+        run = {"checkpoint": "big", "batch_size": 16, "stages": [], "history": [], "train_seconds": 9,
+               "test": {"uci": score}, "dev": {"uci": score}, "onnx_bytes": 1, "onnx_test": {"uci": {**score, "accuracy": 0.7}}}
+        later = {"gpu": "T4", "seed": 42, "dev_rows": {"uci": 953}, "set_rows": {"daraz": 15011}, "runs": {"big": run},
+                 "ensemble": {"test": {"uci": score}}}
+        first = {"checkpoint": "c", "seed": 42, "batch_size": 16, "max_length": 128, "learning_rate": 1e-5,
+                 "torch": "2", "gpu": "T4", "dev_rows": {}, "runs": {"gold": {
+                     "train_rows": 1, "epochs": 1, "history": [], "train_seconds": 1, "onnx_bytes": 1, "test": {"uci": score}}}}
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "results.json").write_text(json.dumps(first), encoding="utf-8")
+            self.assertNotIn("scale", evaluate.gpu_summary(root))
+            for name in ("improve", "scale"):
+                (root / name).mkdir()
+                (root / name / "results.json").write_text(json.dumps(later), encoding="utf-8")
+            summary = evaluate.gpu_summary(root)
+        for name in ("improve", "scale"):
+            big = summary[name]["runs"]["big"]
+            self.assertEqual(big["test_before_quantization"]["uci"], {"n": 300, "accuracy": 0.75, "macro_f1": 0.74})
+            self.assertEqual(big["test_after_quantization"]["uci"]["accuracy"], 0.7)
+            self.assertNotIn("confusion", big["test_before_quantization"]["uci"])
+            self.assertEqual(summary[name]["ensemble_test_before_quantization"]["uci"]["accuracy"], 0.75)
+        self.assertEqual(summary["scale"]["set_rows"], {"daraz": 15011})
+
     def test_finetuned_model_is_scored_one_text_at_a_time(self):
         # Quantized scores shift with batch composition, so the benchmark and the Playground must match.
         self.assertEqual(modeling.FINETUNED_BATCH, 1)

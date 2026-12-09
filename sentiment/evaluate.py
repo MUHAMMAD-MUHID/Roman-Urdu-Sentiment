@@ -99,6 +99,27 @@ def reused_predictions(path, evaluation):
     return {name: [old[row["id"]][name] for row in evaluation] for name in columns}
 
 
+def score_summary(block):
+    return {name: {key: score[key] for key in ("n", "accuracy", "macro_f1")} for name, score in block.items()}
+
+
+def follow_up_summary(path):
+    """Compact view of a later Kaggle round (kaggle/improve or kaggle/scale): per-run history, scores and the ensemble."""
+    more = json.loads(path.read_text(encoding="utf-8"))
+    runs = {}
+    for name, run in more["runs"].items():
+        runs[name] = {"checkpoint": run["checkpoint"], "batch_size": run["batch_size"], "stages": run["stages"],
+                      "history": run["history"], "train_seconds": run["train_seconds"],
+                      "onnx_bytes": run.get("onnx_bytes"), "test_before_quantization": score_summary(run["test"])}
+        if "onnx_test" in run:
+            runs[name]["test_after_quantization"] = score_summary(run["onnx_test"])
+    summary = {"gpu": more["gpu"], "seed": more["seed"], "dev_rows": more["dev_rows"], "runs": runs,
+               "ensemble_test_before_quantization": score_summary(more.get("ensemble", {}).get("test", {}))}
+    if "set_rows" in more:
+        summary["set_rows"] = more["set_rows"]
+    return summary
+
+
 def gpu_summary(folder):
     path = folder / "results.json"
     if not path.is_file():
@@ -106,24 +127,14 @@ def gpu_summary(folder):
     results = json.loads(path.read_text(encoding="utf-8"))
     keep = ("checkpoint", "seed", "batch_size", "max_length", "learning_rate", "torch", "gpu", "dev_rows")
     runs = {name: {**{key: run[key] for key in ("train_rows", "epochs", "history", "train_seconds", "onnx_bytes")},
-                   "test_before_quantization": {
-                       s: {key: score[key] for key in ("n", "accuracy", "macro_f1")} for s, score in run["test"].items()}}
+                   "test_before_quantization": score_summary(run["test"])}
             for name, run in results["runs"].items()}
     summary = {**{key: results[key] for key in keep}, "runs": runs}
-    follow_up = folder / "improve" / "results.json"
-    if follow_up.is_file():  # kaggle/improve: silver then UCI, base and large
-        more = json.loads(follow_up.read_text(encoding="utf-8"))
-        summary["improve"] = {
-            "gpu": more["gpu"], "seed": more["seed"], "dev_rows": more["dev_rows"],
-            "runs": {name: {"checkpoint": run["checkpoint"], "batch_size": run["batch_size"],
-                            "stages": run["stages"], "history": run["history"],
-                            "train_seconds": run["train_seconds"], "onnx_bytes": run.get("onnx_bytes"),
-                            "test_before_quantization": {s: {key: score[key] for key in ("n", "accuracy", "macro_f1")}
-                                                         for s, score in run["test"].items()}}
-                     for name, run in more["runs"].items()},
-            "ensemble_test_before_quantization": {
-                s: {key: score[key] for key in ("n", "accuracy", "macro_f1")}
-                for s, score in more.get("ensemble", {}).get("test", {}).items()}}
+    # kaggle/improve: silver then UCI, base and large. kaggle/scale: Daraz added, XLM-R large and MuRIL large.
+    for key, round_folder in (("improve", "improve"), ("scale", "scale")):
+        follow_up = folder / round_folder / "results.json"
+        if follow_up.is_file():
+            summary[key] = follow_up_summary(follow_up)
     return summary
 
 

@@ -171,6 +171,23 @@
               "accuracy": 0.758,
               "macro_f1": 0.7590339287476269
             }
+          },
+          "test_after_quantization": {
+            "uci": {
+              "n": 300,
+              "accuracy": 0.6633333333333333,
+              "macro_f1": 0.6638962627622321
+            },
+            "challenge": {
+              "n": 30,
+              "accuracy": 0.8,
+              "macro_f1": 0.8013366750208855
+            },
+            "silver": {
+              "n": 1500,
+              "accuracy": 0.7466666666666667,
+              "macro_f1": 0.747525993451139
+            }
           }
         },
         "large_staged": {
@@ -237,6 +254,23 @@
               "accuracy": 0.7566666666666667,
               "macro_f1": 0.7570001056559729
             }
+          },
+          "test_after_quantization": {
+            "uci": {
+              "n": 300,
+              "accuracy": 0.6966666666666667,
+              "macro_f1": 0.696955153842052
+            },
+            "challenge": {
+              "n": 30,
+              "accuracy": 0.8,
+              "macro_f1": 0.8013366750208855
+            },
+            "silver": {
+              "n": 1500,
+              "accuracy": 0.732,
+              "macro_f1": 0.7327214900564741
+            }
           }
         }
       },
@@ -256,6 +290,286 @@
           "accuracy": 0.7706666666666667,
           "macro_f1": 0.7713064365013667
         }
+      }
+    },
+    "scale": {
+      "gpu": "Tesla T4",
+      "seed": 42,
+      "dev_rows": {
+        "uci": 953,
+        "daraz": 790
+      },
+      "runs": {
+        "xlmr_large": {
+          "checkpoint": "xlm-roberta-large",
+          "batch_size": 16,
+          "stages": [
+            [
+              [
+                "silver",
+                "daraz"
+              ],
+              1,
+              1e-05
+            ],
+            [
+              [
+                "gold",
+                "daraz_balanced"
+              ],
+              4,
+              1e-05
+            ]
+          ],
+          "history": [
+            {
+              "stage": 1,
+              "epoch": 1,
+              "train_loss": 0.550430635863459,
+              "dev_mean_macro_f1": 0.7401755358939129,
+              "dev_uci_accuracy": 0.6274921301154249,
+              "dev_daraz_accuracy": 0.9025316455696203,
+              "dev_uci_macro_f1": 0.6294551793460398,
+              "dev_daraz_macro_f1": 0.8508958924417861
+            },
+            {
+              "stage": 2,
+              "epoch": 1,
+              "train_loss": 0.6665381593330834,
+              "dev_mean_macro_f1": 0.7657467282819022,
+              "dev_uci_accuracy": 0.7135362014690452,
+              "dev_daraz_accuracy": 0.8658227848101265,
+              "dev_uci_macro_f1": 0.7071245768995483,
+              "dev_daraz_macro_f1": 0.8243688796642559
+            },
+            {
+              "stage": 2,
+              "epoch": 2,
+              "train_loss": 0.5441131123529319,
+              "dev_mean_macro_f1": 0.787021848192436,
+              "dev_uci_accuracy": 0.7240293809024134,
+              "dev_daraz_accuracy": 0.8974683544303798,
+              "dev_uci_macro_f1": 0.7152448867365583,
+              "dev_daraz_macro_f1": 0.8587988096483139
+            },
+            {
+              "stage": 2,
+              "epoch": 3,
+              "train_loss": 0.4395724788250758,
+              "dev_mean_macro_f1": 0.786288635067059,
+              "dev_uci_accuracy": 0.720881427072403,
+              "dev_daraz_accuracy": 0.8974683544303798,
+              "dev_uci_macro_f1": 0.7166751414959099,
+              "dev_daraz_macro_f1": 0.855902128638208
+            },
+            {
+              "stage": 2,
+              "epoch": 4,
+              "train_loss": 0.3542437669707508,
+              "dev_mean_macro_f1": 0.7908938991309642,
+              "dev_uci_accuracy": 0.7261280167890871,
+              "dev_daraz_accuracy": 0.9037974683544304,
+              "dev_uci_macro_f1": 0.7208539442904719,
+              "dev_daraz_macro_f1": 0.8609338539714564,
+              "selected": true
+            }
+          ],
+          "train_seconds": 4756,
+          "onnx_bytes": 561706160,
+          "test_before_quantization": {
+            "uci": {
+              "n": 300,
+              "accuracy": 0.7166666666666667,
+              "macro_f1": 0.7167950865438302
+            },
+            "challenge": {
+              "n": 30,
+              "accuracy": 0.8333333333333334,
+              "macro_f1": 0.8289562289562289
+            },
+            "silver": {
+              "n": 1500,
+              "accuracy": 0.7606666666666667,
+              "macro_f1": 0.7616332538586651
+            },
+            "daraz": {
+              "n": 300,
+              "accuracy": 0.8633333333333333,
+              "macro_f1": 0.8612541790909912
+            }
+          },
+          "test_after_quantization": {
+            "uci": {
+              "n": 300,
+              "accuracy": 0.7033333333333334,
+              "macro_f1": 0.704698689182687
+            },
+            "challenge": {
+              "n": 30,
+              "accuracy": 0.8333333333333334,
+              "macro_f1": 0.8289562289562289
+            },
+            "silver": {
+              "n": 1500,
+              "accuracy": 0.746,
+              "macro_f1": 0.747319062455733
+            },
+            "daraz": {
+              "n": 300,
+              "accuracy": 0.8566666666666667,
+              "macro_f1": 0.8546184547755639
+            }
+          }
+        },
+        "muril_large": {
+          "checkpoint": "google/muril-large-cased",
+          "batch_size": 16,
+          "stages": [
+            [
+              [
+                "silver",
+                "daraz"
+              ],
+              1,
+              2e-05
+            ],
+            [
+              [
+                "gold",
+                "daraz_balanced"
+              ],
+              4,
+              1e-05
+            ]
+          ],
+          "history": [
+            {
+              "stage": 1,
+              "epoch": 1,
+              "train_loss": 0.5331526780659172,
+              "dev_mean_macro_f1": 0.7398210093108366,
+              "dev_uci_accuracy": 0.6274921301154249,
+              "dev_daraz_accuracy": 0.9037974683544304,
+              "dev_uci_macro_f1": 0.6293711626036906,
+              "dev_daraz_macro_f1": 0.8502708560179825
+            },
+            {
+              "stage": 2,
+              "epoch": 1,
+              "train_loss": 0.6284301460592676,
+              "dev_mean_macro_f1": 0.7732681791729152,
+              "dev_uci_accuracy": 0.7355718782791185,
+              "dev_daraz_accuracy": 0.8670886075949367,
+              "dev_uci_macro_f1": 0.7262657155642085,
+              "dev_daraz_macro_f1": 0.820270642781622
+            },
+            {
+              "stage": 2,
+              "epoch": 2,
+              "train_loss": 0.49528255092699813,
+              "dev_mean_macro_f1": 0.7853991559419262,
+              "dev_uci_accuracy": 0.7366211962224554,
+              "dev_daraz_accuracy": 0.8886075949367088,
+              "dev_uci_macro_f1": 0.7257019938887552,
+              "dev_daraz_macro_f1": 0.8450963179950973
+            },
+            {
+              "stage": 2,
+              "epoch": 3,
+              "train_loss": 0.3883368756253851,
+              "dev_mean_macro_f1": 0.7871319130807306,
+              "dev_uci_accuracy": 0.7376705141657922,
+              "dev_daraz_accuracy": 0.8911392405063291,
+              "dev_uci_macro_f1": 0.730057452584075,
+              "dev_daraz_macro_f1": 0.8442063735773863,
+              "selected": true
+            },
+            {
+              "stage": 2,
+              "epoch": 4,
+              "train_loss": 0.31065155802933025,
+              "dev_mean_macro_f1": 0.7855637037101937,
+              "dev_uci_accuracy": 0.7418677859391396,
+              "dev_daraz_accuracy": 0.8860759493670886,
+              "dev_uci_macro_f1": 0.7341356575895195,
+              "dev_daraz_macro_f1": 0.8369917498308679
+            }
+          ],
+          "train_seconds": 4442,
+          "onnx_bytes": 507661367,
+          "test_before_quantization": {
+            "uci": {
+              "n": 300,
+              "accuracy": 0.7166666666666667,
+              "macro_f1": 0.7178734801974239
+            },
+            "challenge": {
+              "n": 30,
+              "accuracy": 0.8,
+              "macro_f1": 0.7954545454545455
+            },
+            "silver": {
+              "n": 1500,
+              "accuracy": 0.7606666666666667,
+              "macro_f1": 0.7624990386430187
+            },
+            "daraz": {
+              "n": 300,
+              "accuracy": 0.88,
+              "macro_f1": 0.878832929051101
+            }
+          },
+          "test_after_quantization": {
+            "uci": {
+              "n": 300,
+              "accuracy": 0.3333333333333333,
+              "macro_f1": 0.16666666666666666
+            },
+            "challenge": {
+              "n": 30,
+              "accuracy": 0.3333333333333333,
+              "macro_f1": 0.16666666666666666
+            },
+            "silver": {
+              "n": 1500,
+              "accuracy": 0.3406666666666667,
+              "macro_f1": 0.18301611547181437
+            },
+            "daraz": {
+              "n": 300,
+              "accuracy": 0.42,
+              "macro_f1": 0.34316705670872344
+            }
+          }
+        }
+      },
+      "ensemble_test_before_quantization": {
+        "uci": {
+          "n": 300,
+          "accuracy": 0.75,
+          "macro_f1": 0.7499452586481952
+        },
+        "challenge": {
+          "n": 30,
+          "accuracy": 0.8333333333333334,
+          "macro_f1": 0.8319865319865319
+        },
+        "silver": {
+          "n": 1500,
+          "accuracy": 0.7693333333333333,
+          "macro_f1": 0.7704030757162911
+        },
+        "daraz": {
+          "n": 300,
+          "accuracy": 0.8733333333333333,
+          "macro_f1": 0.8721029895016265
+        }
+      },
+      "set_rows": {
+        "gold": 18123,
+        "silver": 82021,
+        "daraz": 15011,
+        "daraz_balanced": 6799
       }
     }
   },

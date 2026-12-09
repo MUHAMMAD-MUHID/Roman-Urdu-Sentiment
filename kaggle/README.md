@@ -75,3 +75,35 @@ kaggle kernels output ahmedraza2009/roman-urdu-xlm-r-improve -p ../../artifacts/
 The large run leaves about 170 small tensor files next to its ONNX model (leftovers of the float export). Only
 `config.json`, `tokenizer.json` and `model_quantized.onnx` are needed; copy them to
 `artifacts/models/xlmr-finetuned-large/`. The model is not committed.
+
+## Third experiment: Daraz reviews, more epochs, XLM-R large and MuRIL large
+
+`scale/scale_xlmr.py` adds the Daraz code-mixed product reviews (about 16,100 rows, see `sentiment/daraz.py`), trains
+longer, and runs two large models, `xlm-roberta-large` and `google/muril-large-cased`. Stage 1 is one epoch on silver
+plus Daraz; stage 2 is four epochs on UCI plus a class-balanced 6,799-row slice of Daraz. The epoch and the winner come
+from two dev sets (UCI and Daraz); the four test sets are scored once.
+
+Accuracy before quantization (PyTorch, from `artifacts/gpu/results/scale/results.json`):
+
+| Model | UCI | Silver | Daraz | Challenge |
+| --- | --- | --- | --- | --- |
+| `xlmr_large` | 71.7% | 76.1% | 86.3% | 83.3% |
+| `muril_large` | 71.7% | 76.1% | 88.0% | 80.0% |
+| Average of the two | **75.0%** | 76.9% | 87.3% | 83.3% |
+
+What it showed: more data and more epochs did not lift either model above the earlier large model's 72.3% on UCI, and
+averaging the two (+2.7 points, p = 0.29) is within the noise of a 300-comment test. The INT8 export of MuRIL collapsed
+to predicting almost only neutral, so only its PyTorch scores are valid. Details and limits are in
+[REPORT.md](../REPORT.md#third-round-more-data-more-epochs-two-large-models).
+
+```powershell
+python -m sentiment export-training-data                      # now also writes the Daraz splits (needs data/raw/daraz.csv)
+cd artifacts/gpu/data
+kaggle datasets version -p . -m "add Daraz splits"
+cd ../../../kaggle/scale
+kaggle kernels push -p . --accelerator NvidiaTeslaT4          # two runs of about 75-80 minutes of training each
+kaggle kernels output ahmedraza2009/roman-urdu-xlm-r-scale -p ../../artifacts/gpu/kaggle-scale
+```
+
+Copy `results.json`, `probs.npz` and the two `predictions_*.csv` files to `artifacts/gpu/results/scale/`. The ONNX files
+(about 500 MB each) are not committed. The Daraz file has no stated license, so it stays in `data/raw/`.

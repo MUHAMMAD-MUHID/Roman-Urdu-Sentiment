@@ -31,6 +31,7 @@ Last updated 8 December 2026. Read this section before continuing the work.
 | Public Vercel site updated with the new build | Done on a separate project in the author's own Vercel account (`roman-urdu-sentiment-lab`). The older `roman-urdu-sentiment` project belongs to another account and has not been redeployed | `scripts/prepare_vercel.py` |
 | XLM-R fine-tuned on Roman Urdu text on a Kaggle GPU, exported to quantized ONNX and served by the dashboard | Done and verified locally (served files match the benchmark exactly) | `kaggle/`, `artifacts/gpu/results/`, `artifacts/models/xlmr-finetuned*/` (not committed, 279 MB each) |
 | Second GPU round: silver-then-UCI training and XLM-R large, to raise the score | Done. UCI accuracy rose from 66.3% to 72.3% with the large model. The 80% target was **not** reached on UCI, and the large model scores lower on silver (75.3%) than the mixed-data model (81.5%). Benchmark only; not served on the hosted site | `kaggle/improve/`, `artifacts/gpu/results/improve/` |
+| Third GPU round: more data (Daraz reviews), more epochs, XLM-R large and MuRIL large, to reach 80% | Done. Neither large model beat the earlier large model on UCI (71.7% each, against 72.3%); averaging the two reached 75.0%, which is not a significant gain (p = 0.29). The 80% target was **not** reached. Daraz reviews score 86–88%. Research result only; the large files are not served | `kaggle/scale/`, `artifacts/gpu/results/scale/`, [Third round](#third-round-more-data-more-epochs-two-large-models) |
 | Fine-tuned model on the Vercel site | Done and checked live: weights are in the `xlmr-finetuned-v1` GitHub release and the function loads them into memory on a cold start (about 5 s). The first attempt wrote them to `/tmp`, which filled Vercel's disk and broke the zero-shot model; the loader no longer writes them to disk. The base model declares no license | `scripts/prepare_vercel.py`, `sentiment/modeling.py` |
 | Bootstrap 95% ranges and exact McNemar tests on every model pair | Done | `sentiment/stats.py`, `artifacts/evaluation/stats.json` |
 | Blind in-browser annotation tool (works on a phone, saves after every click, resumes) | Built and tested through its API and screenshots. Available if people want to add a human pair | `python -m sentiment annotate a` / `b` |
@@ -97,6 +98,21 @@ A second public corpus, [Inferencelab RomanUrdu-NLP-Sentiment-Corpus](https://hu
 - It contains nearly all of UCI: 19,375 of the 19,376 cleaned UCI rows appear in it. Training on it and testing on UCI would leak the test set, so every text that also appears in UCI or in the challenge set was removed (37,837 rows).
 - Where the two corpora share a row, their labels match on only 78.1% of 16,975 rows (2,400 ties skipped). Most conflicts are UCI neutral rows that the silver corpus calls positive (1,438) or negative (1,212). The two sources use different labeling conventions, so silver labels are used for training and for a separate test, never to replace the UCI test set.
 - After removing 699 conflicting rows, 11,706 repeats and 290 invalid rows, 83,521 rows remain: 82,021 for training and a balanced test set of 1,500 (500 per class).
+
+### Other public sources checked
+
+More data was the obvious way to raise accuracy, so other public Roman Urdu sets were checked for rows that UCI and the silver corpus do not already hold. After the same duplicate and leakage filters, almost none were new:
+
+| Source | License | New rows | Used |
+| --- | --- | ---: | --- |
+| RUSAD (11,000 Roman Urdu reviews, no neutral class) | CC BY 4.0 | 6 | No. It was already inside the silver corpus, so the code was removed |
+| Four Kaggle copies of Roman Urdu review sets | not checked | 6 to 28 each | No |
+| [Daraz code-mixed product reviews](https://www.kaggle.com/datasets/yrrebeere/daraz-code-mixed-product-reviews) | none shown on Kaggle | about 16,100 | Yes, see below |
+| Mendeley Roman Urdu sets | CC BY 4.0 | not counted | No. The site refuses scripted downloads (HTTP 403), and a manual browser download is needed |
+
+The large public Roman Urdu sets are already in the project, so adding more Roman Urdu data was never going to change the picture much.
+
+**Daraz.** `sentiment/daraz.py` loads about 16,100 reviews (mostly English and code-mixed Roman Urdu) labeled positive, neutral or negative, after removing texts that also appear in UCI, the challenge set or the silver corpus. 300 balanced reviews are held out as a test set and the rest are training data. Kaggle shows no license for the file, so it is never committed or redistributed (`data/raw/` is git-ignored) and it is checked against a pinned SHA-256 after download. The labels are used as the dataset gives them; how they were produced was not checked.
 
 ## Model comparison
 
@@ -282,6 +298,34 @@ What this shows and does not show:
 
 Files: `artifacts/gpu/results/improve/` (`results.json`, `training-log.txt`, per-row predictions and class probabilities).
 
+### Third round: more data, more epochs, two large models
+
+The earlier rounds left two open questions: would more data and more epochs lift UCI toward 80%, and would a second large model with a different vocabulary help? `kaggle/scale/scale_xlmr.py` trains `xlm-roberta-large` and `google/muril-large-cased` (MuRIL is pre-trained on Indian languages, including transliterated text) on the same splits as before, plus Daraz.
+
+- **Stage 1:** one epoch on the silver rows and the Daraz training rows (about 97,000 rows).
+- **Stage 2:** four epochs on the UCI training rows and a balanced 6,799-row slice of Daraz, so Daraz does not drown out the neutral class.
+- **Selection:** the best epoch by the mean macro-F1 of two dev sets (953 UCI rows and 790 Daraz rows). Test sets were scored once. One seed per run, on a Tesla T4, about 75 to 80 minutes of training per model.
+
+Accuracy before quantization (PyTorch, from `artifacts/gpu/results/scale/results.json`):
+
+| Run | UCI (300) | Silver (1,500) | Daraz (300) | Challenge (30) |
+| --- | ---: | ---: | ---: | ---: |
+| Second round, XLM-R large (silver then UCI) | **72.3%** | 75.7% | not measured | 80.0% |
+| XLM-R large, adds Daraz, more epochs | 71.7% | 76.1% | 86.3% | 83.3% |
+| MuRIL large, adds Daraz, more epochs | 71.7% | 76.1% | 88.0% | 80.0% |
+| Both averaged (class probabilities) | **75.0%** | 76.9% | 87.3% | 83.3% |
+
+What this shows and does not show:
+
+- **More data and more epochs did not lift UCI.** Each new model scores 71.7%, against 72.3% for the earlier large model. On the 300 UCI rows they disagree on 46 rows (22 in favor of the new one, 24 against, p = 0.88), so this is a tie. The UCI dev score moved by only about one point across the four epochs of stage 2.
+- **Averaging the two models gave the best number, 75.0%, but it is not a clear win.** It beats the earlier large model on 26 rows and loses on 18 (p = 0.29). Its 95% range on 300 comments is about 70% to 79%. The same pattern holds on silver (p = 0.18). The ensemble is two models, so it also costs twice the compute.
+- **The 80% target on UCI was not reached.** 58 of the ensemble's 75 UCI mistakes involve the neutral class, and only 17 swap positive and negative. The UCI and silver labelers disagree on 22% of shared rows (see [Silver corpus](#silver-corpus)), which sets a ceiling no model can pass by seeing more of the same labels.
+- **Daraz reviews score 86% to 88%**, The cause was not tested: the text is mostly English product reviews, and the training rows come from the same source. This is not a comparison, because models trained without Daraz were not scored on it.
+- **MuRIL cannot be served as it stands.** Its INT8 ONNX export collapsed to predicting almost only neutral (33.3% on UCI), so only its PyTorch scores are valid. The XLM-R large INT8 file works and scored 70.3% on UCI (Kaggle, batches of 32), about a point and a half below its PyTorch score.
+- **Not done:** adding Daraz as a fourth test set for every model (the Spark models would need to be rescored), serving either large model on the hosted site (562 MB each), and more than one seed.
+
+The Performance page shows this table. Files: `artifacts/gpu/results/scale/` (`results.json`, per-row predictions and class probabilities). The model files are not committed.
+
 ## Streaming pipeline and scale test
 
 `python -m sentiment kafka stream` runs a Spark Structured Streaming job:
@@ -325,3 +369,5 @@ The four disagreements are `uci-16647`, `uci-09223`, `uci-11129` and `uci-00550`
 - Fine-tuned XLM-R: one seed per run, quantized files whose labels vary slightly with runtime and batching, and weights that are not published anywhere public.
 - The 30 challenge items were written for this project, and their tags and labels were assigned at authoring time.
 - Slices with fewer than about 10 items support no general claim.
+- No model reaches 80% on the UCI test set. The best score, two large models averaged at 75.0%, is within the noise of the single large model (72.3%), and the source labels disagree with the silver labels on 22% of shared rows.
+- The Daraz reviews have no stated license and unchecked labels, and only the three third-round runs were scored on them.
