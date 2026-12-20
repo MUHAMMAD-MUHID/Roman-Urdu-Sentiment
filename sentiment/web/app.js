@@ -853,12 +853,6 @@ function renderScale() {
   byId("scale-panel").hidden = false;
 }
 
-function annotatorNote(agreement) {
-  return agreement.annotators === "ai"
-    ? ". Labeled by two AI passes, not people, so agreement is likely higher than between humans"
-    : "";
-}
-
 function renderErrors() {
   const filter = byId("error-tag");
   const examplesForSet = benchmarkData.examples.filter((row) => row.set === currentSet);
@@ -889,7 +883,7 @@ function renderErrors() {
   const scope = currentSet === "uci" ? "Reviewed UCI sample · " : "";
   byId("error-summary").textContent = examples.length
     ? `${scope}${errors.length} of ${examples.length} examples missed by at least one engine.`
-    : "No cases available for this selection.";
+    : "No example comments are shown for this test set here. Choose Challenge to see examples.";
 }
 
 document.querySelectorAll("[data-set]").forEach((button) => {
@@ -905,7 +899,7 @@ byId("error-tag").addEventListener("change", renderErrors);
 async function loadBenchmarks() {
   try {
     benchmarkData = await request("/api/benchmark");
-    const { report, agreement } = benchmarkData;
+    const { report } = benchmarkData;
     const silver = report.cleaning.silver;
     const cleaning = report.cleaning;
     byId("cleaning").replaceChildren(...[
@@ -926,9 +920,6 @@ async function loadBenchmarks() {
       return row;
     }));
     document.querySelector('[data-set="silver"]').hidden = !report.sets.silver;
-    byId("agreement-status").textContent = agreement
-      ? `Two annotators labeled ${agreement.items} items and agreed on ${agreement.percent_agreement}% (Cohen’s κ ${agreement.cohens_kappa ?? "undefined"})${annotatorNote(agreement)}.`
-      : "75 items per reviewer. Percent agreement and Cohen’s kappa are pending two completed sheets.";
     renderChart();
     renderErrors();
     renderFindings();

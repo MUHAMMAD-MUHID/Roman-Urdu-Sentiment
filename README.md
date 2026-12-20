@@ -4,8 +4,6 @@ This MVP classifies Roman Urdu and Urdu–English text as positive, neutral, or 
 
 ## Status
 
-See [PROJECT_PLAN.md](PROJECT_PLAN.md) for the project charter, assignment checklist, dashboard design, and five-minute classroom demo.
-
 The dataset cleaning, model comparison (with confidence ranges and significance tests), error analysis, Spark streaming job and Kafka pipeline are built. [REPORT.md](REPORT.md#project-status-and-handoff) lists what is done, what is not, and what to do next.
 
 ## Where to find each requirement

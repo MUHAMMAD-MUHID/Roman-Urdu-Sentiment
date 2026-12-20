@@ -426,9 +426,6 @@ const { sentiment } = await reply.json(); // "positive"</code></pre></div></div>
           <div class="table-wrap"><table><thead><tr id="error-head"></tr></thead><tbody id="error-rows"></tbody></table></div>
           <p class="table-note" id="error-summary" role="status"></p>
         </section>
-        <section class="panel annotation-panel">
-          <div><h2>Label quality</h2><p id="agreement-status">Two reviewers label the same sample independently.</p></div>
-        </section>
       </div>
 
       <section class="band tight" aria-labelledby="gloss-title">
@@ -438,7 +435,6 @@ const { sentiment } = await reply.json(); // "positive"</code></pre></div></div>
           <div><dt>Macro-F1</dt><dd>A score from 0 to 1 that treats positive, neutral and negative equally, so an engine cannot look good by always guessing the biggest class.</dd></div>
           <div><dt>95% range</dt><dd>The span where the true score probably lies. Small test sets give wide ranges.</dd></div>
           <div><dt>p-value</dt><dd>How likely a gap this large is by luck alone. Below 0.05 we call the gap real.</dd></div>
-          <div><dt>Cohen’s kappa</dt><dd>How much two labelers agree beyond what chance gives. 0 is chance, 1 is perfect agreement.</dd></div>
           <div><dt>Fine-tuning</dt><dd>Continuing the training of a pre-trained language model on labeled Roman Urdu examples.</dd></div>
           <div><dt>Gold and silver labels</dt><dd>Gold labels come from the UCI corpus and form the main test. Silver labels come from a second corpus labeled with AI help and are used for extra training and a separate test.</dd></div>
         </dl>
